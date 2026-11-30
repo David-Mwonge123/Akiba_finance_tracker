@@ -13,3 +13,11 @@ const E = {
 const userName = localStorage.getItem("finance_tracker_user") || "there";
 const userInitial =
   userName !== "there" ? userName.charAt(0).toUpperCase() : E.user;
+
+const income = transactions
+  .filter((t) => t.type === "income")
+  .reduce((sum, t) => sum + Number(t.amount), 0);
+
+const expenses = transactions
+  .filter((t) => t.type === "expense")
+  .reduce((sum, t) => sum + Number(t.amount), 0);
