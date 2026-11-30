@@ -21,3 +21,11 @@ const income = transactions
 const expenses = transactions
   .filter((t) => t.type === "expense")
   .reduce((sum, t) => sum + Number(t.amount), 0);
+
+const balance = income - expenses;
+const linkClass = ({ isActive }) =>
+  `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+    isActive
+      ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
+      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+  }`;
