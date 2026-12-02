@@ -39,7 +39,7 @@ const Navbar = () => {
       <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-200 z-40 flex items-center justify-between px-4 lg:px-8 lg:pl-[272px]">
         <div className="flex items-center gap-2">
           <span className="text-2xl">{E.money}</span>
-          <span className="font-bold text-lg lg:hidden">Finance Tracker</span>
+          <span className="font-bold text-lg lg:hidden">AKIBA</span>
           <span className="hidden lg:block text-gray-500 text-sm">
             Welcome back, {userName} {E.wave}
           </span>
