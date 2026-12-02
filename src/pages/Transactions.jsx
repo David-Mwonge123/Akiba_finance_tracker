@@ -30,3 +30,57 @@ const CATEGORIES = [
   "Business",
   "Other",
 ];
+const Transactions = () => {
+  const transactions = useSelector((state) => state.transactions.list);
+  const dispatch = useDispatch();
+  const fileRef = useRef(null);
+
+  const [showForm, setShowForm] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filterType, setFilterType] = useState("all");
+  const [filterCat, setFilterCat] = useState("all");
+  const [form, setForm] = useState({
+    description: "",
+    amount: "",
+    category: "Food",
+    type: "expense",
+    date: new Date().toISOString().split("T")[0],
+  });
+  const [importMsg, setImportMsg] = useState("");
+
+  // Search & Filter
+  const filtered = transactions
+    .filter((t) => {
+      const matchesSearch =
+        t.description.toLowerCase().includes(search.toLowerCase()) ||
+        t.category.toLowerCase().includes(search.toLowerCase());
+      const matchesType = filterType === "all" || t.type === filterType;
+      const matchesCat = filterCat === "all" || t.category === filterCat;
+      return matchesSearch && matchesType && matchesCat;
+    })
+    .slice()
+    .reverse();
+
+  const totalIncome = transactions
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + Number(t.amount), 0);
+  const totalExpenses = transactions
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + Number(t.amount), 0);
+
+  const handleAdd = (e) => {
+    e.preventDefault();
+    if (!form.description || !form.amount) return;
+    dispatch(
+      addTransaction({ ...form, id: Date.now(), amount: Number(form.amount) }),
+    );
+    setForm({
+      description: "",
+      amount: "",
+      category: "Food",
+      type: "expense",
+      date: new Date().toISOString().split("T")[0],
+    });
+    setShowForm(false);
+  };
+};
