@@ -1,3 +1,8 @@
+import { useState, useRef } from "react"
+import { useSelector, useDispatch } from "react-redux"
+import { addTransaction, deleteTransaction} from '../store/transactionsSlice'
+
+
 const E = {
   plus: '\u{2795}',
   search: '\u{1F50D}',
