@@ -1,13 +1,10 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
 import {
   Wallet,
-  Play,
   Star,
   Check,
   Lock,
   CreditCard,
-  ArrowRight,
   ArrowDown,
   ArrowUp,
   ShoppingCart,
@@ -19,14 +16,12 @@ import {
   Tags,
   Bell,
   TriangleAlert,
-  X,
   ShoppingBag,
   Landmark,
   ShieldCheck,
 } from "lucide-react";
 
 const Landing = () => {
-  const [showDemo, setShowDemo] = useState(false);
   return (
     <div className="min-h-screen bg-[#f7f9fb] font-sans text-gray-900">
       {/* HEADER */}
@@ -96,12 +91,12 @@ const Landing = () => {
               >
                 Get Started
               </Link>
-              <button
-                onClick={() => setShowDemo(true)}
+              <a
+                href="#features"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white font-semibold shadow-sm"
               >
-                <Play size={18} className="text-blue-600" /> See Live Demo
-              </button>
+                Explore Features
+              </a>
             </div>
             <p className="text-xs text-gray-500 flex flex-wrap gap-3">
               <span className="inline-flex items-center gap-1">
