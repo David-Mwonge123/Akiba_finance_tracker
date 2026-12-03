@@ -142,6 +142,88 @@ const Landing = () => {
               </div>
             </div>
           </div>
+          <div className="lg:col-span-6 bg-white rounded-2xl shadow-xl p-6 flex flex-col gap-4">
+            <div className="flex justify-between">
+              <p className="font-bold">
+                Monthly Overview{" "}
+                <span className="block text-xs font-normal text-gray-500">
+                  March 2026 | Nairobi, KE
+                </span>
+              </p>
+              <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">
+                Live Sync
+              </span>
+            </div>
+            <div className="p-4 rounded-xl bg-gray-50">
+              <p className="text-xs uppercase text-gray-500">
+                Estimated Net Position
+              </p>
+              <p className="text-3xl font-extrabold">KSh 82,400</p>
+              <div className="grid grid-cols-2 gap-3 mt-3">
+                <div className="bg-white p-3 rounded-lg">
+                  <p className="text-xs text-green-600 flex items-center gap-1">
+                    <ArrowDown size={14} /> Monthly Inflow
+                  </p>
+                  <p className="font-bold text-green-600">KSh 105,000</p>
+                </div>
+                <div className="bg-white p-3 rounded-lg">
+                  <p className="text-xs text-red-600 flex items-center gap-1">
+                    <ArrowUp size={14} /> Monthly Outflow
+                  </p>
+                  <p className="font-bold text-red-600">KSh 22,600</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p className="font-semibold text-sm mb-2">
+                Spending Distribution
+              </p>
+              <div className="w-full h-3 rounded-full overflow-hidden flex">
+                <div className="bg-blue-600" style={{ width: "38%" }}></div>
+                <div className="bg-green-600" style={{ width: "24%" }}></div>
+                <div className="bg-red-500" style={{ width: "18%" }}></div>
+                <div className="bg-gray-300" style={{ width: "12%" }}></div>
+                <div className="bg-gray-400" style={{ width: "8%" }}></div>
+              </div>
+              <p className="text-xs mt-2 text-gray-600 flex gap-3">
+                <span className="inline-flex items-center gap-1">
+                  <ShoppingBag size={12} /> Food 38% (KSh 8,588)
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <CarTaxiFront size={12} /> Transport 24%
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Receipt size={12} /> Bills 18%
+                </span>
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 text-sm">
+              <div className="flex justify-between bg-gray-50 p-2 rounded-lg">
+                <span className="inline-flex items-center gap-2">
+                  <ShoppingCart size={16} /> Naivas Supermarket | Food
+                </span>
+                <b className="text-red-500">-KSh 4,850</b>
+              </div>
+              <div className="flex justify-between bg-gray-50 p-2 rounded-lg">
+                <span className="inline-flex items-center gap-2">
+                  <CarTaxiFront size={16} /> Bolt Kenya | Transport
+                </span>
+                <b className="text-red-500">-KSh 1,200</b>
+              </div>
+              <div className="flex justify-between bg-green-50 p-2 rounded-lg">
+                <span className="inline-flex items-center gap-2">
+                  <Banknote size={16} /> Monthly Salary
+                </span>
+                <b className="text-green-600">+KSh 85,000</b>
+              </div>
+              <div className="flex justify-between bg-gray-50 p-2 rounded-lg">
+                <span className="inline-flex items-center gap-2">
+                  <Phone size={16} /> Safaricom Airtime
+                </span>
+                <b className="text-red-500">-KSh 500</b>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
     </div>
