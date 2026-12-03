@@ -78,7 +78,7 @@ const Login = () => {
         </p>
         <p className="text-xs text-center mt-2">
           <Link to="/" className="text-gray-400">
-            ← Back to Home
+            Back to Home
           </Link>
         </p>
       </div>
