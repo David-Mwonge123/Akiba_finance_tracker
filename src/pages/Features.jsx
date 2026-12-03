@@ -447,7 +447,78 @@ const Features = () => {
             </div>
           </section>
 
-          
+          <section className="grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                      <PiggyBank size={22} />
+                    </div>
+                    <div>
+                      <span className="font-semibold block">
+                        Kitengela Land & Emergency Fund
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        Target: KSh 150,000 | Due Dec 2026
+                      </span>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-semibold">
+                    75% Hit
+                  </span>
+                </div>
+                <div className="p-4 bg-gray-50 rounded-xl">
+                  <div className="flex justify-between items-baseline mb-2">
+                    <span className="text-xl font-bold">KSh 112,500</span>
+                    <span className="text-xs text-gray-500">
+                      KSh 37,500 left
+                    </span>
+                  </div>
+                  <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className="bg-blue-600 h-full rounded-full"
+                      style={{ width: "75%" }}
+                    />
+                  </div>
+                </div>
+                <div className="p-3 rounded-lg bg-blue-50 flex items-center gap-3 mt-4">
+                  <Calculator size={20} className="text-blue-600 shrink-0" />
+                  <span className="text-sm">
+                    Save just <strong>KSh 150/day</strong> through auto-sweep
+                    and collect <strong>KSh 54,000</strong> over 12 months.
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-6 order-1 lg:order-2">
+              <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
+                <Flag size={18} /> Long-Term Vision
+              </p>
+              <h2 className="text-3xl font-bold mt-2">
+                4. Savings Goals!
+              </h2>
+              <p className="text-gray-600 text-lg mt-4 leading-relaxed">
+                Whether you're saving for a piece of land in Kitengela, an
+                emergency fund, December holiday in Diani, or a new laptop,
+                track your progress visually!
+              </p>
+              <ul className="mt-6 space-y-3">
+                {[
+                  "Goal milestone targets with estimated completion dates",
+                  "M-Pesa Auto-Save calculator: shows how saving KSh 150/day adds up to KSh 54,000/year",
+                  "Celebratory visual checkpoints when you hit 50%, 75%, and 100%",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <Check size={16} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
         </div>
       </main>
     </div>
