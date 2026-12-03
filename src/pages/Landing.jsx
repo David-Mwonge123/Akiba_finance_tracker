@@ -70,76 +70,80 @@ const Landing = () => {
           </div>
         </div>
       </header>
-      <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-8 pb-12 grid lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-6 flex flex-col items-start gap-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white shadow-sm text-sm font-semibold">
-            <span className="w-5 h-3.5 rounded-sm bg-black text-white text-[8px] flex items-center justify-center font-bold">
-              KE
-            </span>
-            Kenya's #1 M-Pesa Personal Finance Tracker
-          </div>
-          <h1 className="text-4xl lg:text-[44px] leading-[52px] font-bold tracking-tight">
-            Know Where Your <span className="text-blue-600">M-Pesa Money</span>
-            Goes.
-          </h1>
-          <p className="text-gray-600 text-lg max-w-xl">
-            Import your M-Pesa statement and see exactly where your money goes —
-            Food, Transport, Airtime, and more. No more wondering why you're
-            broke before end-month.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              to="/signup"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700"
-            >
-              Get Started
-            </Link>
-            <button
-              onClick={() => setShowDemo(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white font-semibold shadow-sm"
-            >
-              <Play size={18} className="text-blue-600" /> See Live Demo
-            </button>
-          </div>
-          <p className="text-xs text-gray-500 flex flex-wrap gap-3">
-            <span className="inline-flex items-center gap-1">
-              <Check size={14} className="text-blue-600" /> Free forever
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Check size={14} className="text-blue-600" /> No M-Pesa PIN needed
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Check size={14} className="text-blue-600" /> Works with Safaricom
-              CSV
-            </span>
-          </p>
-          <div className="p-3 rounded-xl bg-white shadow-sm flex items-center gap-3">
-            <div className="flex -space-x-2">
-              <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold">
-                WK
+      <main className="pt -16">
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-8 pb-12 grid lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 flex flex-col items-start gap-4">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white shadow-sm text-sm font-semibold">
+              <span className="w-5 h-3.5 rounded-sm bg-black text-white text-[8px] flex items-center justify-center font-bold">
+                KE
+              </span>
+              Kenya's #1 M-Pesa Personal Finance Tracker
+            </div>
+            <h1 className="text-4xl lg:text-[44px] leading-[52px] font-bold tracking-tight">
+              Know Where Your{" "}
+              <span className="text-blue-600">M-Pesa Money</span>
+              Goes.
+            </h1>
+            <p className="text-gray-600 text-lg max-w-xl">
+              Import your M-Pesa statement and see exactly where your money goes
+              — Food, Transport, Airtime, and more. No more wondering why you're
+              broke before end-month.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/signup"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700"
+              >
+                Get Started
+              </Link>
+              <button
+                onClick={() => setShowDemo(true)}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white font-semibold shadow-sm"
+              >
+                <Play size={18} className="text-blue-600" /> See Live Demo
+              </button>
+            </div>
+            <p className="text-xs text-gray-500 flex flex-wrap gap-3">
+              <span className="inline-flex items-center gap-1">
+                <Check size={14} className="text-blue-600" /> Free forever
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Check size={14} className="text-blue-600" /> No M-Pesa PIN
+                needed
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Check size={14} className="text-blue-600" /> Works with
+                Safaricom CSV
+              </span>
+            </p>
+            <div className="p-3 rounded-xl bg-white shadow-sm flex items-center gap-3">
+              <div className="flex -space-x-2">
+                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-xs font-bold">
+                  WK
+                </div>
+                <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-xs font-bold">
+                  OM
+                </div>
+                <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-xs font-bold">
+                  AK
+                </div>
               </div>
-              <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-xs font-bold">
-                OM
-              </div>
-              <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-xs font-bold">
-                AK
+              <div>
+                <p className="flex text-blue-600">
+                  <Star size={14} fill="currentColor" />
+                  <Star size={14} fill="currentColor" />
+                  <Star size={14} fill="currentColor" />
+                  <Star size={14} fill="currentColor" />
+                  <Star size={14} fill="currentColor" />
+                </p>
+                <p className="text-xs text-gray-500">
+                  Trusted by 25,000+ Kenyans nationwide
+                </p>
               </div>
             </div>
-            <div>
-              <p className="flex text-blue-600">
-                <Star size={14} fill="currentColor" />
-                <Star size={14} fill="currentColor" />
-                <Star size={14} fill="currentColor" />
-                <Star size={14} fill="currentColor" />
-                <Star size={14} fill="currentColor" />
-              </p>
-              <p className="text-xs text-gray-500">
-                Trusted by 25,000+ Kenyans nationwide
-              </p>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
     </div>
   );
 };
