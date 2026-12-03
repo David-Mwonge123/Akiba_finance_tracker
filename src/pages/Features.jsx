@@ -95,9 +95,6 @@ const Features = () => {
             >
               Get Started
             </Link>
-            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white">
-              <User size={16} />
-            </div>
             <button className="md:hidden p-1">
               <Menu size={24} />
             </button>
