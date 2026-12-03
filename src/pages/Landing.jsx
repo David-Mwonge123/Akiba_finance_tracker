@@ -65,8 +65,8 @@ const Landing = () => {
           </div>
         </div>
       </header>
-      <main className="pt -16">
-        <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-8 pb-12 grid lg:grid-cols-12 gap-8 items-center">
+      <main className="pt-24 lg:pt-28">
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-4 pb-12 grid lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 flex flex-col items-start gap-4">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white shadow-sm text-sm font-semibold">
               <span className="w-5 h-3.5 rounded-sm bg-black text-white text-[8px] flex items-center justify-center font-bold">
