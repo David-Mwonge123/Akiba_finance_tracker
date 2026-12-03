@@ -104,6 +104,22 @@ const Features = () => {
           </div>
         </div>
       </header>
+      <main className="pt-24 lg:pt-28">
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-4 pb-12 text-center flex flex-col items-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-blue-600 text-xs font-semibold tracking-wide shadow-sm">
+            <SlidersHorizontal size={16} /> PRODUCT CAPABILITIES
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mt-4">
+            Everything You Need, <br className="hidden sm:block" />
+            <span className="text-blue-600">Nothing You Don't</span>
+          </h1>
+          <p className="mt-4 max-w-2xl text-gray-600 text-lg leading-relaxed">
+            No complicated Wall Street charts or American checking accounts.
+            Built ground-up for Kenyan transactions, M-Pesa Paybills, Tills, and
+            local spending habits.
+          </p>
+        </section>
+      </main>
     </div>
   );
 };
