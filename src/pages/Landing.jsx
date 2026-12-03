@@ -225,6 +225,57 @@ const Landing = () => {
             </div>
           </div>
         </section>
+
+        <section id="features" className="max-w-7xl mx-auto px-4 lg:px-8 py-16">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <h2 className="text-3xl font-bold">
+              Designed for How Kenyans Actually Spend
+            </h2>
+            <p className="text-gray-600 mt-2">
+              No generic US bank syncing. Akiba handles real life in Nairobi,
+              Mombasa, Kisumu and beyond.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            <div className="bg-white rounded-2xl p-6 shadow-md">
+              <Upload size={32} className="text-blue-600" />
+              <h3 className="font-bold text-xl mt-3">
+                Import M-Pesa Statement (CSV)
+              </h3>
+              <p className="text-gray-600 mt-2 text-sm">
+                Upload your monthly Safaricom statement PDF/CSV. Instant parsing
+                in seconds.
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl p-6 shadow-md">
+              <Tags size={32} className="text-blue-600" />
+              <h3 className="font-bold text-xl mt-3">
+                Smart Auto-Categorization
+              </h3>
+              <p className="text-gray-600 mt-2 text-sm">
+                Auto-recognizes Naivas, Quickmart, KPLC Tokens, Bolt, Java and
+                local Paybills.
+              </p>
+              <p className="mt-4 text-xs">
+                KPLC | Quickmart | Nairobi Water
+              </p>
+            </div>
+            <div className="bg-white rounded-2xl p-6 shadow-md">
+              <Bell size={32} className="text-red-500" />
+              <h3 className="font-bold text-xl mt-3">
+                Budget Alerts That Actually Help
+              </h3>
+              <p className="text-gray-600 mt-2 text-sm">
+                Set limits for dining, transport, leisure. Get alerts before you
+                blow your budget before payday.
+              </p>
+              <p className="mt-4 bg-gray-50 p-2 rounded-lg text-xs flex items-center gap-2">
+                <TriangleAlert size={14} className="text-red-500" /> Dining
+                Alert: 85% reached | KSh 1,400 left for 9 days
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
