@@ -167,8 +167,8 @@ const Features = () => {
                     </div>
                   </div>
                   <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-semibold flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-blue-600" />{" "}
-                    AKIBA Local
+                    <span className="w-2 h-2 rounded-full bg-blue-600" /> AKIBA
+                    Local
                   </span>
                 </div>
                 <div className="p-6 bg-gray-50 rounded-xl flex flex-col items-center text-center gap-3">
@@ -210,6 +210,122 @@ const Features = () => {
               </div>
             </div>
           </section>
+
+          <section className="grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+                      <Sparkles size={20} />
+                    </div>
+                    <span className="font-semibold">
+                      Auto-Categorization Feed
+                    </span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold flex items-center gap-1">
+                    <BadgeCheck size={16} /> 99.4% Accuracy
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {[
+                    {
+                      icon: ShoppingCart,
+                      bg: "bg-green-100 text-green-700",
+                      title: "Naivas Westlands Till 448201",
+                      sub: "Today • M-Pesa Buy Goods",
+                      amt: "-KSh 3,450",
+                      tag: "Food & Groceries",
+                      tagClass: "bg-green-100 text-green-800",
+                    },
+                    {
+                      icon: Zap,
+                      bg: "bg-blue-100 text-blue-600",
+                      title: "KPLC Prepaid 888880",
+                      sub: "Yesterday • Paybill Stima Token",
+                      amt: "-KSh 2,000",
+                      tag: "Utilities & Power",
+                      tagClass: "bg-blue-100 text-blue-800",
+                    },
+                    {
+                      icon: CarTaxiFront,
+                      bg: "bg-gray-100 text-gray-700",
+                      title: "Uber B.V. Nairobi",
+                      sub: "14 Mar • M-Pesa Merchant",
+                      amt: "-KSh 840",
+                      tag: "Transport",
+                      tagClass: "bg-gray-100 text-gray-800",
+                    },
+                    {
+                      icon: UtensilsCrossed,
+                      bg: "bg-red-100 text-red-600",
+                      title: "Mama Oliech Restaurant",
+                      sub: "User Custom Paybill Rule #12",
+                      amt: "-KSh 1,600",
+                      tag: "Dining Out",
+                      tagClass: "bg-blue-50 text-blue-600",
+                    },
+                  ].map((row) => (
+                    <div
+                      key={row.title}
+                      className="p-3 bg-gray-50 rounded-lg flex items-center justify-between"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`w-10 h-10 rounded-lg ${row.bg} flex items-center justify-center shrink-0`}
+                        >
+                          <row.icon size={20} />
+                        </div>
+                        <div>
+                          <div className="font-semibold text-sm">
+                            {row.title}
+                          </div>
+                          <div className="text-xs text-gray-500">{row.sub}</div>
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="font-semibold text-sm">{row.amt}</span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-xs ${row.tagClass}`}
+                        >
+                          {row.tag}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-6 order-1 lg:order-2">
+              <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
+                <Network size={18} /> Hyper-Local Taxonomy
+              </p>
+              <h2 className="text-3xl font-bold mt-2">
+                2. Kenyan Smart Auto-Categorization
+              </h2>
+              <p className="text-gray-600 text-lg mt-4 leading-relaxed">
+                Tired of finance apps marking everything as “Miscellaneous”? Our app
+                rules know over 10,000 Kenyan businesses, government Paybills,
+                and supermarkets.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {[
+                  "Recognizes Naivas, Quickmart, Carrefour, Chandarana as Food & Groceries",
+                  "Categorizes KPLC Prepaid/Postpaid, Nairobi Water, Zuku, and Safaricom Home Fibre as Utilities",
+                  "Tags Bolt, Uber, Little Cab, and Rubis/Total fueling as Transport",
+                  "Create your own custom Paybill & Till mapping rules anytime",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <Check size={16} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
 
 
 
