@@ -1,14 +1,19 @@
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
-
-const E = {
-  money: "\u{1F4B0}",
-  chart: "\u{1F4CA}",
-  target: "\u{1F3AF}",
-  trophy: "\u{1F3C6}",
-  bulb: "\u{1F4A1}",
-};
+import {
+  Wallet,
+  TrendingUp,
+  TrendingDown,
+  PiggyBank,
+  Trophy,
+  Lightbulb,
+  ArrowUpRight,
+  ArrowDownRight,
+  BarChart3,
+  Receipt,
+  Target,
+} from "lucide-react";
 
 const Dashboard = () => {
   const transactions = useSelector((state) => state.transactions.list);
@@ -20,7 +25,7 @@ const Dashboard = () => {
     .reduce((s, t) => s + Number(t.amount), 0);
 
   const expenses = transactions
-    .filter((t) => t.type === "expenses")
+    .filter((t) => t.type === "expense")
     .reduce((s, t) => s + Number(t.amount), 0);
 
   const balance = income - expenses;
@@ -36,6 +41,9 @@ const Dashboard = () => {
     });
 
   const recent = [...transactions].slice(-5).reverse();
+  const topCategory =
+    Object.entries(spentByCategory).sort((a, b) => b[1] - a[1])[0]?.[0] ||
+    "N/A";
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -45,20 +53,27 @@ const Dashboard = () => {
         <div className="p-4 lg:p-8 space-y-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <p className="text-xs text-gray-500 font-semibold tracking-wide">
-                TOTAL BALANCE
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-gray-500 font-semibold tracking-wide">
+                  TOTAL BALANCE
+                </p>
+                <Wallet size={18} className="text-blue-600" />
+              </div>
               <p className="text-2xl font-bold mt-2">
                 KSh {balance.toLocaleString()}
               </p>
-              <p className="text-xs text-green-600 mt-1">
-                {E.up} Live from your transactions
+              <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
+                <TrendingUp size={14} /> Live from your transactions
               </p>
             </div>
+
             <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <p className="text-xs text-gray-500 font-semibold tracking-wide">
-                TOTAL INCOME
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-gray-500 font-semibold tracking-wide">
+                  TOTAL INCOME
+                </p>
+                <ArrowUpRight size={18} className="text-green-600" />
+              </div>
               <p className="text-2xl font-bold mt-2">
                 KSh {income.toLocaleString()}
               </p>
@@ -66,10 +81,14 @@ const Dashboard = () => {
                 Salary and Business inflows
               </p>
             </div>
+
             <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <p className="text-xs text-gray-500 font-semibold tracking-wide">
-                TOTAL EXPENSES
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-gray-500 font-semibold tracking-wide">
+                  TOTAL EXPENSES
+                </p>
+                <ArrowDownRight size={18} className="text-red-500" />
+              </div>
               <p className="text-2xl font-bold mt-2">
                 KSh {expenses.toLocaleString()}
               </p>
@@ -78,10 +97,14 @@ const Dashboard = () => {
                 monthly income
               </p>
             </div>
+
             <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <p className="text-xs text-gray-500 font-semibold tracking-wide">
-                SAVINGS RATE
-              </p>
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-gray-500 font-semibold tracking-wide">
+                  SAVINGS RATE
+                </p>
+                <PiggyBank size={18} className="text-blue-600" />
+              </div>
               <p className="text-2xl font-bold mt-2">{savingsRate}%</p>
               <p className="text-xs text-gray-500 mt-1">
                 KSh {(income - expenses).toLocaleString()} saved this month
@@ -89,9 +112,13 @@ const Dashboard = () => {
             </div>
           </div>
 
+          {/* CHARTS */}
           <div className="grid lg:grid-cols-2 gap-4">
             <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <h3 className="font-bold">Spending by Category</h3>
+              <div className="flex items-center gap-2">
+                <BarChart3 size={18} className="text-blue-600" />
+                <h3 className="font-bold">Spending by Category</h3>
+              </div>
               <p className="text-xs text-gray-500">March 2025 Breakdown</p>
               <div className="mt-4 space-y-3">
                 {Object.entries(spentByCategory).length === 0 && (
@@ -124,9 +151,15 @@ const Dashboard = () => {
                     Last 6 months cashflow (KSh)
                   </p>
                 </div>
-                <div className="flex gap-3 text-xs">
-                  <span className="text-green-600">■ Income</span>
-                  <span className="text-red-500">■ Expenses</span>
+                <div className="flex gap-3 text-xs items-center">
+                  <span className="flex items-center gap-1 text-green-600">
+                    <span className="w-2.5 h-2.5 bg-green-500 rounded-full inline-block" />
+                    Income
+                  </span>
+                  <span className="flex items-center gap-1 text-red-500">
+                    <span className="w-2.5 h-2.5 bg-red-500 rounded-full inline-block" />
+                    Expenses
+                  </span>
                 </div>
               </div>
               <div className="mt-6 flex items-end justify-between h-32">
@@ -156,7 +189,10 @@ const Dashboard = () => {
             <div className="bg-white rounded-2xl p-5 shadow-sm">
               <div className="flex justify-between items-center">
                 <div>
-                  <h3 className="font-bold">Recent Transactions</h3>
+                  <h3 className="font-bold flex items-center gap-2">
+                    <Receipt size={18} className="text-blue-600" />
+                    Recent Transactions
+                  </h3>
                   <p className="text-xs text-gray-500">
                     Latest M-Pesa and Bank activity
                   </p>
@@ -180,11 +216,26 @@ const Dashboard = () => {
                     key={t.id}
                     className="flex justify-between items-center py-2 border-b border-gray-50"
                   >
-                    <div>
-                      <p className="text-sm font-medium">{t.description}</p>
-                      <p className="text-xs text-gray-500">
-                        {t.category} - {t.date}
-                      </p>
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-9 h-9 rounded-full flex items-center justify-center ${
+                          t.type === "income"
+                            ? "bg-green-50 text-green-600"
+                            : "bg-red-50 text-red-500"
+                        }`}
+                      >
+                        {t.type === "income" ? (
+                          <ArrowUpRight size={16} />
+                        ) : (
+                          <ArrowDownRight size={16} />
+                        )}
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium">{t.description}</p>
+                        <p className="text-xs text-gray-500">
+                          {t.category} - {t.date}
+                        </p>
+                      </div>
                     </div>
                     <p
                       className={`text-sm font-bold ${t.type === "income" ? "text-green-600" : "text-red-500"}`}
@@ -200,7 +251,10 @@ const Dashboard = () => {
             <div className="space-y-4">
               <div className="bg-white rounded-2xl p-5 shadow-sm">
                 <div className="flex justify-between">
-                  <h3 className="font-bold">Budget Progress</h3>
+                  <h3 className="font-bold flex items-center gap-2">
+                    <Target size={18} className="text-blue-600" />
+                    Budget Progress
+                  </h3>
                   <span className="text-xs text-gray-500">March 2025</span>
                 </div>
                 <div className="mt-4 space-y-3">
@@ -236,7 +290,10 @@ const Dashboard = () => {
               </div>
 
               <div className="bg-white rounded-2xl p-5 shadow-sm">
-                <h3 className="font-bold">Savings Goals</h3>
+                <h3 className="font-bold flex items-center gap-2">
+                  <Trophy size={18} className="text-amber-500" />
+                  Savings Goals
+                </h3>
                 <div className="mt-4 space-y-3">
                   {goals.length === 0 && (
                     <p className="text-sm text-gray-400">
@@ -251,8 +308,9 @@ const Dashboard = () => {
                     return (
                       <div key={g.id}>
                         <div className="flex justify-between text-sm">
-                          <span>
-                            {E.trophy} {g.name}
+                          <span className="flex items-center gap-2">
+                            <Trophy size={14} className="text-amber-500" />
+                            {g.name}
                           </span>
                           <span>{pct.toFixed(0)}%</span>
                         </div>
@@ -269,11 +327,14 @@ const Dashboard = () => {
               </div>
 
               <div className="bg-blue-50 rounded-2xl p-5">
-                <p className="text-sm font-bold">{E.bulb} Smart Insight</p>
+                <p className="text-sm font-bold flex items-center gap-2">
+                  <Lightbulb size={16} className="text-amber-500" />
+                  Smart Insight
+                </p>
                 <p className="text-sm text-gray-600 mt-1">
                   {expenses === 0
                     ? "Import your M-Pesa statement to get your first insight."
-                    : `Your top spending category is ${Object.entries(spentByCategory).sort((a, b) => b[1] - a[1])[0]?.[0] || "N/A"}. Check Transactions to see where you can save.`}
+                    : `Your top spending category is ${topCategory}. Check Transactions to see where you can save.`}
                 </p>
               </div>
             </div>
