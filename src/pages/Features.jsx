@@ -304,9 +304,9 @@ const Features = () => {
                 2. Kenyan Smart Auto-Categorization
               </h2>
               <p className="text-gray-600 text-lg mt-4 leading-relaxed">
-                Tired of finance apps marking everything as “Miscellaneous”? Our app
-                rules know over 10,000 Kenyan businesses, government Paybills,
-                and supermarkets.
+                Tired of finance apps marking everything as “Miscellaneous”? Our
+                app rules know over 10,000 Kenyan businesses, government
+                Paybills, and supermarkets.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
@@ -326,9 +326,128 @@ const Features = () => {
             </div>
           </section>
 
+          <section className="grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6">
+              <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
+                <Gauge size={18} /> Cashflow Guidance
+              </p>
+              <h2 className="text-3xl font-bold mt-2">
+                3. Budget Progress with Safe Daily Allowance
+              </h2>
+              <p className="text-gray-600 text-lg mt-4 leading-relaxed">
+                Budgets shouldn't feel like punishment. Set your monthly targets
+                and let Akiba calculate how much you can comfortably spend per
+                day to make your salary last until the 25th.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {[
+                  "Dynamic Daily Safe Spend calculation (e.g. “You can spend KSh 1,450 today”)",
+                  "Weekend vs Weekday burn rate warnings to keep enjoyment under control",
+                  "Salary cycle alignment: set payday to 25th or end of month",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <Check size={16} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <div className="flex items-center justify-between pb-4">
+                  <div>
+                    <span className="font-semibold block">
+                      Cycle: 25 Feb - 24 Mar
+                    </span>
+                    <span className="text-xs text-gray-500">
+                      9 days left until Payday
+                    </span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-semibold">
+                    On Track
+                  </span>
+                </div>
+                <div className="p-6 bg-gray-50 rounded-xl flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-gray-500 font-medium">
+                      Daily Safe Spend
+                    </div>
+                    <div className="text-3xl text-blue-600 font-bold mt-1">
+                      KSh 1,850
+                    </div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      Remaining budget: KSh 16,650
+                    </div>
+                  </div>
+                  <div className="relative w-24 h-24 flex items-center justify-center">
+                    <svg className="w-24 h-24 -rotate-90" viewBox="0 0 36 36">
+                      <path
+                        className="text-gray-200"
+                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="3.5"
+                      />
+                      <path
+                        className="text-blue-600"
+                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeDasharray="64, 100"
+                        strokeLinecap="round"
+                        strokeWidth="3.5"
+                      />
+                    </svg>
+                    <div className="absolute flex flex-col items-center">
+                      <span className="text-sm font-bold">64%</span>
+                      <span className="text-[10px] text-gray-500 uppercase">
+                        Used
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3 pt-4">
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="font-medium">
+                        Food & Groceries (KSh 17,000 / 25,000)
+                      </span>
+                      <span className="text-gray-500 font-medium">
+                        68% used
+                      </span>
+                    </div>
+                    <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                      <div
+                        className="bg-blue-600 h-full rounded-full"
+                        style={{ width: "68%" }}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="font-medium flex items-center gap-1">
+                        Entertainment & Dining{" "}
+                        <AlertTriangle size={14} className="text-red-600" />
+                      </span>
+                      <span className="text-red-600 font-semibold">
+                        85% alert
+                      </span>
+                    </div>
+                    <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                      <div
+                        className="bg-red-500 h-full rounded-full"
+                        style={{ width: "85%" }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
 
-
-
+          
         </div>
       </main>
     </div>
