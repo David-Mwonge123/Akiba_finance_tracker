@@ -495,9 +495,7 @@ const Features = () => {
               <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
                 <Flag size={18} /> Long-Term Vision
               </p>
-              <h2 className="text-3xl font-bold mt-2">
-                4. Savings Goals!
-              </h2>
+              <h2 className="text-3xl font-bold mt-2">4. Savings Goals!</h2>
               <p className="text-gray-600 text-lg mt-4 leading-relaxed">
                 Whether you're saving for a piece of land in Kitengela, an
                 emergency fund, December holiday in Diani, or a new laptop,
@@ -520,6 +518,59 @@ const Features = () => {
             </div>
           </section>
         </div>
+
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 py-12">
+          <div className="bg-white p-8 rounded-2xl shadow-sm">
+            <div className="max-w-2xl mb-8">
+              <span className="text-xs uppercase font-semibold text-blue-600 tracking-wider">
+                Built for everyday Nairobi
+              </span>
+              <h3 className="text-2xl font-bold mt-1">
+                Designed around Kenyan spending habits
+              </h3>
+              <p className="text-gray-600 mt-2">
+                From quick kibanda lunches, matatu fares, and KPLC tokens to
+                Chama contributions and weekend getaways in Naivasha.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              <div>
+                <div className="h-32 rounded-lg bg-green-50 flex items-center justify-center">
+                  <Store size={48} className="text-green-600" />
+                </div>
+                <div className="font-semibold mt-3">
+                  Groceries & Small Vendors
+                </div>
+                <p className="text-sm text-gray-500">
+                  Instant recognition for small Till numbers and neighborhood
+                  green grocers without manual entry friction.
+                </p>
+              </div>
+              <div>
+                <div className="h-32 rounded-lg bg-blue-50 flex items-center justify-center">
+                  <Users size={48} className="text-blue-600" />
+                </div>
+                <div className="font-semibold mt-3">Chama & Sacco Tracking</div>
+                <p className="text-sm text-gray-500">
+                  Keep joint group payouts, monthly contributions, and welfare
+                  shares distinct from daily pocket money.
+                </p>
+              </div>
+              <div>
+                <div className="h-32 rounded-lg bg-amber-50 flex items-center justify-center">
+                  <Map size={48} className="text-amber-600" />
+                </div>
+                <div className="font-semibold mt-3">
+                  Weekend Getaways & Road Trips
+                </div>
+                <p className="text-sm text-gray-500">
+                  Track toll stations, fueling stops at Rubis or Total, and
+                  dining during trips without breaking your monthly baseline.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
