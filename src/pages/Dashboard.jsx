@@ -17,7 +17,7 @@ const Dashboard = () => {
 
   const income = transactions
     .filter((t) => t.type === "income")
-    .reduce((s, t) => s + Number(t.amuount), 0);
+    .reduce((s, t) => s + Number(t.amount), 0);
 
   const expenses = transactions
     .filter((t) => t.type === "expenses")
