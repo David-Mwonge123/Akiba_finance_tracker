@@ -71,7 +71,7 @@ const Navbar = () => {
         </div>
 
         <nav className="flex flex-col gap-1 flex-1">
-          <NavLink to="/" className={linkClass}>
+          <NavLink to="/dashboard" className={linkClass}>
             {E.chart} Dashboard
           </NavLink>
           <NavLink to="/transactions" className={linkClass}>
@@ -98,7 +98,7 @@ const Navbar = () => {
 
       {/*Mobile*/}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 flex justify-around py-2 z-50">
-        <NavLink to="/" className="flex flex-col items-center text-xs p-2">
+        <NavLink to="/dashboard" className="flex flex-col items-center text-xs p-2">
           {E.chart}
           <span>Home</span>
         </NavLink>
