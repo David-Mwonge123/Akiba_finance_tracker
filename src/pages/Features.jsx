@@ -119,6 +119,101 @@ const Features = () => {
             local spending habits.
           </p>
         </section>
+
+        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-12 flex flex-col gap-24">
+          <section className="grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6">
+              <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
+                <RefreshCcw size={18} /> Device-Side Ingestion
+              </p>
+              <h2 className="text-3xl font-bold mt-2">
+                1. 1-Click M-Pesa CSV & PDF Statement Import
+              </h2>
+              <p className="text-gray-600 text-lg mt-4 leading-relaxed">
+                Download your standard monthly statement from Safaricom M-Pesa
+                app and drag-and-drop. Our local engine decrypts
+                password-protected statements locally in your browser — your
+                data never leaves your device unencrypted.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {[
+                  "Instant statement parsing in under 3 seconds",
+                  "Full password decryption on device without sending your password to servers",
+                  "Deduplicates recurring entries and M-Pesa reversal transactions automatically",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                      <Check size={16} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="bg-white p-6 rounded-2xl shadow-md">
+                <div className="flex items-center justify-between pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center text-blue-600">
+                      <Upload size={20} />
+                    </div>
+                    <div>
+                      <span className="font-semibold block leading-tight">
+                        M-Pesa File Parser
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        Safaricom e-Green Statement Format
+                      </span>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-semibold flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-blue-600" />{" "}
+                    AKIBA Local
+                  </span>
+                </div>
+                <div className="p-6 bg-gray-50 rounded-xl flex flex-col items-center text-center gap-3">
+                  <div className="w-14 h-14 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
+                    <CheckCircle2 size={32} />
+                  </div>
+                  <div>
+                    <div className="font-semibold">
+                      statement_march_2026.csv
+                    </div>
+                    <div className="text-sm text-blue-600 font-medium">
+                      Uploaded | 142 transactions parsed
+                    </div>
+                  </div>
+                  <div className="w-full max-w-sm">
+                    <div className="flex justify-between text-xs text-gray-500 mb-1">
+                      <span>Decryption & Mapping</span>
+                      <span className="font-semibold text-blue-600">100%</span>
+                    </div>
+                    <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                      <div className="bg-blue-600 h-full rounded-full w-full" />
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-3 pt-3 text-center">
+                  <div className="p-3 rounded-lg bg-gray-50">
+                    <div className="text-xs text-gray-500">Income</div>
+                    <div className="font-bold text-blue-600">KSh 128,400</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-gray-50">
+                    <div className="text-xs text-gray-500">Expense</div>
+                    <div className="font-bold text-red-600">KSh 84,210</div>
+                  </div>
+                  <div className="p-3 rounded-lg bg-gray-50">
+                    <div className="text-xs text-gray-500">Charges</div>
+                    <div className="font-bold">KSh 945</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+
+
+        </div>
       </main>
     </div>
   );
