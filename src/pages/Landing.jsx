@@ -297,8 +297,8 @@ const Landing = () => {
                 </span>
                 <h3 className="font-bold mt-3">Upload CSV or PDF</h3>
                 <p className="text-sm text-gray-600 mt-1">
-                  Drag & drop into Akiba. Parsed on your device. No M-Pesa
-                  PIN required.
+                  Drag & drop into Akiba. Parsed on your device. No M-Pesa PIN
+                  required.
                 </p>
               </div>
               <div className="bg-white p-6 rounded-2xl">
@@ -312,6 +312,39 @@ const Landing = () => {
                 </p>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pb-16 pt-8">
+          <div className="rounded-3xl bg-blue-600 text-white p-10 lg:p-16 text-center shadow-2xl">
+            <h2 className="text-3xl lg:text-4xl font-extrabold">
+              Start Understanding Your Money Today
+            </h2>
+            <p className="mt-3 text-blue-100">
+              Join 25,000+ Kenyans. Free, no credit card, no M-Pesa PIN.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3 mt-6">
+              <Link
+                to="/signup"
+                className="px-6 py-3 bg-white text-blue-600 font-bold rounded-lg"
+              >
+                Create Free Account
+              </Link>
+              <a href="#features" className="px-6 py-3 bg-white/10 rounded-lg">
+                Explore Features
+              </a>
+            </div>
+            <p className="text-xs mt-6 text-blue-100 flex flex-wrap justify-center gap-4">
+              <span className="inline-flex items-center gap-1">
+                <Lock size={14} /> Encrypted
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <CreditCard size={14} /> No Credit Card
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ShieldCheck size={14} /> Kenyan Support
+              </span>
+            </p>
           </div>
         </section>
       </main>
