@@ -256,9 +256,7 @@ const Landing = () => {
                 Auto-recognizes Naivas, Quickmart, KPLC Tokens, Bolt, Java and
                 local Paybills.
               </p>
-              <p className="mt-4 text-xs">
-                KPLC | Quickmart | Nairobi Water
-              </p>
+              <p className="mt-4 text-xs">KPLC | Quickmart | Nairobi Water</p>
             </div>
             <div className="bg-white rounded-2xl p-6 shadow-md">
               <Bell size={32} className="text-red-500" />
@@ -273,6 +271,46 @@ const Landing = () => {
                 <TriangleAlert size={14} className="text-red-500" /> Dining
                 Alert: 85% reached | KSh 1,400 left for 9 days
               </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="how" className="bg-gray-100 py-16">
+          <div className="max-w-7xl mx-auto px-4 lg:px-8">
+            <h2 className="text-3xl font-bold text-center">How It Works</h2>
+            <p className="text-center text-gray-600 mt-2">
+              From Safaricom statement to clear breakdown in under 2 minutes.
+            </p>
+            <div className="grid md:grid-cols-3 gap-6 mt-8">
+              <div className="bg-white p-6 rounded-2xl">
+                <span className="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center font-bold">
+                  1
+                </span>
+                <h3 className="font-bold mt-3">Download M-Pesa Statement</h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  Request via M-Pesa App or *334# USSD.
+                </p>
+              </div>
+              <div className="bg-white p-6 rounded-2xl">
+                <span className="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center font-bold">
+                  2
+                </span>
+                <h3 className="font-bold mt-3">Upload CSV or PDF</h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  Drag & drop into Akiba. Parsed on your device. No M-Pesa
+                  PIN required.
+                </p>
+              </div>
+              <div className="bg-white p-6 rounded-2xl">
+                <span className="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center font-bold">
+                  3
+                </span>
+                <h3 className="font-bold mt-3">Get Instant Insights</h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  See true savings, top merchants, and make smarter decisions
+                  next month.
+                </p>
+              </div>
             </div>
           </div>
         </section>
