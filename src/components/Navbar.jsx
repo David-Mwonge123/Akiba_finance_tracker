@@ -65,8 +65,8 @@ const Navbar = () => {
         <div className="flex items-center gap-2 mb-8">
           <span className="text-3xl">{E.money}</span>
           <div>
-            <h1 className="font-bold text-xl leading-none">Finance</h1>
-            <p className="text-xs text-gray-500">Tracker</p>
+            <h1 className="font-bold text-xl leading-none">AKIBA</h1>
+            <p className="text-xs text-gray-500">Save Smart!</p>
           </div>
         </div>
 
