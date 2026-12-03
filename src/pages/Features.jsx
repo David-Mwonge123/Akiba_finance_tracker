@@ -571,6 +571,34 @@ const Features = () => {
             </div>
           </div>
         </section>
+
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pb-16">
+          <div className="bg-blue-600 text-white rounded-2xl p-8 shadow-lg flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div className="max-w-xl">
+              <h3 className="text-3xl font-bold">
+                Experience smarter Kenyan budgeting today. Free to start.
+              </h3>
+              <p className="text-blue-100 mt-2">
+                Join over 15,000 Kenyans taking full charge of their M-Pesa
+                statements and daily cashflow in Kenyan Shillings.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
+              <Link
+                to="/register"
+                className="px-6 py-3 rounded-lg bg-white text-blue-600 font-semibold hover:bg-gray-100 flex items-center gap-2"
+              >
+                Get Started
+              </Link>
+              <Link
+                to="/how-it-works"
+                className="px-4 py-3 rounded-lg text-white hover:bg-white/10 font-medium"
+              >
+                See How It Works
+              </Link>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
