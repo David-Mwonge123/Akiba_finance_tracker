@@ -39,9 +39,9 @@ const Landing = () => {
             </div>
           </Link>
           <nav className="hidden md:flex items-center gap-2 text-sm text-gray-600">
-            <a href="#features" className="px-2 py-1 hover:text-black">
+            <Link to="/features" className="px-2 py-1 hover:text-black">
               Features
-            </a>
+            </Link>
             <a href="#how" className="px-2 py-1 hover:text-black">
               How It Works
             </a>
@@ -91,12 +91,12 @@ const Landing = () => {
               >
                 Get Started
               </Link>
-              <a
-                href="#features"
+              <Link
+                to="/features"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white font-semibold shadow-sm"
               >
                 Explore Features
-              </a>
+              </Link>
             </div>
             <p className="text-xs text-gray-500 flex flex-wrap gap-3">
               <span className="inline-flex items-center gap-1">
@@ -325,9 +325,9 @@ const Landing = () => {
               >
                 Create Free Account
               </Link>
-              <a href="#features" className="px-6 py-3 bg-white/10 rounded-lg">
+              <Link to="/features" className="px-6 py-3 bg-white/10 rounded-lg">
                 Explore Features
-              </a>
+              </Link>
             </div>
             <p className="text-xs mt-6 text-blue-100 flex flex-wrap justify-center gap-4">
               <span className="inline-flex items-center gap-1">
@@ -358,7 +358,7 @@ const Landing = () => {
             <h4 className="font-bold">Product</h4>
             <ul className="text-sm text-gray-600 space-y-1 mt-2">
               <li>
-                <a href="#features">Features</a>
+               <Link to="/features">Features</Link>
               </li>
               <li>
                 <a href="#how">How It Works</a>
