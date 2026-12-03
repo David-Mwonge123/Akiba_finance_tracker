@@ -39,6 +39,12 @@ const Landing = () => {
             </div>
           </Link>
           <nav className="hidden md:flex items-center gap-2 text-sm text-gray-600">
+            <Link
+              to="/"
+              className="px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
+            >
+              Home
+            </Link>
             <Link to="/features" className="px-2 py-1 hover:text-black">
               Features
             </Link>
