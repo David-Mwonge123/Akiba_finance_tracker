@@ -23,7 +23,7 @@ import {
   Store,
   Users,
   Map,
-  ArrowRight,
+  Landmark,
 } from "lucide-react";
 
 const Features = () => {
