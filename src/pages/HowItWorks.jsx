@@ -66,6 +66,17 @@ const HowItWorks = () => {
               FAQ
             </a>
           </nav>
+          <div className="flex items-center gap-3">
+            <Link to="/login" className="hidden sm:block text-sm font-medium">
+              Login
+            </Link>
+            <Link
+              to="/signup"
+              className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+            >
+              Get Started
+            </Link>
+          </div>
         </div>
       </header>
     </div>
