@@ -212,6 +212,102 @@ const HowItWorks = () => {
               </div>
             </div>
           </div>
+
+          <div className="grid lg:grid-cols-12 gap-8 items-center bg-white p-8 rounded-2xl shadow-sm">
+            <div className="lg:col-span-7 order-2 lg:order-1 flex justify-center">
+              <div className="w-full max-w-lg bg-gray-100 rounded-xl p-6 shadow-sm flex flex-col gap-4">
+                <div className="bg-white rounded-xl p-6 flex flex-col items-center text-center shadow-sm">
+                  <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mb-3">
+                    <CloudUpload size={32} />
+                  </div>
+                  <span className="font-semibold text-lg">
+                    Drop your statement file here
+                  </span>
+                  <p className="text-sm text-gray-500 mt-1 max-w-xs">
+                    Supports M-Pesa CSV or encrypted PDF statements from
+                    Safaricom
+                  </p>
+                  <div className="w-full bg-gray-50 mt-4 p-3 rounded-lg flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <FileText size={20} className="text-blue-600" />
+                      <span className="text-sm truncate max-w-[180px]">
+                        MPESA_Export_Oct2025.csv
+                      </span>
+                    </div>
+                    <span className="text-xs text-blue-600 bg-blue-100 px-2 py-0.5 rounded">
+                      Client Parsed
+                    </span>
+                  </div>
+                  <div className="w-full bg-white mt-3 p-3 rounded-lg text-left shadow-sm">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs text-gray-500">
+                        National ID / Passport (If protected)
+                      </span>
+                      <span className="text-xs text-blue-600 flex items-center gap-1">
+                        <Lock size={14} /> Stays in Browser
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded">
+                      <span className="text-sm tracking-widest font-mono">
+                        *****
+                      </span>
+                      <span className="text-xs text-blue-600 font-semibold">
+                        Unlocked Locally
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="lg:col-span-5 order-1 lg:order-2 flex flex-col gap-4">
+              <div className="flex items-center gap-3">
+                <span className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold">
+                  02
+                </span>
+                <span className="text-sm uppercase tracking-wider text-blue-600 font-semibold">
+                  Step Two
+                </span>
+              </div>
+              <h2 className="text-2xl font-bold">Upload CSV to Akiba</h2>
+              <p className="text-gray-600">
+                Simply drag the CSV file into your browser. If your Safaricom
+                document is password-protected with your ID number, our engine
+                handles extraction in your browser without sending secrets
+                across the internet.
+              </p>
+              <ul className="space-y-3">
+                <li className="flex gap-3">
+                  <CheckCircle2
+                    size={20}
+                    className="text-blue-600 shrink-0 mt-0.5"
+                  />
+                  <span>
+                    Instant drag-and-drop ingestion with zero upload wait time.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <CheckCircle2
+                    size={20}
+                    className="text-blue-600 shrink-0 mt-0.5"
+                  />
+                  <span>
+                    Client-side WebAssembly unlocks encrypted statements right
+                    on your machine.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <CheckCircle2
+                    size={20}
+                    className="text-blue-600 shrink-0 mt-0.5"
+                  />
+                  <span>
+                    Automated reduplication prevents repeated statement lines
+                    from counting continuously.
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
         </section>
       </main>
     </div>
