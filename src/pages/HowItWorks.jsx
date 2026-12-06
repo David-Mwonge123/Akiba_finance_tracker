@@ -79,6 +79,33 @@ const HowItWorks = () => {
           </div>
         </div>
       </header>
+
+      <main>
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-4 pb-12 text-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-blue-600 text-xs font-semibold tracking-wide shadow-sm">
+            <BadgeCheck size={18} /> SIMPLE 3-STEP PROCESS
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mt-4">
+            How Akiba Works
+          </h1>
+          <p className="mt-4 max-w-2xl mx-auto text-gray-600 text-lg">
+            From raw Safaricom statement to crystal-clear financial clarity in
+            less than 2 minutes. 
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 mt-6">
+            <span className="flex items-center gap-2 bg-white shadow-sm px-4 py-2 rounded-full text-sm">
+              <CheckCircle2 size={18} className="text-blue-600" /> Zero
+              Credential Access
+            </span>
+            <span className="flex items-center gap-2 bg-white shadow-sm px-4 py-2 rounded-full text-sm">
+              <Zap size={18} className="text-blue-600" /> Instant Parsing
+            </span>
+            <span className="flex items-center gap-2 bg-white shadow-sm px-4 py-2 rounded-full text-sm">
+              <Lock size={18} className="text-blue-600" /> Strict Local Privacy
+            </span>
+          </div>
+        </section>
+      </main>
     </div>
   );
 };
