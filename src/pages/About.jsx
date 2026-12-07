@@ -243,9 +243,7 @@ const About = () => {
         <section className="bg-gray-100 py-14">
           <div className="max-w-7xl mx-auto px-4 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-8">
-              <h2 className="text-3xl font-bold">
-                Core Values
-              </h2>
+              <h2 className="text-3xl font-bold">Core Values</h2>
               <p className="text-gray-600 mt-2">
                 Peace of mind, not a headache. That's what guides every feature.
               </p>
@@ -286,6 +284,40 @@ const About = () => {
                   season. Compliant with Kenya Data Protection Act (2019).
                 </p>
               </div>
+            </div>
+          </div>
+        </section>
+        <section className="max-w-5xl mx-auto px-4 lg:px-8 py-14">
+          <div className="text-center mb-8">
+            <h3 className="text-2xl font-bold">What Makes Us Truly Kenyan?</h3>
+            <p className="text-gray-600 mt-1">
+              Features for our local financial culture.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-4">
+            <div className="bg-white p-5 rounded-xl shadow-sm">
+              <Receipt size={20} className="text-blue-600" />
+              <p className="font-semibold mt-2">Till vs. Paybill</p>
+              <p className="text-sm text-gray-600 mt-1">
+                Separates Buy Goods shopping from utility & rent Paybills
+                automatically.
+              </p>
+            </div>
+            <div className="bg-white p-5 rounded-xl shadow-sm">
+              <UsersRound size={20} className="text-green-600" />
+              <p className="font-semibold mt-2">Chama Split Tracking</p>
+              <p className="text-sm text-gray-600 mt-1">
+                Monthly contributions, merry-go-round payouts, and emergency
+                pool loans in one place.
+              </p>
+            </div>
+            <div className="bg-white p-5 rounded-xl shadow-sm">
+              <TrendingDown size={20} className="text-red-600" />
+              <p className="font-semibold mt-2">Fuliza & Fee Alerts</p>
+              <p className="text-sm text-gray-600 mt-1">
+                Real visibility into overdraft fees and transaction excise duty
+                charges.
+              </p>
             </div>
           </div>
         </section>
