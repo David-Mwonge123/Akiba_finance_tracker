@@ -296,6 +296,42 @@ const handleChatSend = (e) => {
             </div>
           </div>
         </header>
+        <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8">
+          <div className="flex flex-col gap-6 py-6">
+            {overBudgets.length > 0 && (
+              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex gap-3">
+                <AlertTriangle size={20} className="shrink-0" />
+                <div>
+                  <p className="font-bold">Over Budget!</p>
+                  <p className="text-sm">
+                    {overBudgets
+                      .map(
+                        (b) =>
+                          `${b.category} is over by KSh ${Math.abs(b.remaining).toLocaleString()}`,
+                      )
+                      .join(" | ")}
+                  </p>
+                </div>
+              </div>
+            )}
+            {overBudgets.length === 0 && warningBudgets.length > 0 && (
+              <div className="bg-yellow-50 border border-yellow-200 text-yellow-700 p-4 rounded-xl flex gap-3">
+                <AlertTriangle size={20} className="shrink-0" />
+                <div>
+                  <p className="font-bold">Warning</p>
+                  <p className="text-sm">
+                    {warningBudgets
+                      .map(
+                        (b) =>
+                          `${b.category} is at ${b.status.percent.toFixed(0)}%`,
+                      )
+                      .join(" | ")}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </main>
       </div>
     </div>
   );
