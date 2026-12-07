@@ -214,9 +214,6 @@ const Contact = () => {
               <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-md">
                 <div className="flex flex-col sm:flex-row justify-between gap-2 pb-4">
                   <div>
-                    <span className="text-xs uppercase tracking-wider text-green-600 font-semibold">
-                      Priority Routing
-                    </span>
                     <h2 className="text-2xl font-bold">Send Us a Message</h2>
                     <p className="text-gray-500 text-sm mt-1">
                       Fill this out and we'll get right back to you.
@@ -340,8 +337,8 @@ const Contact = () => {
                   )}
 
                   <p className="text-center text-xs text-gray-500 flex items-center justify-center gap-1">
-                    <ShieldCheck size={16} className="text-green-600" /> No
-                    spam, ever. Protected under Kenyan Data Protection Act.
+                    <ShieldCheck size={16} className="text-green-600" />
+                    Protected under Kenyan Data Protection Act.
                   </p>
                 </form>
               </div>
