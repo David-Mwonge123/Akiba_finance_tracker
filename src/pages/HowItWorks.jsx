@@ -308,6 +308,158 @@ const HowItWorks = () => {
               </ul>
             </div>
           </div>
+
+          <div className="grid lg:grid-cols-12 gap-8 items-center bg-white p-8 rounded-2xl shadow-sm">
+            <div className="lg:col-span-5 flex flex-col gap-4">
+              <div className="flex items-center gap-3">
+                <span className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold">
+                  03
+                </span>
+                <span className="text-sm uppercase tracking-wider text-blue-600 font-semibold">
+                  Step Three
+                </span>
+              </div>
+              <h2 className="text-2xl font-bold">
+                Get Insights, Set Budgets & Save More
+              </h2>
+              <p className="text-gray-600">
+                All your work made easier. Track your budgets and spendings.
+                Smart categorization helps identify expenses: Naivas, QuickMart,
+                KPLC tokens, Bolt rides, and Fuliza charges.
+              </p>
+              <ul className="space-y-3">
+                <li className="flex gap-3">
+                  <CheckCircle2
+                    size={20}
+                    className="text-blue-600 shrink-0 mt-0.5"
+                  />
+                  <span>
+                    <strong>Instant Cash Flow:</strong> Track total Inflows &
+                    Outflows.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <CheckCircle2
+                    size={20}
+                    className="text-blue-600 shrink-0 mt-0.5"
+                  />
+                  <span>
+                    <strong>Smart Categorization:</strong> All your spendings
+                    and expenses are smartly categorized in their specific
+                    categories to eliminate vagueness.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <CheckCircle2
+                    size={20}
+                    className="text-blue-600 shrink-0 mt-0.5"
+                  />
+                  <span>
+                    <strong>Proactive Budgets:</strong> Daily spending
+                    allowances designed for everyday lifestyle.
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div className="lg:col-span-7 flex justify-center">
+              <div className="w-full max-w-lg bg-gray-100 rounded-xl p-6 shadow-md flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-white p-4 rounded-lg shadow-sm">
+                    <span className="text-xs text-gray-500 uppercase">
+                      Monthly Inflow
+                    </span>
+                    <div className="font-bold text-xl text-green-600 mt-1">
+                      KSh 142,850
+                    </div>
+                    <div className="flex items-center gap-1 text-green-600 text-xs mt-1">
+                      <TrendingUp size={14} /> +8.4% from last month
+                    </div>
+                  </div>
+                  <div className="bg-white p-4 rounded-lg shadow-sm">
+                    <span className="text-xs text-gray-500 uppercase">
+                      Monthly Outflow
+                    </span>
+                    <div className="font-bold text-xl text-red-600 mt-1">
+                      KSh 88,400
+                    </div>
+                    <div className="flex items-center gap-1 text-gray-500 text-xs mt-1">
+                      <PieChart size={14} /> 62% of monthly target
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-white p-4 rounded-lg shadow-sm">
+                  <div className="flex justify-between items-center">
+                    <span className="font-semibold">
+                      Top Expenses Breakdown
+                    </span>
+                    <span className="text-xs text-blue-600 font-semibold">
+                      View All
+                    </span>
+                  </div>
+                  <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden flex mt-3">
+                    <div
+                      className="h-full bg-blue-600"
+                      style={{ width: "42%" }}
+                    />
+                    <div
+                      className="h-full bg-green-600"
+                      style={{ width: "28%" }}
+                    />
+                    <div
+                      className="h-full bg-blue-400"
+                      style={{ width: "18%" }}
+                    />
+                    <div
+                      className="h-full bg-gray-300"
+                      style={{ width: "12%" }}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-2 pt-3 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-md bg-blue-100 flex items-center justify-center text-blue-600">
+                          <ShoppingCart size={16} />
+                        </span>{" "}
+                        Naivas Supermarket (Till 89412)
+                      </span>
+                      <span className="font-mono text-red-600">
+                        - KSh 14,320
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-md bg-green-100 flex items-center justify-center text-green-600">
+                          <Zap size={16} />
+                        </span>{" "}
+                        Kenya Power Prepaid (888880)
+                      </span>
+                      <span className="font-mono text-red-600">
+                        - KSh 3,500
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-md bg-gray-100 flex items-center justify-center text-blue-600">
+                          <CarTaxiFront size={16} />
+                        </span>{" "}
+                        Bolt Kenya Trips
+                      </span>
+                      <span className="font-mono text-red-600">
+                        - KSh 4,850
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-blue-50 p-3 rounded-lg flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-blue-600 font-medium">
+                      November Savings Goal: <strong>81% Achieved</strong>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
     </div>
