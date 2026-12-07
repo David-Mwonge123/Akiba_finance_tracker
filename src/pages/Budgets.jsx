@@ -115,3 +115,30 @@ const totalSpent = enriched.reduce((s, b) => s + b.spent, 0);
 const totalRemaining = totalLimit - totalSpent;
 const overBudgets = enriched.filter((b) => b.status.label === "Over Budget");
 const warningBudgets = enriched.filter((b) => b.status.label === "Warning");
+const resetForm = () => {
+  setCategory("Food");
+  setCustomCategory("");
+  setLimit("");
+  setColor("#f97316");
+  setEditingId(null);
+  setError("");
+};
+
+const handleSubmit = (e) => {
+  e.preventDefault();
+  setError("");
+  if (!limit || Number(limit) <= 0)
+    return setError("Limit must be greater than 0.");
+  if (!month) return setError("Please pick a month.");
+  let finalCategory = category;
+  if (category === "Other") {
+    if (!customCategory.trim())
+      return setError(
+        "You chose Other — please type your category (e.g. Church, School Fees).",
+      );
+    finalCategory = customCategory.trim();
+    dispatch(addCustomCategory(finalCategory));
+  }
+
+  
+};
