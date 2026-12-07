@@ -239,6 +239,56 @@ const About = () => {
             </div>
           </div>
         </section>
+        {/* VALUES */}
+        <section className="bg-gray-100 py-14">
+          <div className="max-w-7xl mx-auto px-4 lg:px-8">
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <h2 className="text-3xl font-bold">
+                Core Values
+              </h2>
+              <p className="text-gray-600 mt-2">
+                Peace of mind, not a headache. That's what guides every feature.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="bg-white p-6 rounded-2xl shadow-sm">
+                <Languages size={32} className="text-blue-600" />
+                <p className="text-xs font-bold text-blue-600 uppercase mt-3">
+                  Principle 01
+                </p>
+                <h3 className="font-bold text-xl mt-1">Simple & Jargon-Free</h3>
+                <p className="text-sm text-gray-600 mt-2">
+                  Clear KSh numbers, no Wall Street acronyms. Plain Swahili &
+                  English insights anyone can act on.
+                </p>
+              </div>
+              <div className="bg-white p-6 rounded-2xl shadow-sm">
+                <Lock size={32} className="text-blue-600" />
+                <p className="text-xs font-bold text-blue-600 uppercase mt-3">
+                  Principle 02
+                </p>
+                <h3 className="font-bold text-xl mt-1">Honest & Transparent</h3>
+                <p className="text-sm text-gray-600 mt-2">
+                  No hidden subscriptions, no selling your data, no moving your
+                  money. Read-only. We never ask for your M-Pesa PIN.
+                </p>
+              </div>
+              <div className="bg-white p-6 rounded-2xl shadow-sm">
+                <Home size={32} className="text-red-600" />
+                <p className="text-xs font-bold text-red-600 uppercase mt-3">
+                  Principle 03
+                </p>
+                <h3 className="font-bold text-xl mt-1">
+                  Local-First & Kenyan-Built
+                </h3>
+                <p className="text-sm text-gray-600 mt-2">
+                  Built in Nairobi for M-Pesa, SACCOs, Chamas, Paybills, and KRA
+                  season. Compliant with Kenya Data Protection Act (2019).
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
