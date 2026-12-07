@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Landing from "./pages/Landing.jsx";
 import Features from "./pages/Features.jsx";
+import HowItWorks from "./pages/HowItWorks.jsx";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/features" element={<Features />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
 
       <Route
         path="/dashboard"
