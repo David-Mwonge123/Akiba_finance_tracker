@@ -404,6 +404,51 @@ const Contact = () => {
           </div>
         </section>
       </main>
+      <footer className="bg-white border-t">
+        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-10 grid md:grid-cols-4 gap-8">
+          <div>
+            <p className="font-bold text-xl flex items-center gap-2">
+              <Wallet size={20} /> Akiba
+            </p>
+            <p className="text-sm text-gray-600 mt-2">
+              Built for M-Pesa, No Bank Required.
+            </p>
+          </div>
+          <div>
+            <h4 className="font-bold">Product</h4>
+            <ul className="text-sm text-gray-600 space-y-1 mt-2">
+              <li>
+                <Link to="/features">Features</Link>
+              </li>
+              <li>
+                <Link to="/how-it-works">How It Works</Link>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-bold">Company</h4>
+            <ul className="text-sm text-gray-600 space-y-1 mt-2">
+              <li>
+                <Link to="/about">About Us</Link>
+              </li>
+              <li>Contact</li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-bold">Legal</h4>
+            <ul className="text-sm text-gray-600 space-y-1 mt-2">
+              <li>FAQ</li>
+              <li>Privacy Policy</li>
+              <li>Terms of Service</li>
+            </ul>
+          </div>
+        </div>
+        <p className="text-center text-xs text-gray-500 pb-6">
+          © 2026 Akiba - Made with pride in Kenya
+        </p>
+      </footer>
     </div>
   );
 };
+
+export default Contact;
