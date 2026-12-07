@@ -139,6 +139,16 @@ const handleSubmit = (e) => {
     finalCategory = customCategory.trim();
     dispatch(addCustomCategory(finalCategory));
   }
-
-  
+  const duplicate = Budgets.find(
+    (b) =>
+      b.category === finalCategory && b.month === month && b.id !== editingId,
+  );
+  if (duplicate)
+    return setError(
+      `You already have a ${finalCategory} budget for ${month}. Edit that one instead.`,
+    );
+  const data = { category: finalCategory, limit: Number(limit), month, color };
+  if (editingId) dispatch(editBudget({ ...data, id: editingId }));
+  else dispatch(addBudget({ ...data, id: Date.now().toString() }));
+  resetForm();
 };
