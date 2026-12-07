@@ -203,3 +203,9 @@ const handleChatSend = (e) => {
   ]);
   setChatInput("");
 };
+const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
+const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
+const input = dark
+  ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+  : "bg-white border-gray-200 text-gray-900";
+const muted = dark ? "text-gray-400" : "text-gray-500";
