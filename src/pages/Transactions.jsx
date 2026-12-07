@@ -32,7 +32,7 @@ import {
 
 const BASE_CATEGORIES = ["Salary", "Rent", "Food", "Transport", "Business"];
 const METHODS = ["Mpesa", "Cash", "Bank", "Card"];
-const NavLink = ({ to, icon: Icon, label, active }) => (
+const NavLink = ({ to, icon: Icon, label, active, dark }) => (
   <Link
     to={to}
     className={`flex items-center px-4 py-3 rounded-lg ${active ? "bg-blue-600 text-white font-bold" : dark ? "text-gray-300 hover:bg-gray-800 text-sm font-medium" : "text-gray-600 hover:bg-gray-100 text-sm font-medium"}`}
@@ -50,7 +50,7 @@ const Transactions = () => {
     (s) => s.transactions.customCategories || [],
   );
 
-  // Dark mode - SAVED so it stays after refresh
+  // Dark mode
   const [dark, setDark] = useState(
     () => localStorage.getItem("akiba_dark") === "true",
   );
@@ -109,7 +109,7 @@ const Transactions = () => {
     navigate("/login");
   };
 
-  // Filter + Sort - useMemo so it doesn't re-run unnecessarily
+  // Filter
   const filtered = useMemo(() => {
     let list = transactions.filter((t) => {
       if (
@@ -175,7 +175,7 @@ const Transactions = () => {
           "You chose Other — please type your category (e.g. Church, School Fees).",
         );
       finalCategory = customCategory.trim();
-      dispatch(addCustomCategory(finalCategory)); // save it for next time
+      dispatch(addCustomCategory(finalCategory)); 
     }
     const data = {
       title: title.trim(),
@@ -306,16 +306,17 @@ const Transactions = () => {
             <span className="font-bold text-lg">Akiba</span>
           </div>
           <nav className="px-4 space-y-1">
-            <NavLink to="/dashboard" icon={LayoutDashboard} label="Dashboard" />
+            <NavLink to="/dashboard" icon={LayoutDashboard} label="Dashboard" dark={dark} />
             <NavLink
               to="/transactions"
               icon={Receipt}
               label="Transactions"
               active
+              dark={dark}
             />
-            <NavLink to="/budgets" icon={Wallet} label="Budgets" />
-            <NavLink to="/goals" icon={Flag} label="Goals" />
-            <NavLink to="/reports" icon={BarChart3} label="Reports" />
+            <NavLink to="/budgets" icon={Wallet} label="Budgets" dark={dark} />
+            <NavLink to="/goals" icon={Flag} label="Goals" dark={dark} />
+            <NavLink to="/reports" icon={BarChart3} label="Reports" dark={dark} />
           </nav>
         </div>
         <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
@@ -478,7 +479,7 @@ const Transactions = () => {
                   </option>
                 ))}
               </select>
-              {/* YOUR REQUEST: Other -> type your own */}
+              
               {category === "Other" && (
                 <input
                   value={customCategory}
