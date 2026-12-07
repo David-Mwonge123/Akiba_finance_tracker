@@ -538,7 +538,7 @@ const Transactions = () => {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search title / note"
+                placeholder="Search title"
                 className={`border rounded-lg px-3 py-2 ${input}`}
               />
               <select
@@ -639,8 +639,8 @@ const Transactions = () => {
                     <div>
                       <p className="font-semibold">{t.title}</p>
                       <p className={`text-xs ${muted}`}>
-                        {t.category} • {t.method} • {t.date}{" "}
-                        {t.note ? `• ${t.note}` : ""}
+                        {t.category} | {t.method} | {t.date}{" "}
+                        {t.note ? `| ${t.note}` : ""}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
