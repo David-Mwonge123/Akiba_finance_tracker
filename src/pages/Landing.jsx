@@ -48,9 +48,9 @@ const Landing = () => {
             <Link to="/features" className="px-2 py-1 hover:text-black">
               Features
             </Link>
-            <a href="#how" className="px-2 py-1 hover:text-black">
+            <Link to="/how-it-works" className="px-2 py-1 hover:text-black">
               How It Works
-            </a>
+            </Link>
             <a href="#stories" className="px-2 py-1 hover:text-black">
               Stories
             </a>
@@ -364,10 +364,10 @@ const Landing = () => {
             <h4 className="font-bold">Product</h4>
             <ul className="text-sm text-gray-600 space-y-1 mt-2">
               <li>
-               <Link to="/features">Features</Link>
+                <Link to="/features">Features</Link>
               </li>
               <li>
-                <a href="#how">How It Works</a>
+                <Link to="/how-it-works">How It Works</Link>
               </li>
               <li className="flex items-center gap-1">
                 <Landmark size={14} /> M-Pesa Ledger
