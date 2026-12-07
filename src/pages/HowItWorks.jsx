@@ -17,17 +17,7 @@ import {
   PieChart,
   ShoppingCart,
   CarTaxiFront,
-  PiggyBank,
-  RefreshCcw,
-  KeyRound,
-  Laptop,
-  Trash2,
-  X,
-  TriangleAlert,
-  CircleHelp,
-  Upload,
-  ArrowRight,
-  Info,
+  Landmark,
 } from "lucide-react";
 
 const HowItWorks = () => {
