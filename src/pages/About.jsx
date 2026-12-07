@@ -215,6 +215,30 @@ const About = () => {
             </div>
           </div>
         </section>
+        {/* MISSION */}
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 py-14">
+          <div className="p-8 lg:p-12 rounded-2xl bg-blue-600 text-white shadow-xl">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold uppercase tracking-widest">
+              <Flag size={16} /> Our Mission
+            </span>
+            <blockquote className="text-2xl lg:text-4xl font-bold tracking-tight mt-4 max-w-4xl leading-snug">
+              “To help every Kenyan understand their money, beat inflation,
+              build generational wealth, and make confident financial decisions
+              every day.”
+            </blockquote>
+            <div className="flex items-center gap-3 mt-6">
+              <div className="w-12 h-12 rounded-full bg-white text-blue-600 flex items-center justify-center font-bold">
+                AK
+              </div>
+              <div>
+                <p className="font-semibold">The Akiba Team</p>
+                <p className="text-blue-100 text-sm">
+                  Nairobi, Kenya | Serving all 47 Counties
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
