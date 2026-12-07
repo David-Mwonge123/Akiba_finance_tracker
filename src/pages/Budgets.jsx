@@ -75,3 +75,10 @@ const [chatMessages, setChatMessages] = useState([
     text: "Hi! Ask me: 'which budget is over?', 'how much left for Food?', or 'tips to stay on budget'.",
   },
 ]);
+const [category, setCategory] = useState("Food");
+const [customCategory, setCustomCategory] = useState("");
+const [limit, setLimit] = useState("");
+const [month, setMonth] = useState(new Date().toISOString().slice(0, 7)); // YYYY-MM for new budget
+const [color, setColor] = useState("#f97316");
+const [editingId, setEditingId] = useState(null);
+const [error, setError] = useState("");
