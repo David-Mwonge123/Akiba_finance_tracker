@@ -85,9 +85,6 @@ const Features = () => {
       </header>
       <main className="pt-24 lg:pt-28">
         <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-4 pb-12 text-center flex flex-col items-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-blue-600 text-xs font-semibold tracking-wide shadow-sm">
-            <SlidersHorizontal size={16} /> PRODUCT CAPABILITIES
-          </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight mt-4">
             Everything You Need, <br className="hidden sm:block" />
             <span className="text-blue-600">Nothing You Don't</span>
@@ -102,11 +99,8 @@ const Features = () => {
         <div className="max-w-7xl mx-auto px-4 lg:px-8 py-12 flex flex-col gap-24">
           <section className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6">
-              <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
-                <RefreshCcw size={18} /> Device-Side Ingestion
-              </p>
               <h2 className="text-3xl font-bold mt-2">
-                1. 1-Click M-Pesa CSV & PDF Statement Import
+                1. Click M-Pesa CSV & PDF Statement Import
               </h2>
               <p className="text-gray-600 text-lg mt-4 leading-relaxed">
                 Download your standard monthly statement from Safaricom M-Pesa
@@ -212,7 +206,7 @@ const Features = () => {
                       icon: ShoppingCart,
                       bg: "bg-green-100 text-green-700",
                       title: "Naivas Westlands Till 448201",
-                      sub: "Today • M-Pesa Buy Goods",
+                      sub: "Today | M-Pesa Buy Goods",
                       amt: "-KSh 3,450",
                       tag: "Food & Groceries",
                       tagClass: "bg-green-100 text-green-800",
@@ -221,7 +215,7 @@ const Features = () => {
                       icon: Zap,
                       bg: "bg-blue-100 text-blue-600",
                       title: "KPLC Prepaid 888880",
-                      sub: "Yesterday • Paybill Stima Token",
+                      sub: "Yesterday | Paybill Stima Token",
                       amt: "-KSh 2,000",
                       tag: "Utilities & Power",
                       tagClass: "bg-blue-100 text-blue-800",
@@ -230,7 +224,7 @@ const Features = () => {
                       icon: CarTaxiFront,
                       bg: "bg-gray-100 text-gray-700",
                       title: "Uber B.V. Nairobi",
-                      sub: "14 Mar • M-Pesa Merchant",
+                      sub: "14 Mar | M-Pesa Merchant",
                       amt: "-KSh 840",
                       tag: "Transport",
                       tagClass: "bg-gray-100 text-gray-800",
@@ -276,9 +270,6 @@ const Features = () => {
               </div>
             </div>
             <div className="lg:col-span-6 order-1 lg:order-2">
-              <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
-                <Network size={18} /> Hyper-Local Taxonomy
-              </p>
               <h2 className="text-3xl font-bold mt-2">
                 2. Kenyan Smart Auto-Categorization
               </h2>
@@ -307,9 +298,6 @@ const Features = () => {
 
           <section className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6">
-              <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
-                <Gauge size={18} /> Cashflow Guidance
-              </p>
               <h2 className="text-3xl font-bold mt-2">
                 3. Budget Progress with Safe Daily Allowance
               </h2>
@@ -471,9 +459,6 @@ const Features = () => {
               </div>
             </div>
             <div className="lg:col-span-6 order-1 lg:order-2">
-              <p className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider">
-                <Flag size={18} /> Long-Term Vision
-              </p>
               <h2 className="text-3xl font-bold mt-2">4. Savings Goals!</h2>
               <p className="text-gray-600 text-lg mt-4 leading-relaxed">
                 Whether you're saving for a piece of land in Kitengela, an
