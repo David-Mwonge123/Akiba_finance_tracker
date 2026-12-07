@@ -25,14 +25,6 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-const { user, logout } = useAuth();
-const navigate = useNavigate();
-
-const handleLogout = async () => {
-  await logout();
-  navigate("/login");
-};
-
 const COLORS = [
   "#004ac6",
   "#006e2d",
@@ -52,10 +44,16 @@ const CATEGORY_ICON = {
 };
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const transactions = useSelector((s) => s.transactions.list);
   const budgets = useSelector((s) => s.budgets.list);
   const goals = useSelector((s) => s.goals.list);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
 
   const displayName =
     user?.displayName?.split(" ")[0] ||
@@ -420,7 +418,6 @@ const Dashboard = () => {
               </div>
             </section>
 
-            {/* RECENT + BUDGETS + GOALS */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div className="lg:col-span-7 bg-white rounded-xl p-6 shadow-sm">
                 <div className="flex justify-between mb-5">
