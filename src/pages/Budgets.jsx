@@ -453,8 +453,7 @@ const handleChatSend = (e) => {
             </form>
             {enriched.length === 0 ? (
               <p className={`${card} p-8 text-center ${muted} rounded-xl`}>
-                No budgets for {viewMonth}. Add one above or change the
-                month.
+                No budgets for {viewMonth}. Add one above or change the month.
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -534,6 +533,20 @@ const handleChatSend = (e) => {
                 ))}
               </div>
             )}
+            <div
+              className={`${card} p-4 rounded-xl flex justify-between items-center`}
+            >
+              <p className="text-sm">
+                Budgets use your real Transactions. No expense logged = no
+                spending.
+              </p>
+              <Link
+                to="/transactions"
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
+              >
+                Add Expense
+              </Link>
+            </div>
           </div>
         </main>
       </div>
