@@ -27,3 +27,24 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
+
+const BASE_CATEGORIES = [
+  "Food",
+  "Transport",
+  "Airtime",
+  "Entertainment",
+  "Shopping",
+  "Rent",
+  "Salary",
+  "Business",
+];
+const COLORS = [
+  "#f97316",
+  "#3b82f6",
+  "#a855f7",
+  "#ec4899",
+  "#22c55e",
+  "#eab308",
+  "#ef4444",
+  "#14b8a6",
+];
