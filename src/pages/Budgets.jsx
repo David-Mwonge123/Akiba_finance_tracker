@@ -78,7 +78,7 @@ const [chatMessages, setChatMessages] = useState([
 const [category, setCategory] = useState("Food");
 const [customCategory, setCustomCategory] = useState("");
 const [limit, setLimit] = useState("");
-const [month, setMonth] = useState(new Date().toISOString().slice(0, 7)); // YYYY-MM for new budget
+const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
 const [color, setColor] = useState("#f97316");
 const [editingId, setEditingId] = useState(null);
 const [error, setError] = useState("");
@@ -151,4 +151,21 @@ const handleSubmit = (e) => {
   if (editingId) dispatch(editBudget({ ...data, id: editingId }));
   else dispatch(addBudget({ ...data, id: Date.now().toString() }));
   resetForm();
+};
+const handleEdit = (b) => {
+  setEditingId(b.id);
+  if (
+    BASE_CATEGORIES.includes(b.category) ||
+    customCategories.includes(b.category)
+  ) {
+    setCategory(b.category);
+    setCustomCategory("");
+  } else {
+    setCategory("Other");
+    setCustomCategory(b.category);
+  }
+  setLimit(b.limit);
+  setMonth(b.month);
+  setColor(b.color);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 };
