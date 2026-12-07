@@ -1,346 +1,635 @@
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import Navbar from "../components/Navbar.jsx";
+import { useAuth } from "../context/AuthContext.jsx";
 import {
-  Wallet,
-  TrendingUp,
-  TrendingDown,
-  PiggyBank,
-  Trophy,
-  Lightbulb,
-  ArrowUpRight,
-  ArrowDownRight,
-  BarChart3,
+  LayoutDashboard,
   Receipt,
-  Target,
+  Wallet,
+  Flag,
+  BarChart3,
+  Lightbulb,
+  Sun,
+  TrendingUp,
+  ArrowDown,
+  ArrowUp,
+  PiggyBank,
+  PieChart,
+  BadgeCheck,
+  Home,
+  Bot,
+  Briefcase,
+  ShoppingCart,
+  Car,
+  Laptop,
 } from "lucide-react";
 
+const COLORS = [
+  "#004ac6",
+  "#006e2d",
+  "#2563eb",
+  "#d52022",
+  "#62df7d",
+  "#737686",
+];
+
+const CATEGORY_ICON = {
+  Salary: Briefcase,
+  Rent: Home,
+  Food: ShoppingCart,
+  Transport: Car,
+  Business: Laptop,
+  default: Receipt,
+};
+
 const Dashboard = () => {
-  const transactions = useSelector((state) => state.transactions.list);
-  const budgets = useSelector((state) => state.budgets.list);
-  const goals = useSelector((state) => state.goals.list);
+  const { user } = useAuth();
+  const transactions = useSelector((s) => s.transactions.list);
+  const budgets = useSelector((s) => s.budgets.list);
+  const goals = useSelector((s) => s.goals.list);
+
+  const displayName =
+    user?.displayName?.split(" ")[0] ||
+    user?.name?.split(" ")[0] ||
+    user?.email?.split("@")[0] ||
+    "there";
 
   const income = transactions
     .filter((t) => t.type === "income")
     .reduce((s, t) => s + Number(t.amount), 0);
-
   const expenses = transactions
     .filter((t) => t.type === "expense")
     .reduce((s, t) => s + Number(t.amount), 0);
-
   const balance = income - expenses;
-  const savingsRate =
-    income > 0 ? (((income - expenses) / income) * 100).toFixed(1) : "0.0";
-
-  const spentByCategory = {};
+  const savingsRate = income > 0 ? ((income - expenses) / income) * 100 : 0;
+  const expensePct = income > 0 ? (expenses / income) * 100 : 0;
+  const byCat = {};
   transactions
     .filter((t) => t.type === "expense")
     .forEach((t) => {
-      spentByCategory[t.category] =
-        (spentByCategory[t.category] || 0) + Number(t.amount);
+      byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount);
     });
+  const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const totalCat = expenses || 1;
 
-  const recent = [...transactions].slice(-5).reverse();
-  const topCategory =
-    Object.entries(spentByCategory).sort((a, b) => b[1] - a[1])[0]?.[0] ||
-    "N/A";
+  let offset = 0;
+  const C = 2 * Math.PI * 38;
+  const donut = catEntries.map(([cat, amt], i) => {
+    const dash = (amt / totalCat) * C;
+    const seg = { cat, amt, color: COLORS[i % COLORS.length], dash, offset };
+    offset -= dash;
+    return seg;
+  });
+
+  const last6 = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    last6.push({
+      label: d.toLocaleString("en", { month: "short" }),
+      inc: transactions
+        .filter((t) => t.type === "income" && t.date?.startsWith(key))
+        .reduce((s, t) => s + Number(t.amount), 0),
+      exp: transactions
+        .filter((t) => t.type === "expense" && t.date?.startsWith(key))
+        .reduce((s, t) => s + Number(t.amount), 0),
+    });
+  }
+  const maxMonth = Math.max(1, ...last6.flatMap((m) => [m.inc, m.exp]));
+  const monthLabel = now.toLocaleString("en", {
+    month: "long",
+    year: "numeric",
+  });
+
+  const recent = [...transactions].slice(0, 5);
+  const topCat = catEntries[0]?.[0] || "N/A";
+
+  const NavLink = ({ to, icon: Icon, label, active }) => (
+    <Link
+      to={to}
+      className={`flex items-center px-4 py-3 rounded-lg transition-all ${active ? "bg-blue-600 text-white font-bold" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 text-sm font-medium"}`}
+    >
+      <Icon size={20} className="mr-3" /> {label}
+    </Link>
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-
-      <main className="pt-16 lg:pl-64 pb-20 lg:pb-8">
-        <div className="p-4 lg:p-8 space-y-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-gray-500 font-semibold tracking-wide">
-                  TOTAL BALANCE
-                </p>
-                <Wallet size={18} className="text-blue-600" />
-              </div>
-              <p className="text-2xl font-bold mt-2">
-                KSh {balance.toLocaleString()}
-              </p>
-              <p className="text-xs text-green-600 mt-1 flex items-center gap-1">
-                <TrendingUp size={14} /> Live from your transactions
-              </p>
+    <div className="min-h-screen bg-gray-50 text-gray-900">
+      {/* SIDEBAR */}
+      <aside className="hidden lg:flex fixed left-0 top-0 h-full w-64 bg-white z-50 flex-col justify-between py-6 shadow-sm">
+        <div>
+          <div className="px-6 mb-8 flex items-center gap-3">
+            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white">
+              <Wallet size={20} />
             </div>
+            <span className="font-bold text-lg">Akiba</span>
+          </div>
+          <nav className="px-4 space-y-1">
+            <NavLink
+              to="/dashboard"
+              icon={LayoutDashboard}
+              label="Dashboard"
+              active
+            />
+            <NavLink to="/transactions" icon={Receipt} label="Transactions" />
+            <NavLink to="/budgets" icon={Wallet} label="Budgets" />
+            <NavLink to="/goals" icon={Flag} label="Goals" />
+            <NavLink to="/reports" icon={BarChart3} label="Reports" />
+          </nav>
+        </div>
+        <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
+          <div className="flex items-center gap-2 mb-1">
+            <Lightbulb size={18} />
+            <span className="text-[11px] font-bold uppercase">Smart Tip</span>
+          </div>
+          <p className="text-xs">
+            Save 20% of your M-Pesa inflows automatically
+          </p>
+        </div>
+      </aside>
 
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-gray-500 font-semibold tracking-wide">
-                  TOTAL INCOME
-                </p>
-                <ArrowUpRight size={18} className="text-green-600" />
+      <div className="lg:pl-64">
+        {/* HEADER */}
+        <header className="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-white/80 backdrop-blur-xl shadow-sm z-40">
+          <div className="h-16 w-full px-4 lg:px-8 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white lg:hidden">
+                <Wallet size={20} />
               </div>
-              <p className="text-2xl font-bold mt-2">
-                KSh {income.toLocaleString()}
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                Salary and Business inflows
-              </p>
+              <span className="font-semibold">Welcome back, {displayName}</span>
             </div>
-
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-gray-500 font-semibold tracking-wide">
-                  TOTAL EXPENSES
-                </p>
-                <ArrowDownRight size={18} className="text-red-500" />
+            <div className="flex items-center gap-4">
+              <button className="w-9 h-9 rounded-full bg-gray-100 border flex items-center justify-center">
+                <Sun size={18} className="text-blue-600" />
+              </button>
+              <div className="text-right hidden sm:block">
+                <span className="block text-[11px] text-gray-500">
+                  Total Balance
+                </span>
+                <span className="font-semibold tabular-nums">
+                  KSh {balance.toLocaleString()}
+                </span>
               </div>
-              <p className="text-2xl font-bold mt-2">
-                KSh {expenses.toLocaleString()}
-              </p>
-              <p className="text-xs text-red-500 mt-1">
-                {income > 0 ? ((expenses / income) * 100).toFixed(0) : 0}% of
-                monthly income
-              </p>
-            </div>
-
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <p className="text-xs text-gray-500 font-semibold tracking-wide">
-                  SAVINGS RATE
-                </p>
-                <PiggyBank size={18} className="text-blue-600" />
+              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
+                {displayName.charAt(0).toUpperCase()}
               </div>
-              <p className="text-2xl font-bold mt-2">{savingsRate}%</p>
-              <p className="text-xs text-gray-500 mt-1">
-                KSh {(income - expenses).toLocaleString()} saved this month
-              </p>
             </div>
           </div>
+        </header>
 
-          {/* CHARTS */}
-          <div className="grid lg:grid-cols-2 gap-4">
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2">
-                <BarChart3 size={18} className="text-blue-600" />
-                <h3 className="font-bold">Spending by Category</h3>
+        <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8 bg-gray-50">
+          <div className="flex flex-col gap-6 py-6">
+            <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+              <div className="bg-white rounded-xl p-6 shadow-sm">
+                <div className="flex justify-between mb-4">
+                  <span className="text-xs text-gray-500 uppercase tracking-wider">
+                    Total Balance
+                  </span>
+                  <div className="w-10 h-10 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
+                    <Wallet size={20} />
+                  </div>
+                </div>
+                <div className="text-3xl font-bold tabular-nums mb-2">
+                  KSh {balance.toLocaleString()}
+                </div>
+                <div className="flex items-center gap-1.5 text-green-600 text-xs font-medium">
+                  <TrendingUp size={16} />
+                  <span>
+                    {transactions.length === 0
+                      ? "Add your first transaction"
+                      : `${transactions.length} transactions`}
+                  </span>
+                </div>
               </div>
-              <p className="text-xs text-gray-500">March 2025 Breakdown</p>
-              <div className="mt-4 space-y-3">
-                {Object.entries(spentByCategory).length === 0 && (
-                  <p className="text-sm text-gray-400">
-                    No expenses yet. Import your M-Pesa statement to see this
-                    chart fill up.
-                  </p>
+              <div className="bg-white rounded-xl p-6 shadow-sm">
+                <div className="flex justify-between mb-4">
+                  <span className="text-xs text-gray-500 uppercase tracking-wider">
+                    Total Income
+                  </span>
+                  <div className="w-10 h-10 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
+                    <ArrowDown size={20} />
+                  </div>
+                </div>
+                <div className="text-3xl font-bold tabular-nums mb-2">
+                  KSh {income.toLocaleString()}
+                </div>
+                <div className="flex items-center gap-1.5 text-green-600 text-xs font-medium">
+                  <Receipt size={16} />
+                  <span>Salary & Business inflows</span>
+                </div>
+              </div>
+              <div className="bg-white rounded-xl p-6 shadow-sm">
+                <div className="flex justify-between mb-4">
+                  <span className="text-xs text-gray-500 uppercase tracking-wider">
+                    Total Expenses
+                  </span>
+                  <div className="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
+                    <ArrowUp size={20} />
+                  </div>
+                </div>
+                <div className="text-3xl font-bold tabular-nums mb-2">
+                  KSh {expenses.toLocaleString()}
+                </div>
+                <div className="flex items-center gap-1.5 text-red-600 text-xs font-medium">
+                  <PieChart size={16} />
+                  <span>{expensePct.toFixed(0)}% of monthly income</span>
+                </div>
+              </div>
+              <div className="bg-white rounded-xl p-6 shadow-sm">
+                <div className="flex justify-between mb-4">
+                  <span className="text-xs text-gray-500 uppercase tracking-wider">
+                    Savings Rate
+                  </span>
+                  <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                    <PiggyBank size={20} />
+                  </div>
+                </div>
+                <div className="text-3xl font-bold tabular-nums mb-2">
+                  {savingsRate.toFixed(1)}%
+                </div>
+                <div className="flex items-center gap-1.5 text-blue-600 text-xs font-medium">
+                  <BadgeCheck size={16} />
+                  <span>
+                    KSh {(income - expenses).toLocaleString()} saved this month
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-5 bg-white rounded-xl p-6 shadow-sm flex flex-col">
+                <div className="flex justify-between mb-6">
+                  <div>
+                    <h2 className="font-bold text-lg">Spending by Category</h2>
+                    <p className="text-xs text-gray-500">
+                      {monthLabel} breakdown
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs h-fit">
+                    {catEntries.length} Categories
+                  </span>
+                </div>
+                {catEntries.length === 0 ? (
+                  <div className="flex-1 flex flex-col items-center justify-center text-center py-10">
+                    <PieChart size={40} className="text-gray-300" />
+                    <p className="text-sm text-gray-400 mt-3">
+                      No expenses yet.
+                    </p>
+                    <Link
+                      to="/transactions"
+                      className="text-sm text-blue-600 font-semibold mt-1"
+                    >
+                      Add your first transaction →
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row items-center gap-8 my-auto">
+                    <div className="relative w-48 h-48 shrink-0 flex items-center justify-center">
+                      <svg
+                        className="w-full h-full -rotate-90"
+                        viewBox="0 0 100 100"
+                      >
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="38"
+                          fill="transparent"
+                          stroke="#e5e7eb"
+                          strokeWidth="14"
+                        />
+                        {donut.map((s) => (
+                          <circle
+                            key={s.cat}
+                            cx="50"
+                            cy="50"
+                            r="38"
+                            fill="transparent"
+                            stroke={s.color}
+                            strokeWidth="14"
+                            strokeDasharray={`${s.dash} ${C - s.dash}`}
+                            strokeDashoffset={s.offset}
+                          />
+                        ))}
+                      </svg>
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <span className="text-xs text-gray-500 uppercase">
+                          Total
+                        </span>
+                        <span className="font-bold tabular-nums">
+                          KSh {(expenses / 1000).toFixed(1)}k
+                        </span>
+                      </div>
+                    </div>
+                    <div className="w-full grid gap-3">
+                      {donut.map((s) => (
+                        <div key={s.cat} className="flex justify-between">
+                          <span className="flex items-center gap-2 text-sm truncate">
+                            <span
+                              className="w-3 h-3 rounded-full shrink-0"
+                              style={{ background: s.color }}
+                            />
+                            {s.cat}
+                          </span>
+                          <span className="text-sm font-semibold tabular-nums">
+                            KSh {s.amt.toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
-                {Object.entries(spentByCategory).map(([cat, amt]) => (
-                  <div key={cat} className="flex justify-between items-center">
-                    <span className="text-sm">{cat}</span>
-                    <span className="text-sm font-bold">
-                      KSh {amt.toLocaleString()}
+              </div>
+
+              <div className="lg:col-span-7 bg-white rounded-xl p-6 shadow-sm">
+                <div className="flex justify-between mb-6">
+                  <div>
+                    <h2 className="font-bold text-lg">Income vs Expenses</h2>
+                    <p className="text-xs text-gray-500">
+                      Last 6 months cashflow (KSh)
+                    </p>
+                  </div>
+                  <div className="flex gap-4 text-xs">
+                    <span className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-sm bg-green-600" />{" "}
+                      Income
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-sm bg-red-500" />{" "}
+                      Expenses
                     </span>
                   </div>
-                ))}
-                {Object.entries(spentByCategory).length > 0 && (
-                  <p className="text-sm font-bold pt-2 border-t">
-                    TOTAL: KSh {expenses.toLocaleString()}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex justify-between">
-                <div>
-                  <h3 className="font-bold">Income vs Expenses</h3>
-                  <p className="text-xs text-gray-500">
-                    Last 6 months cashflow (KSh)
-                  </p>
                 </div>
-                <div className="flex gap-3 text-xs items-center">
-                  <span className="flex items-center gap-1 text-green-600">
-                    <span className="w-2.5 h-2.5 bg-green-500 rounded-full inline-block" />
-                    Income
-                  </span>
-                  <span className="flex items-center gap-1 text-red-500">
-                    <span className="w-2.5 h-2.5 bg-red-500 rounded-full inline-block" />
-                    Expenses
-                  </span>
-                </div>
-              </div>
-              <div className="mt-6 flex items-end justify-between h-32">
-                {["Oct", "Nov", "Dec", "Jan", "Feb", "Mar"].map((m) => (
-                  <div key={m} className="flex flex-col items-center gap-1">
-                    <div className="flex gap-1 items-end h-24">
-                      <div
-                        className="w-4 bg-green-500 rounded-t"
-                        style={{ height: "70%" }}
-                      ></div>
-                      <div
-                        className="w-4 bg-red-500 rounded-t"
-                        style={{ height: "40%" }}
-                      ></div>
-                    </div>
-                    <span className="text-xs text-gray-500">{m}</span>
+                <div className="relative h-60 flex flex-col justify-end">
+                  <div className="absolute inset-0 flex flex-col justify-between pb-8 pointer-events-none">
+                    {[0, 1, 2, 3].map((i) => (
+                      <div key={i} className="w-full h-px bg-gray-100" />
+                    ))}
                   </div>
-                ))}
-              </div>
-              <p className="text-xs text-gray-400 mt-3">
-                Chart will become live once we connect Firebase history.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-4">
-            <div className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex justify-between items-center">
-                <div>
-                  <h3 className="font-bold flex items-center gap-2">
-                    <Receipt size={18} className="text-blue-600" />
-                    Recent Transactions
-                  </h3>
-                  <p className="text-xs text-gray-500">
-                    Latest M-Pesa and Bank activity
-                  </p>
-                </div>
-                <Link
-                  to="/transactions"
-                  className="text-sm text-blue-600 font-medium"
-                >
-                  View All
-                </Link>
-              </div>
-              <div className="mt-4 space-y-3">
-                {recent.length === 0 && (
-                  <p className="text-sm text-gray-400">
-                    No transactions yet. Go to Transactions to add one or import
-                    CSV.
-                  </p>
-                )}
-                {recent.map((t) => (
-                  <div
-                    key={t.id}
-                    className="flex justify-between items-center py-2 border-b border-gray-50"
-                  >
-                    <div className="flex items-center gap-3">
+                  <div className="relative z-10 grid grid-cols-6 gap-3 sm:gap-6 items-end h-full pb-8">
+                    {last6.map((m) => (
                       <div
-                        className={`w-9 h-9 rounded-full flex items-center justify-center ${
-                          t.type === "income"
-                            ? "bg-green-50 text-green-600"
-                            : "bg-red-50 text-red-500"
-                        }`}
+                        key={m.label}
+                        className="flex items-end gap-1.5 h-full justify-center"
                       >
-                        {t.type === "income" ? (
-                          <ArrowUpRight size={16} />
-                        ) : (
-                          <ArrowDownRight size={16} />
-                        )}
+                        <div
+                          className="w-3.5 sm:w-5 bg-green-600 rounded-t-sm"
+                          style={{
+                            height: `${Math.max(4, (m.inc / maxMonth) * 100)}%`,
+                          }}
+                          title={`Income: KSh ${m.inc.toLocaleString()}`}
+                        />
+                        <div
+                          className="w-3.5 sm:w-5 bg-red-500 rounded-t-sm"
+                          style={{
+                            height: `${Math.max(4, (m.exp / maxMonth) * 100)}%`,
+                          }}
+                          title={`Expenses: KSh ${m.exp.toLocaleString()}`}
+                        />
                       </div>
-                      <div>
-                        <p className="text-sm font-medium">{t.description}</p>
-                        <p className="text-xs text-gray-500">
-                          {t.category} - {t.date}
-                        </p>
-                      </div>
-                    </div>
-                    <p
-                      className={`text-sm font-bold ${t.type === "income" ? "text-green-600" : "text-red-500"}`}
-                    >
-                      {t.type === "income" ? "+" : "-"}KSh{" "}
-                      {Number(t.amount).toLocaleString()}
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-6 gap-3 sm:gap-6 text-center -mt-6">
+                    {last6.map((m, i) => (
+                      <span
+                        key={m.label}
+                        className={`text-xs ${i === 5 ? "text-blue-600 font-bold" : "text-gray-500"}`}
+                      >
+                        {m.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* RECENT + BUDGETS + GOALS */}
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-7 bg-white rounded-xl p-6 shadow-sm">
+                <div className="flex justify-between mb-5">
+                  <div>
+                    <h2 className="font-bold text-lg">Recent Transactions</h2>
+                    <p className="text-xs text-gray-500">
+                      Latest M-Pesa & Bank activity
                     </p>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="bg-white rounded-2xl p-5 shadow-sm">
-                <div className="flex justify-between">
-                  <h3 className="font-bold flex items-center gap-2">
-                    <Target size={18} className="text-blue-600" />
-                    Budget Progress
-                  </h3>
-                  <span className="text-xs text-gray-500">March 2025</span>
+                  <Link
+                    to="/transactions"
+                    className="px-3.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-blue-600 text-xs font-medium h-fit"
+                  >
+                    View All
+                  </Link>
                 </div>
-                <div className="mt-4 space-y-3">
-                  {budgets.length === 0 && (
+                {recent.length === 0 ? (
+                  <div className="text-center py-10">
                     <p className="text-sm text-gray-400">
-                      No budgets yet. Create one in Budgets page.
+                      No transactions yet.
                     </p>
-                  )}
-                  {budgets.slice(0, 3).map((b) => {
-                    const spent = transactions
-                      .filter(
-                        (t) =>
-                          t.type === "expense" && t.category === b.category,
-                      )
-                      .reduce((s, t) => s + Number(t.amount), 0);
-                    const pct = Math.min(100, (spent / Number(b.limit)) * 100);
-                    return (
-                      <div key={b.id}>
-                        <div className="flex justify-between text-sm">
-                          <span>{b.category}</span>
-                          <span>{pct.toFixed(0)}%</span>
-                        </div>
-                        <div className="h-2 bg-gray-100 rounded-full mt-1">
-                          <div
-                            className={`h-2 rounded-full ${pct > 80 ? "bg-red-500" : "bg-blue-600"}`}
-                            style={{ width: `${pct}%` }}
-                          ></div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="bg-white rounded-2xl p-5 shadow-sm">
-                <h3 className="font-bold flex items-center gap-2">
-                  <Trophy size={18} className="text-amber-500" />
-                  Savings Goals
-                </h3>
-                <div className="mt-4 space-y-3">
-                  {goals.length === 0 && (
-                    <p className="text-sm text-gray-400">
-                      No goals yet. Create one in Goals page.
-                    </p>
-                  )}
-                  {goals.slice(0, 2).map((g) => {
-                    const pct = Math.min(
-                      100,
-                      (Number(g.saved) / Number(g.target)) * 100,
-                    );
-                    return (
-                      <div key={g.id}>
-                        <div className="flex justify-between text-sm">
-                          <span className="flex items-center gap-2">
-                            <Trophy size={14} className="text-amber-500" />
-                            {g.name}
+                    <Link
+                      to="/transactions"
+                      className="text-sm text-blue-600 font-semibold"
+                    >
+                      Add one or import CSV →
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {recent.map((t) => {
+                      const Icon =
+                        CATEGORY_ICON[t.category] || CATEGORY_ICON.default;
+                      return (
+                        <div
+                          key={t.id}
+                          className="flex justify-between p-3.5 rounded-xl hover:bg-gray-50"
+                        >
+                          <div className="flex gap-3.5 min-w-0">
+                            <div
+                              className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${t.type === "income" ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-600"}`}
+                            >
+                              <Icon size={20} />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-semibold truncate">
+                                {t.title}
+                              </p>
+                              <div className="flex gap-2 mt-0.5">
+                                <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px]">
+                                  {t.category}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  {t.date}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          <span
+                            className={`font-semibold tabular-nums shrink-0 ml-3 ${t.type === "income" ? "text-green-600" : "text-red-500"}`}
+                          >
+                            {t.type === "income" ? "+" : "-"}KSh{" "}
+                            {Number(t.amount).toLocaleString()}
                           </span>
-                          <span>{pct.toFixed(0)}%</span>
                         </div>
-                        <div className="h-2 bg-gray-100 rounded-full mt-1">
-                          <div
-                            className="h-2 bg-green-500 rounded-full"
-                            style={{ width: `${pct}%` }}
-                          ></div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              <div className="bg-blue-50 rounded-2xl p-5">
-                <p className="text-sm font-bold flex items-center gap-2">
-                  <Lightbulb size={16} className="text-amber-500" />
-                  Smart Insight
-                </p>
-                <p className="text-sm text-gray-600 mt-1">
-                  {expenses === 0
-                    ? "Import your M-Pesa statement to get your first insight."
-                    : `Your top spending category is ${topCategory}. Check Transactions to see where you can save.`}
-                </p>
+              <div className="lg:col-span-5 flex flex-col gap-6">
+                <div className="bg-white rounded-xl p-6 shadow-sm">
+                  <div className="flex justify-between mb-5">
+                    <h2 className="font-bold text-lg">Budget Progress</h2>
+                    <span className="text-xs text-gray-500">{monthLabel}</span>
+                  </div>
+                  {budgets.length === 0 ? (
+                    <p className="text-sm text-gray-400">
+                      No budgets yet.{" "}
+                      <Link
+                        to="/budgets"
+                        className="text-blue-600 font-semibold"
+                      >
+                        Create one →
+                      </Link>
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {budgets.slice(0, 3).map((b) => {
+                        const spent = transactions
+                          .filter(
+                            (t) =>
+                              t.type === "expense" && t.category === b.category,
+                          )
+                          .reduce((s, t) => s + Number(t.amount), 0);
+                        const pct = Math.min(
+                          100,
+                          (spent / Number(b.limit)) * 100,
+                        );
+                        return (
+                          <div key={b.id}>
+                            <div className="flex justify-between mb-1.5">
+                              <span className="text-sm font-medium">
+                                {b.category}
+                              </span>
+                              <span
+                                className={`text-xs font-bold ${pct >= 100 ? "text-red-600" : pct >= 80 ? "text-yellow-600" : "text-blue-600"}`}
+                              >
+                                {pct.toFixed(0)}%
+                              </span>
+                            </div>
+                            <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : pct >= 80 ? "bg-yellow-500" : "bg-blue-600"}`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-white rounded-xl p-6 shadow-sm flex-1">
+                  <div className="flex justify-between mb-4">
+                    <h2 className="font-bold text-lg">Savings Goals</h2>
+                    <Flag size={20} className="text-blue-600" />
+                  </div>
+                  {goals.length === 0 ? (
+                    <p className="text-sm text-gray-400">
+                      No goals yet.{" "}
+                      <Link to="/goals" className="text-blue-600 font-semibold">
+                        Create one →
+                      </Link>
+                    </p>
+                  ) : (
+                    <div className="grid gap-4">
+                      {goals.slice(0, 2).map((g) => {
+                        const pct = Math.min(
+                          100,
+                          (Number(g.saved) / Number(g.target)) * 100,
+                        );
+                        return (
+                          <div key={g.id} className="p-4 rounded-xl bg-gray-50">
+                            <div className="flex justify-between mb-2">
+                              <span className="font-semibold">{g.title}</span>
+                              <span className="text-sm font-bold text-green-600">
+                                {pct.toFixed(0)}%
+                              </span>
+                            </div>
+                            <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-green-500 rounded-full"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bg-blue-50 rounded-xl p-5">
+                  <p className="text-sm font-bold flex items-center gap-2">
+                    <Lightbulb size={16} className="text-amber-500" /> Smart
+                    Insight
+                  </p>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {expenses === 0
+                      ? "Import your M-Pesa statement to get your first insight."
+                      : `Your top spending category is ${topCat}. Check Transactions to see where you can save.`}
+                  </p>
+                </div>
               </div>
-            </div>
+            </section>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
+
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-white shadow z-50">
+        <nav className="h-full flex items-center justify-around px-2">
+          <Link
+            to="/dashboard"
+            className="flex flex-col items-center text-blue-600 font-bold"
+          >
+            <Home size={22} />
+            <span className="text-[11px]">Home</span>
+          </Link>
+          <Link
+            to="/transactions"
+            className="flex flex-col items-center text-gray-500"
+          >
+            <Receipt size={22} />
+            <span className="text-[11px]">Money</span>
+          </Link>
+          <Link
+            to="/budgets"
+            className="flex flex-col items-center text-gray-500"
+          >
+            <Wallet size={22} />
+            <span className="text-[11px]">Budgets</span>
+          </Link>
+          <Link
+            to="/goals"
+            className="flex flex-col items-center text-gray-500"
+          >
+            <Flag size={22} />
+            <span className="text-[11px]">Goals</span>
+          </Link>
+          <Link
+            to="/reports"
+            className="flex flex-col items-center text-gray-500"
+          >
+            <BarChart3 size={22} />
+            <span className="text-[11px]">Reports</span>
+          </Link>
+        </nav>
+      </div>
+
+      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
+        <button className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center">
+          <Bot size={24} />
+        </button>
+      </div>
     </div>
   );
 };
