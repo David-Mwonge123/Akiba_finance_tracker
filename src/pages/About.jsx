@@ -38,6 +38,7 @@ const About = () => {
               </span>
             </div>
           </Link>
+
           <nav className="hidden md:flex items-center gap-2 text-sm text-gray-600">
             <Link
               to="/"
@@ -51,12 +52,12 @@ const About = () => {
             <Link to="/how-it-works" className="px-2 py-1 hover:text-black">
               How It Works
             </Link>
-            <a href="#stories" className="px-2 py-1 hover:text-black">
-              Stories
-            </a>
-            <a href="#faq" className="px-2 py-1 hover:text-black">
-              FAQ
-            </a>
+            <Link to="/about" className="px-2 py-1 hover:text-black">
+              About
+            </Link>
+            <Link to="/contact" className="px-2 py-1 hover:text-black">
+              Contact
+            </Link>
           </nav>
           <div className="flex items-center gap-3">
             <Link to="/login" className="hidden sm:block text-sm font-medium">
