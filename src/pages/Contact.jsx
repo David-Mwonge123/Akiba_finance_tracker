@@ -99,6 +99,30 @@ const Contact = () => {
           </div>
         </div>
       </header>
+      <main className="pt-24 lg:pt-28">
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-4 pb-8 text-center">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white shadow-sm text-xs font-semibold tracking-wider uppercase">
+            <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
+            Get In Touch | Nairobi Support Desk
+          </span>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mt-4">
+            We'd Love to Hear From You!
+          </h1>
+          <p className="mt-3 text-gray-600 text-lg max-w-2xl mx-auto">
+            Questions about your M-Pesa statement, partnerships, or feature
+            ideas? Our Nairobi team is here to help.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 mt-5">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-medium">
+              <Clock size={16} /> We reply within 24 hours
+            </span>
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white shadow-sm text-sm">
+              <ShieldCheck size={16} className="text-blue-600" /> Zero PIN
+              Request Policy
+            </span>
+          </div>
+        </section>
+      </main>
     </div>
   );
 };
