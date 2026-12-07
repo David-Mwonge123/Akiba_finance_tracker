@@ -32,7 +32,15 @@ import {
 
 const BASE_CATEGORIES = ["Salary", "Rent", "Food", "Transport", "Business"];
 const METHODS = ["Mpesa", "Cash", "Bank", "Card"];
-
+const NavLink = ({ to, icon: Icon, label, active }) => (
+  <Link
+    to={to}
+    className={`flex items-center px-4 py-3 rounded-lg ${active ? "bg-blue-600 text-white font-bold" : dark ? "text-gray-300 hover:bg-gray-800 text-sm font-medium" : "text-gray-600 hover:bg-gray-100 text-sm font-medium"}`}
+  >
+    <Icon size={20} className="mr-3" />
+    {label}
+  </Link>
+);
 const Transactions = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -152,14 +160,14 @@ const Transactions = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setError("");
-  
+
     if (!title.trim()) return setError("Please enter a title.");
     if (!amount || Number(amount) <= 0)
       return setError("Amount must be greater than 0.");
     if (!date) return setError("Please pick a date.");
     if (date > new Date().toISOString().slice(0, 10))
       return setError("Date cannot be in the future.");
-  
+
     let finalCategory = category;
     if (category === "Other") {
       if (!customCategory.trim())
@@ -188,7 +196,7 @@ const Transactions = () => {
     setTitle(t.title);
     setAmount(t.amount);
     setType(t.type);
-  
+
     if (
       BASE_CATEGORIES.includes(t.category) ||
       customCategories.includes(t.category)
@@ -226,7 +234,6 @@ const Transactions = () => {
     a.click();
   };
 
-  
   const handleChatSend = (e) => {
     e.preventDefault();
     if (!chatInput.trim()) return;
@@ -285,16 +292,6 @@ const Transactions = () => {
     ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400"
     : "bg-white border-gray-200 text-gray-900";
   const muted = dark ? "text-gray-400" : "text-gray-500";
-
-  const NavLink = ({ to, icon: Icon, label, active }) => (
-    <Link
-      to={to}
-      className={`flex items-center px-4 py-3 rounded-lg ${active ? "bg-blue-600 text-white font-bold" : dark ? "text-gray-300 hover:bg-gray-800 text-sm font-medium" : "text-gray-600 hover:bg-gray-100 text-sm font-medium"}`}
-    >
-      <Icon size={20} className="mr-3" />
-      {label}
-    </Link>
-  );
 
   return (
     <div className={`min-h-screen ${bg}`}>
