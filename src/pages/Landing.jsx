@@ -369,9 +369,6 @@ const Landing = () => {
               <li>
                 <Link to="/how-it-works">How It Works</Link>
               </li>
-              <li className="flex items-center gap-1">
-                <Landmark size={14} /> M-Pesa Ledger
-              </li>
             </ul>
           </div>
           <div>

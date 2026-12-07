@@ -471,9 +471,6 @@ const HowItWorks = () => {
               <li>
                 <a href="#how">How It Works</a>
               </li>
-              <li className="flex items-center gap-1">
-                <Landmark size={14} /> M-Pesa Ledger
-              </li>
             </ul>
           </div>
           <div>
