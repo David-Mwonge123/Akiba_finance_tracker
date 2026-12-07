@@ -169,3 +169,37 @@ const handleEdit = (b) => {
   setColor(b.color);
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
+const handleDelete = (id) => {
+  if (window.confirm("Delete this budget?")) dispatch(deleteBudget(id));
+};
+
+const handleChatSend = (e) => {
+  e.preventDefault();
+  if (!chatInput.trim()) return;
+  const q = chatInput.toLowerCase();
+  let reply =
+    "Try: 'which budget is over?', 'how much left for Food?', or 'how to stay on budget'.";
+  if (q.includes("over"))
+    reply = overBudgets.length
+      ? `Over budget: ${overBudgets.map((b) => `${b.category} (KSh ${b.spent.toLocaleString()} / ${Number(b.limit).toLocaleString()})`).join(", ")}.`
+      : "Good news — no budget is over this month!";
+  else if (q.includes("left") || q.includes("remaining")) {
+    const cat = ALL_CATEGORIES.find((c) => q.includes(c.toLowerCase()));
+    if (cat) {
+      const b = enriched.find((x) => x.category === cat);
+      reply = b
+        ? `For ${cat}: KSh ${b.remaining.toLocaleString()} left of KSh ${Number(b.limit).toLocaleString()} (${b.status.percent.toFixed(0)}% used).`
+        : `No ${cat} budget for ${viewMonth}.`;
+    } else
+      reply = `Total remaining across all budgets: KSh ${totalRemaining.toLocaleString()}.`;
+  } else if (q.includes("tip") || q.includes("save"))
+    reply = overBudgets.length
+      ? `Cut ${overBudgets[0].category} first — it's over by KSh ${Math.abs(overBudgets[0].remaining).toLocaleString()}.`
+      : "You're on track! Keep logging every M-Pesa expense so budgets stay accurate.";
+  setChatMessages([
+    ...chatMessages,
+    { from: "you", text: chatInput },
+    { from: "bot", text: reply },
+  ]);
+  setChatInput("");
+};
