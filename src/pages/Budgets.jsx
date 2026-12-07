@@ -363,6 +363,94 @@ const handleChatSend = (e) => {
                 </p>
               </div>
             </section>
+            <div className="flex gap-3 items-center flex-wrap">
+              <label className={`text-sm ${muted}`}>Viewing month:</label>
+              <input
+                type="month"
+                value={viewMonth}
+                onChange={(e) => setViewMonth(e.target.value)}
+                className={`border rounded-lg px-3 py-2 ${input}`}
+              />
+              <span className={`text-sm ${muted}`}>
+                Showing {enriched.length} budgets
+              </span>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className={`${card} p-4 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3`}
+            >
+              {error && (
+                <p className="md:col-span-3 bg-red-50 text-red-600 text-sm px-3 py-2 rounded-lg">
+                  {error}
+                </p>
+              )}
+              {editingId && (
+                <p className="md:col-span-3 bg-blue-50 text-blue-700 text-sm px-3 py-2 rounded-lg">
+                  Editing — Save Changes or Cancel
+                </p>
+              )}
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className={`border rounded-lg px-3 py-2 ${input}`}
+              >
+                {ALL_CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              {category === "Other" && (
+                <input
+                  value={customCategory}
+                  onChange={(e) => setCustomCategory(e.target.value)}
+                  placeholder="e.g. Church"
+                  className={`border-2 border-blue-500 rounded-lg px-3 py-2 ${input}`}
+                  autoFocus
+                />
+              )}
+              <input
+                type="number"
+                value={limit}
+                onChange={(e) => setLimit(e.target.value)}
+                placeholder="Monthly limit KSh"
+                className={`border rounded-lg px-3 py-2 ${input}`}
+              />
+              <input
+                type="month"
+                value={month}
+                onChange={(e) => setMonth(e.target.value)}
+                className={`border rounded-lg px-3 py-2 ${input}`}
+              />
+              <div className="flex gap-2 items-center md:col-span-2">
+                <span className={`text-sm ${muted}`}>Colour:</span>
+                {COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setColor(c)}
+                    className={`w-7 h-7 rounded-full ${color === c ? "ring-2 ring-offset-2 ring-blue-600" : ""}`}
+                    style={{ backgroundColor: c }}
+                  />
+                ))}
+              </div>
+              <button
+                type="submit"
+                className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold"
+              >
+                {editingId ? "Save Changes" : "+ Add Budget"}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="bg-gray-100 text-gray-700 rounded-lg px-4 py-2"
+                >
+                  Cancel
+                </button>
+              )}
+            </form>
           </div>
         </main>
       </div>
