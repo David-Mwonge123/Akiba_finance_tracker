@@ -48,3 +48,14 @@ const COLORS = [
   "#ef4444",
   "#14b8a6",
 ];
+
+const Budgets = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const budgets = useSelector((s) => s.budgets.list);
+  const transactions = useSelector((s) => s.transactions.list);
+  const customCategories = useSelector(
+    (s) => s.transactions.customCategories || [],
+  );
+};
