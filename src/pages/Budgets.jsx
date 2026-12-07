@@ -202,10 +202,62 @@ const handleChatSend = (e) => {
     { from: "bot", text: reply },
   ]);
   setChatInput("");
+  const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
+  const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
+  const input = dark
+    ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400"
+    : "bg-white border-gray-200 text-gray-900";
+  const muted = dark ? "text-gray-400" : "text-gray-500";
+
+  const NavLink = ({ to, icon: Icon, label, active }) => (
+    <Link
+      to={to}
+      className={`flex items-center px-4 py-3 rounded-lg ${active ? "bg-blue-600 text-white font-bold" : dark ? "text-gray-300 hover:bg-gray-800 text-sm font-medium" : "text-gray-600 hover:bg-gray-100 text-sm font-medium"}`}
+    >
+      <Icon size={20} className="mr-3" />
+      {label}
+    </Link>
+  );
+
+  return (
+    <div className={`min-h-screen ${bg}`}>
+      <aside
+        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm ${dark ? "bg-gray-800" : "bg-white"}`}
+      >
+        <div>
+          <div className="px-6 mb-8 flex items-center gap-3">
+            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white">
+              <Wallet size={20} />
+            </div>
+            <span className="font-bold text-lg">Akiba</span>
+          </div>
+          <nav className="px-4 space-y-1">
+            <NavLink to="/dashboard" icon={LayoutDashboard} label="Dashboard" />
+            <NavLink to="/transactions" icon={Receipt} label="Transactions" />
+            <NavLink to="/budgets" icon={Wallet} label="Budgets" active />
+            <NavLink to="/goals" icon={Flag} label="Goals" />
+            <NavLink to="/reports" icon={BarChart3} label="Reports" />
+          </nav>
+        </div>
+        <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
+          <div className="flex items-center gap-2 mb-1">
+            <Lightbulb size={18} />
+            <span className="text-[11px] font-bold uppercase">Smart Tip</span>
+          </div>
+          <p className="text-xs">
+            Save 20% of your M-Pesa inflows automatically
+          </p>
+        </div>
+        <div className="mx-4 mt-4">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 font-medium text-sm"
+          >
+            <LogOut size={20} className="mr-3" />
+            Log Out
+          </button>
+        </div>
+      </aside>
+    </div>
+  );
 };
-const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
-const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
-const input = dark
-  ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400"
-  : "bg-white border-gray-200 text-gray-900";
-const muted = dark ? "text-gray-400" : "text-gray-500";
