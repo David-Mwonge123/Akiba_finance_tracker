@@ -295,7 +295,7 @@ const Dashboard = () => {
                       to="/transactions"
                       className="text-sm text-blue-600 font-semibold mt-1"
                     >
-                      Add your first transaction →
+                      Add your first transaction
                     </Link>
                   </div>
                 ) : (
@@ -443,7 +443,7 @@ const Dashboard = () => {
                       to="/transactions"
                       className="text-sm text-blue-600 font-semibold"
                     >
-                      Add one or import CSV →
+                      Add one or import CSV
                     </Link>
                   </div>
                 ) : (
@@ -502,7 +502,7 @@ const Dashboard = () => {
                         to="/budgets"
                         className="text-blue-600 font-semibold"
                       >
-                        Create one →
+                        Create one
                       </Link>
                     </p>
                   ) : (
@@ -552,7 +552,7 @@ const Dashboard = () => {
                     <p className="text-sm text-gray-400">
                       No goals yet.{" "}
                       <Link to="/goals" className="text-blue-600 font-semibold">
-                        Create one →
+                        Create one 
                       </Link>
                     </p>
                   ) : (
