@@ -23,7 +23,7 @@ const starterData = [
 ]
 
 const initialState = {
-  list: loadFromStorage() || starterData,
+  list: loadFromStorage() || [],
   //For filters
   filter: 'all',
   search: '',

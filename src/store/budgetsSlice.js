@@ -41,7 +41,7 @@ const starterBudgets = [
   },
 ];
 const initialState = {
-  list: loadFromStorage() || starterBudgets,
+  list: loadFromStorage() || [],
 };
 
 const saveToStorage = (list) => {

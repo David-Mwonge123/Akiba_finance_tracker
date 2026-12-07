@@ -38,7 +38,7 @@ const starterGoals = [
   },
 ];
 const initialState = {
-  list: loadFromStorage() || starterGoals,
+  list: loadFromStorage() || [],
 };
 
 const saveToStorage = (list) => {
