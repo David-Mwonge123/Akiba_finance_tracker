@@ -59,3 +59,11 @@ const Budgets = () => {
     (s) => s.transactions.customCategories || [],
   );
 };
+const [dark, setDark] = useState(
+  () => localStorage.getItem("akiba_dark") === "true",
+);
+const toggleDark = () => {
+  const v = !dark;
+  setDark(v);
+  localStorage.setItem("akiba_dark", String(v));
+};
