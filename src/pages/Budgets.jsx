@@ -637,3 +637,4 @@ const handleChatSend = (e) => {
     </div>
   );
 };
+export default Budgets;
