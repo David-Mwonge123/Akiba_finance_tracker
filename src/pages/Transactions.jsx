@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
   addTransaction,
   deleteTransaction,
+  editTransaction,
+  addCustomCategory,
 } from "../store/transactionsSlice.js";
 import {
   LayoutDashboard,
@@ -16,51 +17,74 @@ import {
   Lightbulb,
   Sun,
   Moon,
-  TrendingUp,
   ArrowDown,
   ArrowUp,
   PiggyBank,
-  PieChart,
-  BadgeCheck,
   Home,
   Bot,
   LogOut,
   X,
   Send,
+  Download,
+  Pencil,
+  Trash2,
 } from "lucide-react";
 
-const CATEGORIES = ["Salary", "Rent", "Food", "Transport", "Business", "Other"];
+const BASE_CATEGORIES = ["Salary", "Rent", "Food", "Transport", "Business"];
+const METHODS = ["Mpesa", "Cash", "Bank", "Card"];
 
 const Transactions = () => {
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const transactions = useSelector((s) => s.transactions.list);
+  const customCategories = useSelector(
+    (s) => s.transactions.customCategories || [],
+  );
 
+  // Dark mode - SAVED so it stays after refresh
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("akiba_dark") === "true",
+  );
+  const toggleDark = () => {
+    const v = !dark;
+    setDark(v);
+    localStorage.setItem("akiba_dark", String(v));
+  };
 
-  const [dark, setDark] = useState(false);
+  // Chatbot
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState([
     {
       from: "bot",
-      text: "Hi! Ask me about your spending. Try: 'How much did I spend on Food?'",
+      text: "Hi! Ask me: balance, income, spending on Food, or tips to save. I use your real data.",
     },
   ]);
 
-  
+  // Form
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("expense");
   const [category, setCategory] = useState("Food");
+  const [customCategory, setCustomCategory] = useState(""); // <-- for Other
+  const [method, setMethod] = useState("Mpesa");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [note, setNote] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [error, setError] = useState("");
 
-  // Filter
+  // Filters
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
+  const [filterCategory, setFilterCategory] = useState("all");
+  const [filterMethod, setFilterMethod] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [sortBy, setSortBy] = useState("newest");
 
-  // Totals
+  const ALL_CATEGORIES = [...BASE_CATEGORIES, ...customCategories, "Other"];
+
   const income = transactions
     .filter((t) => t.type === "income")
     .reduce((s, t) => s + Number(t.amount), 0);
@@ -70,43 +94,136 @@ const Transactions = () => {
   const balance = income - expenses;
 
   const displayName =
-    user?.displayName?.split(" ")[0] ||
-    user?.name?.split(" ")[0] ||
-    user?.email?.split("@")[0] ||
-    "there";
+    user?.displayName?.split(" ")[0] || user?.email?.split("@")[0] || "there";
 
   const handleLogout = async () => {
     await logout();
     navigate("/login");
   };
 
-  const filtered = transactions.filter((t) => {
-    const matchesSearch = t.title.toLowerCase().includes(search.toLowerCase());
-    const matchesType = filterType === "all" || t.type === filterType;
-    return matchesSearch && matchesType;
-  });
+  // Filter + Sort - useMemo so it doesn't re-run unnecessarily
+  const filtered = useMemo(() => {
+    let list = transactions.filter((t) => {
+      if (
+        search &&
+        !t.title.toLowerCase().includes(search.toLowerCase()) &&
+        !(t.note || "").toLowerCase().includes(search.toLowerCase())
+      )
+        return false;
+      if (filterType !== "all" && t.type !== filterType) return false;
+      if (filterCategory !== "all" && t.category !== filterCategory)
+        return false;
+      if (filterMethod !== "all" && t.method !== filterMethod) return false;
+      if (fromDate && t.date < fromDate) return false;
+      if (toDate && t.date > toDate) return false;
+      return true;
+    });
+    if (sortBy === "newest") list.sort((a, b) => b.date.localeCompare(a.date));
+    if (sortBy === "oldest") list.sort((a, b) => a.date.localeCompare(b.date));
+    if (sortBy === "highest")
+      list.sort((a, b) => Number(b.amount) - Number(a.amount));
+    if (sortBy === "lowest")
+      list.sort((a, b) => Number(a.amount) - Number(b.amount));
+    return list;
+  }, [
+    transactions,
+    search,
+    filterType,
+    filterCategory,
+    filterMethod,
+    fromDate,
+    toDate,
+    sortBy,
+  ]);
 
-  const handleAdd = (e) => {
-    e.preventDefault();
-    if (!title || !amount) return;
-    dispatch(
-      addTransaction({
-        id: Date.now().toString(),
-        title,
-        amount: Number(amount),
-        type,
-        category,
-        date,
-      }),
-    );
+  const resetForm = () => {
     setTitle("");
     setAmount("");
+    setType("expense");
+    setCategory("Food");
+    setCustomCategory("");
+    setMethod("Mpesa");
+    setNote("");
+    setDate(new Date().toISOString().slice(0, 10));
+    setEditingId(null);
+    setError("");
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError("");
+  
+    if (!title.trim()) return setError("Please enter a title.");
+    if (!amount || Number(amount) <= 0)
+      return setError("Amount must be greater than 0.");
+    if (!date) return setError("Please pick a date.");
+    if (date > new Date().toISOString().slice(0, 10))
+      return setError("Date cannot be in the future.");
+  
+    let finalCategory = category;
+    if (category === "Other") {
+      if (!customCategory.trim())
+        return setError(
+          "You chose Other — please type your category (e.g. Church, School Fees).",
+        );
+      finalCategory = customCategory.trim();
+      dispatch(addCustomCategory(finalCategory)); // save it for next time
+    }
+    const data = {
+      title: title.trim(),
+      amount: Number(amount),
+      type,
+      category: finalCategory,
+      method,
+      date,
+      note: note.trim(),
+    };
+    if (editingId) dispatch(editTransaction({ ...data, id: editingId }));
+    else dispatch(addTransaction({ ...data, id: Date.now().toString() }));
+    resetForm();
+  };
+
+  const handleEdit = (t) => {
+    setEditingId(t.id);
+    setTitle(t.title);
+    setAmount(t.amount);
+    setType(t.type);
+  
+    if (
+      BASE_CATEGORIES.includes(t.category) ||
+      customCategories.includes(t.category)
+    ) {
+      setCategory(t.category);
+      setCustomCategory("");
+    } else {
+      setCategory("Other");
+      setCustomCategory(t.category);
+    }
+    setMethod(t.method || "Mpesa");
+    setDate(t.date);
+    setNote(t.note || "");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Delete this transaction?")) {
+    if (window.confirm("Delete this transaction? This cannot be undone."))
       dispatch(deleteTransaction(id));
-    }
+  };
+
+  const exportCSV = () => {
+    const header = "Date,Title,Category,Method,Type,Amount,Note\n";
+    const rows = filtered
+      .map(
+        (t) =>
+          `${t.date},"${t.title}",${t.category},${t.method},${t.type},${t.amount},"${(t.note || "").replace(/"/g, "")}"`,
+      )
+      .join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "akiba-transactions.csv";
+    a.click();
   };
 
   
@@ -115,25 +232,45 @@ const Transactions = () => {
     if (!chatInput.trim()) return;
     const q = chatInput.toLowerCase();
     let reply =
-      "I can tell you your balance, income, expenses, or spending on Food, Rent, Transport, etc. Try: 'balance'";
-
+      "Try: 'balance', 'income', 'spending on Food', 'top expense', or 'how to save'.";
     if (q.includes("balance"))
       reply = `Your balance is KSh ${balance.toLocaleString()}. Income KSh ${income.toLocaleString()}, Expenses KSh ${expenses.toLocaleString()}.`;
     else if (q.includes("income"))
-      reply = `Your total income is KSh ${income.toLocaleString()}.`;
-    else if (q.includes("expense") || q.includes("spend")) {
-      const cat = CATEGORIES.find((c) => q.includes(c.toLowerCase()));
+      reply = `Total income: KSh ${income.toLocaleString()} from ${transactions.filter((t) => t.type === "income").length} transactions.`;
+    else if (q.includes("top") || q.includes("biggest")) {
+      const top = [...transactions].sort(
+        (a, b) => Number(b.amount) - Number(a.amount),
+      )[0];
+      reply = top
+        ? `Your biggest transaction is ${top.title} — KSh ${Number(top.amount).toLocaleString()} (${top.category}).`
+        : "No transactions yet.";
+    } else if (q.includes("spend") || q.includes("expense")) {
+      const cat = ALL_CATEGORIES.find((c) => q.includes(c.toLowerCase()));
       if (cat) {
-        const total = transactions
+        const tot = transactions
           .filter((t) => t.type === "expense" && t.category === cat)
           .reduce((s, t) => s + Number(t.amount), 0);
-        reply = `You spent KSh ${total.toLocaleString()} on ${cat}.`;
-      } else
-        reply = `Your total expenses are KSh ${expenses.toLocaleString()}.`;
-    } else if (q.includes("save") || q.includes("tip"))
-      reply =
-        "Tip: Save 20% of your M-Pesa inflows automatically. Your top category is where you can save most.";
-
+        reply = `You spent KSh ${tot.toLocaleString()} on ${cat}.`;
+      } else reply = `Total expenses: KSh ${expenses.toLocaleString()}.`;
+    } else if (q.includes("save") || q.includes("tip")) {
+      const topCat = [
+        ...new Set(
+          transactions
+            .filter((t) => t.type === "expense")
+            .map((t) => t.category),
+        ),
+      ]
+        .map((c) => ({
+          c,
+          tot: transactions
+            .filter((t) => t.type === "expense" && t.category === c)
+            .reduce((s, t) => s + Number(t.amount), 0),
+        }))
+        .sort((a, b) => b.tot - a.tot)[0];
+      reply = topCat
+        ? `Your biggest expense is ${topCat.c} (KSh ${topCat.tot.toLocaleString()}). Try cutting it by 10% — you'd save KSh ${Math.round(topCat.tot * 0.1).toLocaleString()} this month.`
+        : "Add some expenses and I'll find where you can save.";
+    }
     setChatMessages([
       ...chatMessages,
       { from: "you", text: chatInput },
@@ -142,7 +279,6 @@ const Transactions = () => {
     setChatInput("");
   };
 
-  
   const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
   const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
   const input = dark
@@ -153,9 +289,10 @@ const Transactions = () => {
   const NavLink = ({ to, icon: Icon, label, active }) => (
     <Link
       to={to}
-      className={`flex items-center px-4 py-3 rounded-lg transition-all ${active ? "bg-blue-600 text-white font-bold" : dark ? "text-gray-300 hover:bg-gray-800 hover:text-white text-sm font-medium" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 text-sm font-medium"}`}
+      className={`flex items-center px-4 py-3 rounded-lg ${active ? "bg-blue-600 text-white font-bold" : dark ? "text-gray-300 hover:bg-gray-800 text-sm font-medium" : "text-gray-600 hover:bg-gray-100 text-sm font-medium"}`}
     >
-      <Icon size={20} className="mr-3" /> {label}
+      <Icon size={20} className="mr-3" />
+      {label}
     </Link>
   );
 
@@ -198,13 +335,13 @@ const Transactions = () => {
             onClick={handleLogout}
             className="w-full flex items-center px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 font-medium text-sm"
           >
-            <LogOut size={20} className="mr-3" /> Log Out
+            <LogOut size={20} className="mr-3" />
+            Log Out
           </button>
         </div>
       </aside>
 
       <div className="lg:pl-64">
-        
         <header
           className={`fixed top-0 left-0 lg:left-64 right-0 h-16 backdrop-blur-xl shadow-sm z-40 ${dark ? "bg-gray-900/80" : "bg-white/80"}`}
         >
@@ -219,7 +356,7 @@ const Transactions = () => {
             </div>
             <div className="flex items-center gap-4">
               <button
-                onClick={() => setDark(!dark)}
+                onClick={toggleDark}
                 className="w-9 h-9 rounded-full bg-gray-100 border flex items-center justify-center"
                 title="Toggle dark mode"
               >
@@ -233,7 +370,7 @@ const Transactions = () => {
                 <span className={`block text-[11px] ${muted}`}>
                   Total Balance
                 </span>
-                <span className="font-semibold tabular-nums">
+                <span className="font-semibold">
                   KSh {balance.toLocaleString()}
                 </span>
               </div>
@@ -246,75 +383,77 @@ const Transactions = () => {
 
         <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8">
           <div className="flex flex-col gap-6 py-6">
-          
             <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
-                  <span className={`text-xs ${muted} uppercase tracking-wider`}>
+                  <span className={`text-xs ${muted} uppercase`}>
                     Total Income
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
                     <ArrowDown size={20} />
                   </div>
                 </div>
-                <div className="text-3xl font-bold tabular-nums mb-2">
+                <div className="text-3xl font-bold">
                   KSh {income.toLocaleString()}
                 </div>
-                <div className="flex items-center gap-1.5 text-green-600 text-xs font-medium">
-                  <Receipt size={16} />
-                  <span>Salary & Business inflows</span>
-                </div>
+                <p className="text-xs text-green-600 mt-2">
+                  Salary & Business inflows
+                </p>
               </div>
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
-                  <span className={`text-xs ${muted} uppercase tracking-wider`}>
+                  <span className={`text-xs ${muted} uppercase`}>
                     Total Expenses
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
                     <ArrowUp size={20} />
                   </div>
                 </div>
-                <div className="text-3xl font-bold tabular-nums mb-2">
+                <div className="text-3xl font-bold">
                   KSh {expenses.toLocaleString()}
                 </div>
-                <div className="flex items-center gap-1.5 text-red-600 text-xs font-medium">
-                  <PieChart size={16} />
-                  <span>{transactions.length} transactions</span>
-                </div>
+                <p className="text-xs text-red-600 mt-2">
+                  {filtered.length} shown / {transactions.length} total
+                </p>
               </div>
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
-                  <span className={`text-xs ${muted} uppercase tracking-wider`}>
-                    Balance
-                  </span>
+                  <span className={`text-xs ${muted} uppercase`}>Balance</span>
                   <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
                     <PiggyBank size={20} />
                   </div>
                 </div>
-                <div className="text-3xl font-bold tabular-nums mb-2">
+                <div className="text-3xl font-bold">
                   KSh {balance.toLocaleString()}
                 </div>
-                <div className="flex items-center gap-1.5 text-blue-600 text-xs font-medium">
-                  <BadgeCheck size={16} />
-                  <span>
-                    {income > 0
-                      ? `${((balance / income) * 100).toFixed(1)}% saved`
-                      : "Add income"}
-                  </span>
-                </div>
+                <p className="text-xs text-blue-600 mt-2">
+                  {income > 0
+                    ? `${((balance / income) * 100).toFixed(1)}% saved`
+                    : "Add income"}
+                </p>
               </div>
             </section>
 
-            
+            {/* FORM */}
             <form
-              onSubmit={handleAdd}
-              className={`${card} p-4 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3`}
+              onSubmit={handleSubmit}
+              className={`${card} p-4 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3`}
             >
+              {error && (
+                <p className="md:col-span-3 bg-red-50 text-red-600 text-sm px-3 py-2 rounded-lg">
+                  {error}
+                </p>
+              )}
+              {editingId && (
+                <p className="md:col-span-3 bg-blue-50 text-blue-700 text-sm px-3 py-2 rounded-lg">
+                  Editing — click Save Changes or Cancel
+                </p>
+              )}
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="What? e.g. Salary, Food"
-                className={`border rounded-lg px-3 py-2 md:col-span-2 ${input}`}
+                placeholder="What? e.g. Lunch"
+                className={`border rounded-lg px-3 py-2 ${input}`}
               />
               <input
                 type="number"
@@ -336,9 +475,30 @@ const Transactions = () => {
                 onChange={(e) => setCategory(e.target.value)}
                 className={`border rounded-lg px-3 py-2 ${input}`}
               >
-                {CATEGORIES.map((c) => (
+                {ALL_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
                     {c}
+                  </option>
+                ))}
+              </select>
+              {/* YOUR REQUEST: Other -> type your own */}
+              {category === "Other" && (
+                <input
+                  value={customCategory}
+                  onChange={(e) => setCustomCategory(e.target.value)}
+                  placeholder="Type your category... e.g. Church, School Fees"
+                  className={`border-2 border-blue-500 rounded-lg px-3 py-2 ${input} md:col-span-1`}
+                  autoFocus
+                />
+              )}
+              <select
+                value={method}
+                onChange={(e) => setMethod(e.target.value)}
+                className={`border rounded-lg px-3 py-2 ${input}`}
+              >
+                {METHODS.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
                   </option>
                 ))}
               </select>
@@ -348,38 +508,127 @@ const Transactions = () => {
                 onChange={(e) => setDate(e.target.value)}
                 className={`border rounded-lg px-3 py-2 ${input}`}
               />
+              <input
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Note (optional)"
+                className={`border rounded-lg px-3 py-2 ${input} md:col-span-2`}
+              />
               <button
                 type="submit"
-                className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold md:col-span-6"
+                className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold"
               >
-                Add Transaction
+                {editingId ? "Save Changes" : "+ Add Transaction"}
               </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="bg-gray-100 text-gray-700 rounded-lg px-4 py-2"
+                >
+                  Cancel
+                </button>
+              )}
             </form>
 
-            
-            <div className="flex gap-3">
+            {/* FILTERS */}
+            <div
+              className={`${card} p-4 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3`}
+            >
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search..."
-                className={`flex-1 border rounded-lg px-3 py-2 ${input}`}
+                placeholder="🔍 Search title / note"
+                className={`border rounded-lg px-3 py-2 ${input}`}
               />
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className={`border rounded-lg px-3 py-2 ${input}`}
               >
-                <option value="all">All</option>
-                <option value="income">Income only</option>
-                <option value="expense">Expenses only</option>
+                <option value="all">All types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
               </select>
+              <select
+                value={filterCategory}
+                onChange={(e) => setFilterCategory(e.target.value)}
+                className={`border rounded-lg px-3 py-2 ${input}`}
+              >
+                <option value="all">All categories</option>
+                {[...BASE_CATEGORIES, ...customCategories].map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={filterMethod}
+                onChange={(e) => setFilterMethod(e.target.value)}
+                className={`border rounded-lg px-3 py-2 ${input}`}
+              >
+                <option value="all">All methods</option>
+                {METHODS.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className={`border rounded-lg px-3 py-2 ${input}`}
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="highest">Highest amount</option>
+                <option value="lowest">Lowest amount</option>
+              </select>
+              <button
+                onClick={exportCSV}
+                className="flex items-center justify-center gap-2 bg-green-600 text-white rounded-lg px-3 py-2 font-medium"
+              >
+                <Download size={16} /> Export CSV
+              </button>
+              <div className="md:col-span-3 lg:col-span-6 flex gap-3 items-center flex-wrap">
+                <label className={`text-xs ${muted}`}>From:</label>
+                <input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                  className={`border rounded-lg px-2 py-1 ${input}`}
+                />
+                <label className={`text-xs ${muted}`}>To:</label>
+                <input
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                  className={`border rounded-lg px-2 py-1 ${input}`}
+                />
+                <button
+                  onClick={() => {
+                    setSearch("");
+                    setFilterType("all");
+                    setFilterCategory("all");
+                    setFilterMethod("all");
+                    setFromDate("");
+                    setToDate("");
+                  }}
+                  className="text-sm text-blue-600 underline"
+                >
+                  Clear all filters
+                </button>
+                <span className={`text-xs ${muted} ml-auto`}>
+                  Showing {filtered.length} of {transactions.length}
+                </span>
+              </div>
             </div>
 
-            
+            {/* LIST */}
             <div className={`${card} rounded-xl shadow-sm`}>
               {filtered.length === 0 ? (
                 <p className={`p-8 text-center ${muted}`}>
-                  No transactions yet. Add one above 
+                  No transactions match. Try clearing filters 👆
                 </p>
               ) : (
                 filtered.map((t) => (
@@ -390,10 +639,11 @@ const Transactions = () => {
                     <div>
                       <p className="font-semibold">{t.title}</p>
                       <p className={`text-xs ${muted}`}>
-                        {t.category} • {t.date}
+                        {t.category} • {t.method} • {t.date}{" "}
+                        {t.note ? `• ${t.note}` : ""}
                       </p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                       <span
                         className={`font-bold ${t.type === "income" ? "text-green-600" : "text-red-500"}`}
                       >
@@ -401,10 +651,18 @@ const Transactions = () => {
                         {Number(t.amount).toLocaleString()}
                       </span>
                       <button
-                        onClick={() => handleDelete(t.id)}
-                        className="text-red-500 text-sm px-2 py-1 bg-red-50 rounded-lg"
+                        onClick={() => handleEdit(t)}
+                        className="p-2 bg-blue-50 text-blue-600 rounded-lg"
+                        title="Edit"
                       >
-                        Delete
+                        <Pencil size={16} />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(t.id)}
+                        className="p-2 bg-red-50 text-red-500 rounded-lg"
+                        title="Delete"
+                      >
+                        <Trash2 size={16} />
                       </button>
                     </div>
                   </div>
@@ -415,7 +673,6 @@ const Transactions = () => {
         </main>
       </div>
 
-    
       <div
         className={`lg:hidden fixed bottom-0 left-0 right-0 h-16 shadow z-50 ${dark ? "bg-gray-800" : "bg-white"}`}
       >
@@ -458,10 +715,9 @@ const Transactions = () => {
         </nav>
       </div>
 
-      
       {chatOpen && (
         <div
-          className={`fixed bottom-24 lg:bottom-24 right-6 z-50 w-[320px] max-w-[90vw] rounded-2xl shadow-2xl overflow-hidden ${dark ? "bg-gray-800" : "bg-white"}`}
+          className={`fixed bottom-24 right-6 z-50 w-[320px] max-w-[90vw] rounded-2xl shadow-2xl overflow-hidden ${dark ? "bg-gray-800" : "bg-white"}`}
         >
           <div className="bg-blue-600 text-white p-4 flex justify-between items-center">
             <span className="font-bold flex items-center gap-2">
@@ -505,5 +761,4 @@ const Transactions = () => {
     </div>
   );
 };
-
 export default Transactions;
