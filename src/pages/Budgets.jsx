@@ -67,3 +67,11 @@ const toggleDark = () => {
   setDark(v);
   localStorage.setItem("akiba_dark", String(v));
 };
+const [chatOpen, setChatOpen] = useState(false);
+const [chatInput, setChatInput] = useState("");
+const [chatMessages, setChatMessages] = useState([
+  {
+    from: "bot",
+    text: "Hi! Ask me: 'which budget is over?', 'how much left for Food?', or 'tips to stay on budget'.",
+  },
+]);
