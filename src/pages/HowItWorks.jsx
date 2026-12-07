@@ -453,7 +453,7 @@ const HowItWorks = () => {
         </section>
       </main>
       <footer className="bg-white border-t">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-10 grid md:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-10 grid md:grid-cols-3 gap-8">
           <div>
             <p className="font-bold text-xl flex items-center gap-2">
               <Wallet size={20} /> Akiba
@@ -478,14 +478,6 @@ const HowItWorks = () => {
             <ul className="text-sm text-gray-600 space-y-1 mt-2">
               <li>About Us</li>
               <li>Contact</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="font-bold">Legal</h4>
-            <ul className="text-sm text-gray-600 space-y-1 mt-2">
-              <li>FAQ</li>
-              <li>Privacy Policy</li>
-              <li>Terms of Service</li>
             </ul>
           </div>
         </div>
