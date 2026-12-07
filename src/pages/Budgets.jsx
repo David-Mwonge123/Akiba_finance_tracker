@@ -82,3 +82,15 @@ const [month, setMonth] = useState(new Date().toISOString().slice(0, 7)); // YYY
 const [color, setColor] = useState("#f97316");
 const [editingId, setEditingId] = useState(null);
 const [error, setError] = useState("");
+const [viewMonth, setViewMonth] = useState(
+  new Date().toISOString().slice(0, 7),
+);
+
+const ALL_CATEGORIES = [...BASE_CATEGORIES, ...customCategories, "Other"];
+
+const displayName =
+  user?.displayName?.split(" ")[0] || user?.email?.split("@")[0] || "there";
+const handleLogout = async () => {
+  await logout();
+  navigate("/login");
+};
