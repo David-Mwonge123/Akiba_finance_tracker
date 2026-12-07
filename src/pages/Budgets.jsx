@@ -258,6 +258,45 @@ const handleChatSend = (e) => {
           </button>
         </div>
       </aside>
+      <div className="lg:pl-64">
+        <header
+          className={`fixed top-0 left-0 lg:left-64 right-0 h-16 backdrop-blur-xl shadow-sm z-40 ${dark ? "bg-gray-900/80" : "bg-white/80"}`}
+        >
+          <div className="h-16 w-full px-4 lg:px-8 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white lg:hidden">
+                <Wallet size={20} />
+              </div>
+              <span className="font-semibold">
+                Budgets — Welcome back, {displayName}
+              </span>
+            </div>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={toggleDark}
+                className="w-9 h-9 rounded-full bg-gray-100 border flex items-center justify-center"
+              >
+                {dark ? (
+                  <Moon size={18} className="text-blue-600" />
+                ) : (
+                  <Sun size={18} className="text-blue-600" />
+                )}
+              </button>
+              <div className="text-right hidden sm:block">
+                <span className={`block text-[11px] ${muted}`}>
+                  Total Remaining
+                </span>
+                <span className="font-semibold">
+                  KSh {totalRemaining.toLocaleString()}
+                </span>
+              </div>
+              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
+                {displayName.charAt(0).toUpperCase()}
+              </div>
+            </div>
+          </div>
+        </header>
+      </div>
     </div>
   );
 };
