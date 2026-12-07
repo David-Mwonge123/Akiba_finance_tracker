@@ -122,6 +122,232 @@ const Contact = () => {
             </span>
           </div>
         </section>
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pb-12">
+          <div className="grid lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-5 flex flex-col gap-6">
+              <div className="bg-white rounded-2xl p-6 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-bold text-lg flex items-center gap-2">
+                    <MessageCircle size={20} className="text-blue-600" /> Direct
+                    Channels
+                  </h2>
+                  <span className="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded-full font-semibold">
+                    Active Now
+                  </span>
+                </div>
+
+                <div className="space-y-4 mt-5">
+                  <div className="flex gap-4 p-3 rounded-lg bg-gray-50">
+                    <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600 shrink-0">
+                      <Mail size={20} />
+                    </div>
+                    <div>
+                      <span className="text-xs uppercase tracking-wider text-gray-500 font-medium">
+                        Email Desk
+                      </span>
+                      <a
+                        href="mailto:support@akiba.co.ke"
+                        className="block font-semibold text-blue-600 hover:underline"
+                      >
+                        support@akiba.co.ke
+                      </a>
+                      <a
+                        href="mailto:hello@akiba.co.ke"
+                        className="block text-sm text-gray-500"
+                      >
+                        hello@akiba.co.ke
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-4 p-3 rounded-lg bg-gray-50">
+                    <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center text-green-600 shrink-0">
+                      <Phone size={20} />
+                    </div>
+                    <div>
+                      <span className="text-xs uppercase tracking-wider text-gray-500 font-medium">
+                        Phone & WhatsApp
+                      </span>
+                      <a
+                        href="tel:+254712345678"
+                        className="block font-semibold font-mono"
+                      >
+                        +254 712 345 678
+                      </a>
+                      <span className="text-sm text-gray-500 font-mono">
+                        +254 20 790 0000 (Landline)
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-4 p-3 rounded-lg bg-gray-50">
+                    <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-700 shrink-0">
+                      <Clock size={20} />
+                    </div>
+                    <div className="flex-1">
+                      <span className="text-xs uppercase tracking-wider text-gray-500 font-medium">
+                        Support Hours (EAT)
+                      </span>
+                      <div className="flex justify-between text-sm mt-1">
+                        <span className="font-medium">Mon – Fri:</span>
+                        <span className="font-mono text-gray-500">
+                          8:00 AM – 6:00 PM
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="font-medium">Saturday:</span>
+                        <span className="font-mono text-gray-500">
+                          9:00 AM – 2:00 PM
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-sm text-gray-400">
+                        <span>Sunday:</span>
+                        <span>Emergency SMS only</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-md">
+                <div className="flex flex-col sm:flex-row justify-between gap-2 pb-4">
+                  <div>
+                    <span className="text-xs uppercase tracking-wider text-green-600 font-semibold">
+                      Priority Routing
+                    </span>
+                    <h2 className="text-2xl font-bold">Send Us a Message</h2>
+                    <p className="text-gray-500 text-sm mt-1">
+                      Fill this out and we'll get right back to you.
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-100 text-gray-500 text-xs self-start">
+                    <span className="w-2 h-2 rounded-full bg-blue-600" />
+                    Response in 24h
+                  </span>
+                </div>
+
+                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-sm font-medium block mb-1">
+                        Full Name <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        required
+                        name="name"
+                        value={form.name}
+                        onChange={handleChange}
+                        placeholder="Your Full Name"
+                        className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-sm font-medium block mb-1">
+                        Email Address <span className="text-red-600">*</span>
+                      </label>
+                      <input
+                        required
+                        type="email"
+                        name="email"
+                        value={form.email}
+                        onChange={handleChange}
+                        placeholder="Your email address"
+                        className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium block mb-1">
+                      Inquiry Subject <span className="text-red-600">*</span>
+                    </label>
+                    <select
+                      required
+                      name="subject"
+                      value={form.subject}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2.5 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-600 appearance-none cursor-pointer"
+                    >
+                      <option value="">Select an inquiry topic...</option>
+                      <option value="statement">
+                        M-Pesa Statement Upload Help
+                      </option>
+                      <option value="general">General Inquiry</option>
+                      <option value="feature">Feature Request</option>
+                      <option value="partnership">
+                        Business / SACCO Partnership
+                      </option>
+                      <option value="bug">Bug Report / Technical Issue</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="text-sm font-medium flex justify-between mb-1">
+                      <span>
+                        Your Message <span className="text-red-600">*</span>
+                      </span>
+                      <span className="text-xs text-gray-400">
+                        {form.message.length} / 800
+                      </span>
+                    </label>
+                    <textarea
+                      required
+                      maxLength={800}
+                      rows={5}
+                      name="message"
+                      value={form.message}
+                      onChange={handleChange}
+                      placeholder="Tell us how we can help with you..."
+                      className="w-full p-4 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 resize-y"
+                    />
+                  </div>
+
+                  <label className="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name="sendCopy"
+                      checked={form.sendCopy}
+                      onChange={handleChange}
+                      className="w-4 h-4 accent-blue-600"
+                    />
+                    Send me a copy of this message to my email
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-60"
+                  >
+                    <Send size={20} /> {sending ? "Sending..." : "Send Message"}
+                  </button>
+
+                  {sent && (
+                    <div className="p-4 rounded-lg bg-green-50 text-green-800 flex gap-3">
+                      <CheckCircle2
+                        size={22}
+                        className="text-green-600 shrink-0"
+                      />
+                      <div>
+                        <p className="font-semibold">Message Dispatched!</p>
+                        <p className="text-sm">
+                          Asante sana! We've received your note and a copy has
+                          been sent to your inbox.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-center text-xs text-gray-500 flex items-center justify-center gap-1">
+                    <ShieldCheck size={16} className="text-green-600" /> No
+                    spam, ever. Protected under Kenyan Data Protection Act.
+                  </p>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
