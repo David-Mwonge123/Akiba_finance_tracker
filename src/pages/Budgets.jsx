@@ -94,3 +94,21 @@ const handleLogout = async () => {
   await logout();
   navigate("/login");
 };
+const enriched = useMemo(() => {
+  return Budgets
+    .filter((b) => b.month === viewMonth)
+    .map((b) => {
+      const spent = transactions
+        .filter(
+          (t) =>
+            t.type === "expense" &&
+            t.category === b.category &&
+            t.date &&
+            t.date.startsWith(b.month),
+        )
+        .reduce((s, t) => s + Number(t.amount), 0);
+      const status = getBudgetStatus(spent, Number(b.limit));
+      const remaining = Number(b.limit) - spent;
+      return { ...b, spent, status, remaining };
+    });
+}, [Budgets, transactions, viewMonth]);
