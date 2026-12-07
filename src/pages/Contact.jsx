@@ -348,6 +348,61 @@ const Contact = () => {
             </div>
           </div>
         </section>
+        <section className="max-w-7xl mx-auto px-4 lg:px-8 pb-16">
+          <div className="bg-white rounded-2xl p-6 sm:p-8">
+            <div className="flex flex-col md:flex-row justify-between gap-4 mb-6">
+              <div>
+                <span className="text-xs text-green-600 font-bold uppercase tracking-wider">
+                  Self-Serve Fast Track
+                </span>
+                <h2 className="text-2xl font-bold mt-1">
+                  Frequently Asked Questions
+                </h2>
+                <p className="text-gray-500">
+                  Immediate answers to the most common queries.
+                </p>
+              </div>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="p-6 rounded-xl bg-gray-50">
+                <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                  <Download size={22} />
+                </div>
+                <h3 className="font-bold text-lg mt-3">
+                  How do I get my M-Pesa statement?
+                </h3>
+                <p className="text-sm text-gray-600 mt-2">
+                  Dial *334# or open the M-Pesa App, go to My Account -
+                  Statements, and request an encrypted PDF sent to your
+                  Safaricom email.
+                </p>
+              </div>
+              <div className="p-6 rounded-xl bg-gray-50">
+                <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
+                  <PiggyBank size={22} />
+                </div>
+                <h3 className="font-bold text-lg mt-3">Is Akiba free?</h3>
+                <p className="text-sm text-gray-600 mt-2">
+                  Yes! Every Kenyan gets free M-Pesa parsing, categorization,
+                  and budget alerts.
+                </p>
+              </div>
+              <div className="p-6 rounded-xl bg-gray-50">
+                <div className="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
+                  <ShieldCheck size={22} />
+                </div>
+                <h3 className="font-bold text-lg mt-3">
+                  Will you ever ask for my PIN?
+                </h3>
+                <p className="text-sm text-gray-600 mt-2">
+                  Never. Akiba will NEVER ask for your M-Pesa PIN, Safaricom
+                  OTP, or banking passwords. Statements are read-only for
+                  clients.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   );
