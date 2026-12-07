@@ -451,6 +451,89 @@ const handleChatSend = (e) => {
                 </button>
               )}
             </form>
+            {enriched.length === 0 ? (
+              <p className={`${card} p-8 text-center ${muted} rounded-xl`}>
+                No budgets for {viewMonth}. Add one above or change the
+                month.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {enriched.map((b) => (
+                  <div
+                    key={b.id}
+                    className={`${card} rounded-xl p-5 shadow-sm`}
+                  >
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold"
+                          style={{ backgroundColor: b.color }}
+                        >
+                          {b.category.charAt(0)}
+                        </div>
+                        <div>
+                          <p className="font-bold">{b.category}</p>
+                          <p className={`text-xs ${muted}`}>{b.month}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => handleEdit(b)}
+                          className="p-2 bg-blue-50 text-blue-600 rounded-lg"
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(b.id)}
+                          className="p-2 bg-red-50 text-red-500 rounded-lg"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex justify-between text-sm mb-2">
+                      <span className={muted}>
+                        Spent KSh {b.spent.toLocaleString()} of KSh{" "}
+                        {Number(b.limit).toLocaleString()}
+                      </span>
+                      <span className={`font-bold ${b.status.textColor}`}>
+                        {b.status.percent.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                      <div
+                        className={`h-3 rounded-full ${b.status.color}`}
+                        style={{ width: `${Math.min(b.status.percent, 100)}%` }}
+                      />
+                    </div>
+                    <div className="flex justify-between mt-3 text-sm">
+                      <span
+                        className={`font-medium px-2 py-1 rounded-full ${b.status.bg} ${b.status.textColor}`}
+                      >
+                        {b.status.label}
+                      </span>
+                      <span
+                        className={
+                          b.remaining < 0
+                            ? "text-red-600 font-bold"
+                            : "text-green-600 font-bold"
+                        }
+                      >
+                        {b.remaining < 0
+                          ? `Over by KSh ${Math.abs(b.remaining).toLocaleString()}`
+                          : `KSh ${b.remaining.toLocaleString()} left`}
+                      </span>
+                    </div>
+                    {b.remaining < 0 && (
+                      <p className="text-xs text-red-500 mt-2">
+                        Tip: Move money from a budget with leftover, or increase
+                        this limit.
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </main>
       </div>
