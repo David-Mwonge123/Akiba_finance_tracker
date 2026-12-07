@@ -538,7 +538,7 @@ const Transactions = () => {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="🔍 Search title / note"
+                placeholder="Search title / note"
                 className={`border rounded-lg px-3 py-2 ${input}`}
               />
               <select
@@ -628,7 +628,7 @@ const Transactions = () => {
             <div className={`${card} rounded-xl shadow-sm`}>
               {filtered.length === 0 ? (
                 <p className={`p-8 text-center ${muted}`}>
-                  No transactions match. Try clearing filters 👆
+                  No transactions match. Try clearing filters.
                 </p>
               ) : (
                 filtered.map((t) => (
