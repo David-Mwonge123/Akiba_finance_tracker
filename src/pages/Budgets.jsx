@@ -591,6 +591,49 @@ const handleChatSend = (e) => {
           </Link>
         </nav>
       </div>
+      {chatOpen && (
+        <div
+          className={`fixed bottom-24 right-6 z-50 w-[320px] max-w-[90vw] rounded-2xl shadow-2xl overflow-hidden ${dark ? "bg-gray-800" : "bg-white"}`}
+        >
+          <div className="bg-blue-600 text-white p-4 flex justify-between items-center">
+            <span className="font-bold flex items-center gap-2">
+              <Bot size={20} /> Akiba Assistant
+            </span>
+            <button onClick={() => setChatOpen(false)}>
+              <X size={20} />
+            </button>
+          </div>
+          <div className="h-64 overflow-y-auto p-3 space-y-2">
+            {chatMessages.map((m, i) => (
+              <div
+                key={i}
+                className={`p-2 rounded-lg text-sm max-w-[85%] ${m.from === "bot" ? "bg-gray-100 text-gray-800" : "bg-blue-600 text-white ml-auto"}`}
+              >
+                {m.text}
+              </div>
+            ))}
+          </div>
+          <form onSubmit={handleChatSend} className="flex p-2 gap-2 border-t">
+            <input
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              placeholder="Ask about budgets..."
+              className={`flex-1 border rounded-lg px-3 py-2 text-sm ${input}`}
+            />
+            <button className="bg-blue-600 text-white p-2 rounded-lg">
+              <Send size={18} />
+            </button>
+          </form>
+        </div>
+      )}
+      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
+        <button
+          onClick={() => setChatOpen(!chatOpen)}
+          className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center"
+        >
+          <Bot size={24} />
+        </button>
+      </div>
     </div>
   );
 };
