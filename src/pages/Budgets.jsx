@@ -330,6 +330,39 @@ const handleChatSend = (e) => {
                 </div>
               </div>
             )}
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className={`${card} rounded-xl p-6 shadow-sm`}>
+                <p className={`text-xs ${muted} uppercase`}>Total Budgeted</p>
+                <p className="text-3xl font-bold mt-2">
+                  KSh {totalLimit.toLocaleString()}
+                </p>
+                <p className="text-xs text-blue-600 mt-2">
+                  {enriched.length} budgets in {viewMonth}
+                </p>
+              </div>
+              <div className={`${card} rounded-xl p-6 shadow-sm`}>
+                <p className={`text-xs ${muted} uppercase`}>Total Spent</p>
+                <p className="text-3xl font-bold mt-2">
+                  KSh {totalSpent.toLocaleString()}
+                </p>
+                <p className="text-xs text-red-600 mt-2">
+                  {totalLimit > 0
+                    ? `${((totalSpent / totalLimit) * 100).toFixed(1)}% of budget used`
+                    : "No budgets"}
+                </p>
+              </div>
+              <div className={`${card} rounded-xl p-6 shadow-sm`}>
+                <p className={`text-xs ${muted} uppercase`}>Remaining</p>
+                <p className="text-3xl font-bold mt-2">
+                  KSh {totalRemaining.toLocaleString()}
+                </p>
+                <p className="text-xs text-green-600 mt-2">
+                  {totalRemaining < 0
+                    ? "You're over overall!"
+                    : "You're still within budget"}
+                </p>
+              </div>
+            </section>
           </div>
         </main>
       </div>
