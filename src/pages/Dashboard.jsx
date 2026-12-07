@@ -21,7 +21,17 @@ import {
   ShoppingCart,
   Car,
   Laptop,
+  LogOut,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+const { user, logout } = useAuth();
+const navigate = useNavigate();
+
+const handleLogout = async () => {
+  await logout();
+  navigate("/login");
+};
 
 const COLORS = [
   "#004ac6",
@@ -145,6 +155,14 @@ const Dashboard = () => {
           <p className="text-xs">
             Save 20% of your M-Pesa inflows automatically
           </p>
+        </div>
+        <div className="mx-4 mt-4">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 font-medium text-sm"
+          >
+            <LogOut size={20} className="mr-3" /> Log Out
+          </button>
         </div>
       </aside>
 
