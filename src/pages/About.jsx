@@ -102,7 +102,6 @@ const About = () => {
             </div>
           </div>
 
-          
           <div className="lg:col-span-5">
             <div className="bg-white p-5 rounded-2xl shadow-xl">
               <div className="flex items-center justify-between">
@@ -134,6 +133,84 @@ const About = () => {
                     +KSh 45,000
                   </span>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        {/* WHY WE STARTED */}
+        <section className="bg-white py-14">
+          <div className="max-w-7xl mx-auto px-4 lg:px-8 grid lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-7">
+              <p className="flex items-center gap-2 text-blue-600 text-xs font-bold uppercase tracking-wider">
+                <BookOpen size={16} /> The Problem
+              </p>
+              <h2 className="text-3xl font-bold mt-2">Why We Started Akiba</h2>
+              <p className="text-gray-600 text-lg mt-4 leading-relaxed">
+                Every end-month, millions of Kenyans ask:
+                <em className="text-gray-900 font-medium">
+                  “Where did all my money go?”
+                </em>
+                You scroll through hundreds of M-Pesa SMS — Till numbers,
+                Paybills, Fuliza prompts — but get zero big picture.
+              </p>
+              <p className="text-gray-600 mt-3 leading-relaxed">
+                Foreign apps want Chase or Bank of America. Kenyan bank apps
+                ignore the fact that
+                <strong>90% of daily life happens via M-Pesa</strong>.Kenya
+                deserves the best personal finance intelligence tool.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5 grid gap-4">
+              <div className="p-5 rounded-xl bg-gray-50">
+                <span className="w-8 h-8 rounded-lg bg-red-100 flex items-center justify-center text-red-600">
+                  <X size={18} />
+                </span>
+                <p className="font-semibold mt-3">Foreign Budget Apps</p>
+                <p className="text-sm text-gray-600 mt-1">
+                  USD, credit scores, routing numbers. Zero M-Pesa logic.
+                </p>
+              </div>
+              <div className="p-5 rounded-xl bg-gray-50">
+                <span className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-600">
+                  <Check size={18} />
+                </span>
+                <p className="font-semibold mt-3">Akiba Kenya</p>
+                <p className="text-sm text-gray-600 mt-1">
+                  Auto-detects Paybills, Fuliza costs, Chama contributions, and
+                  categorizes statements in seconds.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="max-w-7xl mx-auto px-4 lg:px-8 grid sm:grid-cols-3 gap-4 mt-10">
+            <div className="bg-gray-50 p-5 rounded-xl flex gap-4">
+              <Smartphone size={28} className="text-blue-600 shrink-0" />
+              <div>
+                <span className="text-2xl font-bold block">94%</span>
+                <span className="text-sm text-gray-600">
+                  of Kenyan adult transactions are via mobile money.
+                </span>
+              </div>
+            </div>
+            <div className="bg-gray-50 p-5 rounded-xl flex gap-4">
+              <EyeOff size={28} className="text-red-600 shrink-0" />
+              <div>
+                <span className="text-2xl font-bold block">KSh 12,500+</span>
+                <span className="text-sm text-gray-600">
+                  average monthly untracked spending leaking into
+                  micro-transactions.
+                </span>
+              </div>
+            </div>
+            <div className="bg-gray-50 p-5 rounded-xl flex gap-4">
+              <Users size={28} className="text-blue-600 shrink-0" />
+              <div>
+                <span className="text-2xl font-bold block">25,000+</span>
+                <span className="text-sm text-gray-600">
+                  Kenyans tracking their money with Akiba each month.
+                </span>
               </div>
             </div>
           </div>
