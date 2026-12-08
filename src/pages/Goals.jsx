@@ -75,3 +75,27 @@ const iconForTitle = (title = "") => {
   if (t.includes("car")) return "car";
   return "piggy";
 };
+const Goals = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const goals = useSelector((s) => s.goals?.list || []);
+  const transactions = useSelector((s) => s.transactions?.list || []);
+
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("akiba_dark") === "true",
+  );
+  const toggleDark = () => {
+    const v = !dark;
+    setDark(v);
+    localStorage.setItem("akiba_dark", String(v));
+  };
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState("");
+  const [chatMessages, setChatMessages] = useState([
+    {
+      from: "bot",
+      text: "Hi! Ask me: which goal is closest, how much left for Emergency Fund, or how to save faster.",
+    },
+  ]);
+};
