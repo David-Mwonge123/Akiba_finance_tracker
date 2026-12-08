@@ -786,7 +786,7 @@ const Reports = () => {
                     Category Breakdown
                   </h2>
                 </div>
-                <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-lg">
+                <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-200 px-3 py-2 rounded-lg">
                   <Search size={18} className={muted} />
                   <input
                     value={categorySearch}
