@@ -351,6 +351,250 @@ return (
           </div>
         </div>
       </header>
+      <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8">
+        <div className="flex flex-col w-full">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 mt-6">
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-600 block mb-1">
+                04 / Wealth &amp; Targets
+              </span>
+              <h1 className="text-3xl font-bold">Savings Goals</h1>
+            </div>
+            <button
+              onClick={openCreate}
+              className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white font-medium px-5 py-2.5 rounded-lg shadow-sm hover:bg-blue-700 self-start sm:self-auto"
+            >
+              <Plus size={20} />
+              <span>Create New Goal</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+            <div
+              className={`${card} lg:col-span-8 rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6`}
+            >
+              <div className="flex items-center gap-5">
+                <div className="relative w-20 h-20 flex-shrink-0 flex items-center justify-center">
+                  <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                    <circle
+                      cx="40"
+                      cy="40"
+                      fill="none"
+                      r="34"
+                      stroke="#e6e8ea"
+                      strokeWidth="8"
+                    />
+                    <circle
+                      cx="40"
+                      cy="40"
+                      fill="none"
+                      r="34"
+                      stroke={overallPct >= 70 ? "#059669" : "#2563eb"}
+                      strokeDasharray={CIRC}
+                      strokeDashoffset={ringOffset}
+                      strokeLinecap="round"
+                      strokeWidth="8"
+                    />
+                  </svg>
+                  <span className="absolute font-semibold tabular-nums">
+                    {overallPct}%
+                  </span>
+                </div>
+                <div>
+                  <span className={`text-xs ${muted} block mb-1`}>
+                    Total Saved Across {goals.length} Goals
+                  </span>
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="text-2xl font-semibold tabular-nums">
+                      KSh {totalSaved.toLocaleString()}
+                    </span>
+                    <span className={`text-sm ${muted} tabular-nums`}>
+                      of KSh {totalTarget.toLocaleString()} target
+                    </span>
+                  </div>
+                  <div
+                    className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold ${overallPct >= 70 ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : overallPct >= 40 ? "bg-blue-50 text-blue-700 border border-blue-200" : "bg-red-50 text-red-600 border border-red-200"}`}
+                  >
+                    <TrendingUp size={14} />
+                    <span>
+                      {overallPct >= 70
+                        ? "On track"
+                        : overallPct >= 40
+                          ? "Making progress"
+                          : "Needs attention"}{" "}
+                      • {goals.length} active goals
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {nextMilestone && (
+                <div className="hidden sm:flex flex-col items-end text-right">
+                  <span className={`text-[11px] ${muted} uppercase mb-1`}>
+                    Next Milestone
+                  </span>
+                  <span className="font-semibold">{nextMilestone.title}</span>
+                  <span className="text-xs text-blue-600 tabular-nums">
+                    KSh {nextMilestone.remaining.toLocaleString()} remaining
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {enriched.length === 0 ? (
+            <div className={`${card} p-10 text-center rounded-2xl`}>
+              <Target size={32} className="mx-auto text-blue-600 mb-3" />
+              <p className="font-semibold">No goals yet</p>
+              <p className={`text-sm ${muted} mt-1`}>
+                Create your first goal — Emergency Fund is a great start.
+              </p>
+              <button
+                onClick={openCreate}
+                className="mt-4 bg-blue-600 text-white px-5 py-2 rounded-lg font-medium"
+              >
+                + Create Goal
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {enriched.map((g) => {
+                const IconComp =
+                  GOAL_ICONS[iconForTitle(g.title)] || GOAL_ICONS.default;
+                return (
+                  <div
+                    key={g.id}
+                    className={`${card} rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3 mb-5">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${getIconBg(g.pct)}`}
+                          >
+                            <IconComp size={22} />
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-lg font-semibold truncate">
+                              {g.title}
+                            </h3>
+                            <span
+                              className={`text-xs ${muted} flex items-center gap-1 mt-0.5`}
+                            >
+                              <Calendar size={14} /> Deadline:{" "}
+                              {g.deadline
+                                ? new Date(g.deadline).toLocaleDateString(
+                                    "en-GB",
+                                    {
+                                      day: "numeric",
+                                      month: "short",
+                                      year: "numeric",
+                                    },
+                                  )
+                                : "No deadline"}
+                            </span>
+                            <span
+                              className={`text-[11px] font-medium ${g.status.color}`}
+                            >
+                              {g.status.label}
+                            </span>
+                          </div>
+                        </div>
+                        <span
+                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-full tabular-nums flex-shrink-0 ${getBadgeColor(g.pct)}`}
+                        >
+                          {g.pct}%
+                        </span>
+                      </div>
+                      <div className="mb-4">
+                        <div className="flex items-baseline justify-between gap-2 mb-2">
+                          <div>
+                            <span className={`text-[11px] ${muted} block`}>
+                              Saved
+                            </span>
+                            <span className="text-xl font-semibold tabular-nums">
+                              KSh {Number(g.saved || 0).toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="text-right">
+                            <span className={`text-[11px] ${muted} block`}>
+                              Target
+                            </span>
+                            <span
+                              className={`font-semibold ${muted} tabular-nums`}
+                            >
+                              KSh {Number(g.target).toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full overflow-hidden bg-slate-100 dark:bg-gray-700">
+                          <div
+                            className={`h-full rounded-full transition-all duration-500 ${getProgressColor(g.pct)}`}
+                            style={{ width: `${g.pct}%` }}
+                          />
+                        </div>
+                        <p
+                          className={`text-[11px] mt-2 font-medium ${g.pct >= 70 ? "text-emerald-600" : g.pct >= 40 ? "text-blue-600" : "text-red-500"}`}
+                        >
+                          {g.pct >= 100
+                            ? "Goal reached!"
+                            : g.pct >= 70
+                              ? "Almost there — keep going!"
+                              : g.pct >= 40
+                                ? "Good progress — halfway soon"
+                                : "Needs a boost — add your first top-up"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="pt-2 flex items-center justify-between gap-2">
+                      <span className={`text-sm ${muted} tabular-nums`}>
+                        {g.remaining === 0
+                          ? "Goal Reached!"
+                          : `KSh ${g.remaining.toLocaleString()} left`}
+                      </span>
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => {
+                            setShowWithdraw(g);
+                            setWithdrawAmount("");
+                          }}
+                          className="p-2 bg-red-50 text-red-500 rounded-lg"
+                          title="Withdraw"
+                        >
+                          <Minus size={16} />
+                        </button>
+                        <button
+                          onClick={() => openEdit(g)}
+                          className="p-2 bg-blue-50 text-blue-600 rounded-lg"
+                          title="Edit"
+                        >
+                          <Pencil size={16} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(g.id)}
+                          className="p-2 bg-red-50 text-red-500 rounded-lg"
+                          title="Delete"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                        <button
+                          onClick={() => {
+                            setShowAddMoney(g);
+                            setTopUpAmount("");
+                          }}
+                          className="inline-flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-2 rounded-lg"
+                        >
+                          <Plus size={16} />
+                          <span>Add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   </div>
 );
