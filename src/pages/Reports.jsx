@@ -208,4 +208,36 @@ const Reports = () => {
   const bestMonth = monthly.length
     ? [...monthly].sort((a, b) => b.savings - a.savings)[0]
     : null;
+  const categoryRows = useMemo(() => {
+    const map = {};
+    filtered.forEach((t) => {
+      const c = t.category || "Other";
+      if (!map[c])
+        map[c] = { category: c, count: 0, income: 0, expenses: 0, total: 0 };
+      map[c].count += 1;
+      if (t.type === "income") {
+        map[c].income += Number(t.amount);
+        map[c].total += Number(t.amount);
+      } else {
+        map[c].expenses += Number(t.amount);
+        map[c].total -= Number(t.amount);
+      }
+    });
+    const totalAbs =
+      Object.values(map).reduce((s, r) => s + Math.abs(r.total), 0) || 1;
+    return Object.values(map)
+      .map((r) => ({
+        ...r,
+        pct: ((Math.abs(r.total) / totalAbs) * 100).toFixed(1),
+        isIncome: r.income >= r.expenses,
+      }))
+      .sort((a, b) => Math.abs(b.total) - Math.abs(a.total))
+      .filter((r) =>
+        r.category.toLowerCase().includes(categorySearch.toLowerCase()),
+      );
+  }, [filtered, categorySearch]);
+
+  const topExpenseCat = categoryRows
+    .filter((r) => !r.isIncome)
+    .sort((a, b) => Math.abs(b.total) - Math.abs(a.total))[0];
 };
