@@ -256,4 +256,84 @@ const Reports = () => {
     a.click();
     showToast(`Exported ${filtered.length} transactions to CSV.`);
   };
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImportError("");
+    try {
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) throw new Error("File is empty or has no rows.");
+      const header = lines[0].toLowerCase();
+      const isSafaricom =
+        header.includes("receipt") ||
+        header.includes("completion time") ||
+        header.includes("paid in");
+      const parsed = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols =
+          lines[i]
+            .match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g)
+            ?.map((c) => c.replace(/^"|"$/g, "").trim()) || [];
+        if (isSafaricom) {
+          // Safaricom: Receipt, Completion Time, Details, Status, Paid In, Withdrawn, Balance
+          const [receipt, completionTime, details, , paidIn, withdrawn] = cols;
+          if (!completionTime || !details) continue;
+          const date = completionTime.slice(0, 10);
+          const paid = Number((paidIn || "0").replace(/,/g, "")) || 0;
+          const wd = Number((withdrawn || "0").replace(/,/g, "")) || 0;
+          if (paid === 0 && wd === 0) continue;
+          const isIncome = paid > 0;
+          parsed.push({
+            title: details,
+            amount: isIncome ? paid : wd,
+            type: isIncome ? "income" : "expense",
+            category: guessCategory(details),
+            method: "Mpesa",
+            date,
+            note: `M-Pesa ${receipt || ""}`.trim(),
+            receipt: receipt || "",
+          });
+        } else {
+          // Akiba: Date, Title, Category, Method, Type, Amount, Note
+          const [date, title, category, method, type, amount, note] = cols;
+          if (!date || !title || !amount) continue;
+          parsed.push({
+            title,
+            amount: Number(amount),
+            type: type || "expense",
+            category: category || "Other",
+            method: method || "Mpesa",
+            date,
+            note: note || "",
+            receipt: "",
+          });
+        }
+      }
+      // Dedupe: skip if same receipt OR same date+title+amount already exists
+      const existingReceipts = new Set(
+        transactions.map((t) => (t.note || "").replace("M-Pesa ", "")),
+      );
+      const newOnes = parsed.filter((p) => {
+        if (p.receipt && existingReceipts.has(p.receipt)) return false;
+        return !transactions.some(
+          (t) =>
+            t.date === p.date &&
+            t.title === p.title &&
+            Number(t.amount) === Number(p.amount),
+        );
+      });
+      setImportPreview({
+        all: parsed,
+        toImport: newOnes,
+        skipped: parsed.length - newOnes.length,
+        isSafaricom,
+      });
+    } catch (err) {
+      setImportError(
+        "Could not read this file. Try a Safaricom M-Pesa CSV or an Akiba export CSV.",
+      );
+    }
+    e.target.value = "";
+  };
 };
