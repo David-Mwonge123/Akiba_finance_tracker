@@ -384,4 +384,11 @@ const Reports = () => {
     ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400"
     : "bg-white border-gray-200 text-gray-900";
   const muted = dark ? "text-gray-400" : "text-gray-500";
+  const W = 720,
+    H = 260,
+    BASE = 226,
+    MAX_H = 190;
+  const barW = monthly.length
+    ? Math.min(22, (W - 80) / (monthly.length * 2.5))
+    : 22;
 };
