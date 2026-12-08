@@ -132,3 +132,19 @@ const overallPct =
   totalTarget > 0
     ? Math.min(100, Math.round((totalSaved / totalTarget) * 100))
     : 0;
+const enriched = useMemo(
+  () =>
+    goals.map((g) => {
+      const pct = getGoalProgress(g);
+      const remaining = Math.max(0, Number(g.target) - Number(g.saved));
+      const status = getGoalStatus(g);
+      return { ...g, pct, remaining, status };
+    }),
+  [goals],
+);
+
+const nextMilestone = useMemo(() => {
+  const incomplete = enriched.filter((g) => g.remaining > 0);
+  if (!incomplete.length) return null;
+  return incomplete.sort((a, b) => a.remaining - b.remaining)[0];
+}, [enriched]);
