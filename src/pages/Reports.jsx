@@ -336,4 +336,19 @@ const Reports = () => {
     }
     e.target.value = "";
   };
+  const confirmImport = () => {
+    importPreview.toImport.forEach((t) => {
+      dispatch(
+        addTransaction({
+          ...t,
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          note: t.note,
+        }),
+      );
+    });
+    showToast(
+      `Imported ${importPreview.toImport.length} transactions. ${importPreview.skipped} duplicates skipped.`,
+    );
+    setImportPreview(null);
+  };
 };
