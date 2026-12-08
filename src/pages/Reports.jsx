@@ -140,4 +140,29 @@ const Reports = () => {
     setToast(msg);
     setTimeout(() => setToast(""), 3000);
   };
+  const filtered = useMemo(() => {
+    if (range === "all") return transactions;
+    const now = new Date();
+    let from = new Date();
+    if (range === "month")
+      from = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (range === "3m")
+      from = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+    if (range === "6m")
+      from = new Date(now.getFullYear(), now.getMonth() - 5, 1);
+    if (range === "12m")
+      from = new Date(now.getFullYear(), now.getMonth() - 11, 1);
+    const fromStr = from.toISOString().slice(0, 10);
+    return transactions.filter((t) => t.date >= fromStr);
+  }, [transactions, range]);
+
+  const totalIncome = filtered
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + Number(t.amount), 0);
+  const totalExpenses = filtered
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + Number(t.amount), 0);
+  const netSavings = totalIncome - totalExpenses;
+  const savingsRate =
+    totalIncome > 0 ? ((netSavings / totalIncome) * 100).toFixed(1) : "0.0";
 };
