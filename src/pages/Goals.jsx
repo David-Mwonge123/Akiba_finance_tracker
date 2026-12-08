@@ -637,5 +637,84 @@ return (
         </Link>
       </nav>
     </div>
+    {showCreate && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div className={`${card} rounded-2xl shadow-xl w-full max-w-md p-6`}>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-semibold">
+              {editingId !== null ? "Edit Goal" : "Create New Goal"}
+            </h3>
+            <button
+              onClick={() => setShowCreate(false)}
+              className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
+            >
+              <X size={18} />
+            </button>
+          </div>
+          {error && (
+            <p className="bg-red-50 text-red-600 text-sm px-3 py-2 rounded-lg mb-3">
+              {error}
+            </p>
+          )}
+          <form onSubmit={handleCreateSubmit} className="space-y-3">
+            <input
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Goal name — e.g. Emergency Fund"
+              className={`w-full border rounded-lg px-3 py-2.5 ${input}`}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="number"
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+                placeholder="Target KSh"
+                className={`border rounded-lg px-3 py-2.5 ${input}`}
+              />
+              <input
+                type="number"
+                value={saved}
+                onChange={(e) => setSaved(e.target.value)}
+                placeholder="Already saved"
+                className={`border rounded-lg px-3 py-2.5 ${input}`}
+              />
+            </div>
+            <input
+              type="date"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className={`w-full border rounded-lg px-3 py-2.5 ${input}`}
+            />
+            <div className="flex gap-2 items-center flex-wrap">
+              <span className={`text-sm ${muted}`}>Colour:</span>
+              {COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setColor(c)}
+                  className={`w-7 h-7 rounded-full ${color === c ? "ring-2 ring-offset-2 ring-blue-600" : ""}`}
+                  style={{ backgroundColor: c }}
+                />
+              ))}
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                className="px-4 py-2 rounded-lg bg-gray-100"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium"
+              >
+                {editingId !== null ? "Save Changes" : "Create Goal"}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    )}
   </div>
 );
