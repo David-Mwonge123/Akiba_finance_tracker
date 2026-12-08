@@ -240,4 +240,20 @@ const Reports = () => {
   const topExpenseCat = categoryRows
     .filter((r) => !r.isIncome)
     .sort((a, b) => Math.abs(b.total) - Math.abs(a.total))[0];
+  const exportCSV = () => {
+    const header = "Date,Title,Category,Method,Type,Amount,Note\n";
+    const rows = filtered
+      .map(
+        (t) =>
+          `${t.date},"${(t.title || "").replace(/"/g, "")}",${t.category},${t.method},${t.type},${t.amount},"${(t.note || "").replace(/"/g, "")}"`,
+      )
+      .join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `akiba-report-${range}.csv`;
+    a.click();
+    showToast(`Exported ${filtered.length} transactions to CSV.`);
+  };
 };
