@@ -57,3 +57,21 @@ const GOAL_ICONS = {
   default: Target,
   piggy: PiggyBank,
 };
+const iconForTitle = (title = "") => {
+  const t = title.toLowerCase();
+  if (t.includes("laptop") || t.includes("macbook") || t.includes("phone"))
+    return "laptop";
+  if (t.includes("emergency") || t.includes("shield")) return "shield";
+  if (
+    t.includes("trip") ||
+    t.includes("mombasa") ||
+    t.includes("diani") ||
+    t.includes("beach") ||
+    t.includes("travel")
+  )
+    return "beach";
+  if (t.includes("land") || t.includes("house") || t.includes("plot"))
+    return "land";
+  if (t.includes("car")) return "car";
+  return "piggy";
+};
