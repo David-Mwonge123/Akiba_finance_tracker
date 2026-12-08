@@ -972,6 +972,12 @@ const Reports = () => {
           </div>
         </div>
       )}
+      {toast && (
+        <div className="fixed bottom-20 lg:bottom-6 right-6 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 z-50">
+          <CheckCircle2 size={20} className="text-emerald-400" />
+          <span className="text-sm">{toast}</span>
+        </div>
+      )}
     </div>
   );
 };
