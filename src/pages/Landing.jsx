@@ -151,9 +151,6 @@ const Landing = () => {
                   March 2026 | Nairobi, KE
                 </span>
               </p>
-              <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold">
-                Live Sync
-              </span>
             </div>
             <div className="p-4 rounded-xl bg-gray-50">
               <p className="text-xs uppercase text-gray-500">
