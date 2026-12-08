@@ -554,6 +554,78 @@ const Reports = () => {
                 {importError}
               </p>
             )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div
+                className={`${card} rounded-2xl p-6 shadow-sm flex items-center justify-between`}
+              >
+                <div>
+                  <span className={`block text-[11px] ${muted} uppercase`}>
+                    Total {RANGES.find((r) => r.id === range)?.label} Income
+                  </span>
+                  <span className="block mt-1 text-2xl font-semibold tabular-nums">
+                    KSh {totalIncome.toLocaleString()}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${Number(incomeTrend) >= 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"}`}
+                  >
+                    {Number(incomeTrend) >= 0 ? (
+                      <TrendingUp size={14} />
+                    ) : (
+                      <TrendingDown size={14} />
+                    )}{" "}
+                    {Number(incomeTrend) >= 0 ? "+" : ""}
+                    {incomeTrend}% vs prev
+                  </span>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <ArrowDown size={24} />
+                </div>
+              </div>
+              <div
+                className={`${card} rounded-2xl p-6 shadow-sm flex items-center justify-between`}
+              >
+                <div>
+                  <span className={`block text-[11px] ${muted} uppercase`}>
+                    Total {RANGES.find((r) => r.id === range)?.label} Expenses
+                  </span>
+                  <span className="block mt-1 text-2xl font-semibold tabular-nums">
+                    KSh {totalExpenses.toLocaleString()}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${Number(expenseTrend) <= 0 ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"}`}
+                  >
+                    {Number(expenseTrend) <= 0 ? (
+                      <TrendingDown size={14} />
+                    ) : (
+                      <TrendingUp size={14} />
+                    )}{" "}
+                    {Number(expenseTrend) >= 0 ? "+" : ""}
+                    {expenseTrend}% vs prev
+                  </span>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                  <ArrowUp size={24} />
+                </div>
+              </div>
+              <div
+                className={`${card} rounded-2xl p-6 shadow-sm flex items-center justify-between`}
+              >
+                <div>
+                  <span className={`block text-[11px] ${muted} uppercase`}>
+                    Net Savings
+                  </span>
+                  <span className="block mt-1 text-2xl font-semibold text-blue-600 tabular-nums">
+                    KSh {netSavings.toLocaleString()}
+                  </span>
+                  <span className="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold">
+                    {savingsRate}% Savings Rate
+                  </span>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                  <PiggyBank size={24} />
+                </div>
+              </div>
+            </div>
           </div>
         </main>
       </div>
