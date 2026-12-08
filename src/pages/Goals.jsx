@@ -171,3 +171,64 @@ const COLORS = [
   "#a855f7",
   "#eab308",
 ];
+const openCreate = () => {
+  setEditingId(null);
+  setTitle("");
+  setTarget("");
+  setSaved("");
+  setDeadline("");
+  setColor("#2563eb");
+  setError("");
+  setShowCreate(true);
+};
+const openEdit = (g) => {
+  setEditingId(g.id);
+  setTitle(g.title);
+  setTarget(g.target);
+  setSaved(g.saved || 0);
+  setDeadline(g.deadline || "");
+  setColor(g.color || "#2563eb");
+  setError("");
+  setShowCreate(true);
+};
+const handleCreateSubmit = (e) => {
+  e.preventDefault();
+  setError("");
+  if (!title.trim()) return setError("Give your goal a name.");
+  if (!target || Number(target) <= 0)
+    return setError("Target must be greater than 0.");
+  if (!deadline) return setError("Pick a deadline.");
+  const data = {
+    title: title.trim(),
+    target: Number(target),
+    saved: Number(saved || 0),
+    deadline,
+    color,
+  };
+  if (editingId !== null) dispatch(editGoal({ ...data, id: editingId }));
+  else dispatch(addGoal(data));
+  setShowCreate(false);
+};
+
+const handleAddMoney = (e) => {
+  e.preventDefault();
+  const amt = Number(topUpAmount);
+  if (!amt || amt <= 0) return;
+
+  dispatch(addMoneyToGoal({ id: showAddMoney.id, amount: amt }));
+  setShowAddMoney(null);
+  setTopUpAmount("");
+};
+
+const handleWithdraw = (e) => {
+  e.preventDefault();
+  const amt = Number(withdrawAmount);
+  if (!amt || amt <= 0) return;
+  dispatch(withdrawFromGoal({ id: showWithdraw.id, amount: amt }));
+  setShowWithdraw(null);
+  setWithdrawAmount("");
+};
+
+const handleDelete = (id) => {
+  if (window.confirm("Delete this goal?")) dispatch(deleteGoal(id));
+};
