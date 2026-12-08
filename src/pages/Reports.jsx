@@ -492,7 +492,7 @@ const Reports = () => {
                 <div className="relative">
                   <button
                     onClick={() => setShowRangeMenu(!showRangeMenu)}
-                    className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-4 py-2.5 rounded-lg font-medium"
+                    className="flex items-center gap-2 bg-gray-100 dark:bg-gray-200 px-4 py-2.5 rounded-lg font-medium"
                   >
                     <Calendar size={20} className="text-blue-600" />
                     <span>{RANGES.find((r) => r.id === range)?.label}</span>
@@ -535,7 +535,7 @@ const Reports = () => {
                 />
                 <button
                   onClick={() => fileRef.current?.click()}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 font-medium"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gray-100 dark:bg-gray-200 hover:bg-gray-200 font-medium"
                 >
                   <Upload size={18} />
                   <span>Import CSV</span>
