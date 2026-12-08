@@ -776,6 +776,86 @@ const Reports = () => {
                 </div>
               )}
             </section>
+            <section className={`${card} rounded-2xl p-6 shadow-sm`}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <span className="text-[11px] text-blue-600 uppercase font-semibold">
+                    02 / Detailed Ledger
+                  </span>
+                  <h2 className="text-xl font-semibold mt-0.5">
+                    Category Breakdown
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-lg">
+                  <Search size={18} className={muted} />
+                  <input
+                    value={categorySearch}
+                    onChange={(e) => setCategorySearch(e.target.value)}
+                    placeholder="Filter categories..."
+                    className="bg-transparent outline-none text-sm w-44"
+                  />
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className={`text-[11px] uppercase ${muted}`}>
+                      <th className="py-3 px-4">Category</th>
+                      <th className="py-3 px-4 text-right">Count</th>
+                      <th className="py-3 px-4 text-right">Total (KSh)</th>
+                      <th className="py-3 px-4 text-right">% of Total</th>
+                      <th className="py-3 px-4 text-right">Type</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {categoryRows.length === 0 && (
+                      <tr>
+                        <td colSpan="5" className={`py-8 text-center ${muted}`}>
+                          No categories in this period.
+                        </td>
+                      </tr>
+                    )}
+                    {categoryRows.map((r) => (
+                      <tr
+                        key={r.category}
+                        className="border-t border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                      >
+                        <td className="py-3.5 px-4">
+                          <span className="font-semibold">{r.category}</span>
+                          <span className={`block text-xs ${muted}`}>
+                            {r.isIncome ? "Income" : "Expense"}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-right tabular-nums">
+                          {r.count}
+                        </td>
+                        <td
+                          className={`py-3.5 px-4 text-right tabular-nums font-semibold ${r.isIncome ? "text-emerald-600" : "text-red-500"}`}
+                        >
+                          {r.isIncome ? "+" : "-"}KSh{" "}
+                          {Math.abs(r.total).toLocaleString()}
+                        </td>
+                        <td className="py-3.5 px-4 text-right tabular-nums">
+                          {r.pct}%
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${r.isIncome ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"}`}
+                          >
+                            {r.isIncome ? (
+                              <TrendingUp size={14} />
+                            ) : (
+                              <TrendingDown size={14} />
+                            )}{" "}
+                            {r.isIncome ? "Income" : "Expense"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
           </div>
         </main>
       </div>
