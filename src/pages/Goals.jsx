@@ -99,3 +99,16 @@ const Goals = () => {
     },
   ]);
 };
+const [showCreate, setShowCreate] = useState(false);
+const [showAddMoney, setShowAddMoney] = useState(null);
+const [showWithdraw, setShowWithdraw] = useState(null);
+const [topUpAmount, setTopUpAmount] = useState("");
+const [withdrawAmount, setWithdrawAmount] = useState("");
+
+const [title, setTitle] = useState("");
+const [target, setTarget] = useState("");
+const [saved, setSaved] = useState("");
+const [deadline, setDeadline] = useState("");
+const [color, setColor] = useState("#2563eb");
+const [editingId, setEditingId] = useState(null);
+const [error, setError] = useState("");
