@@ -82,3 +82,62 @@ const guessCategory = (details = "") => {
     return "Business";
   return "Other";
 };
+const fmtMonth = (yyyyMm) => {
+  const [y, m] = yyyyMm.split("-");
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("en-GB", {
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const Reports = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const transactions = useSelector((s) => s.transactions?.list || []);
+  const budgets = useSelector((s) => s.budgets?.list || []);
+  const goals = useSelector((s) => s.goals?.list || []);
+
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("akiba_dark") === "true",
+  );
+  const toggleDark = () => {
+    const v = !dark;
+    setDark(v);
+    localStorage.setItem("akiba_dark", String(v));
+  };
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState("");
+  const [chatMessages, setChatMessages] = useState([
+    {
+      from: "bot",
+      text: "Hi! Ask me: total income, biggest expense category, savings rate, or best month.",
+    },
+  ]);
+  const [range, setRange] = useState("6m");
+  const [showRangeMenu, setShowRangeMenu] = useState(false);
+  const [categorySearch, setCategorySearch] = useState("");
+  const [hoverMonth, setHoverMonth] = useState(null);
+  const [toast, setToast] = useState("");
+  const [importPreview, setImportPreview] = useState(null);
+  const [importError, setImportError] = useState("");
+  const fileRef = useRef(null);
+
+  const incomeAll = transactions
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + Number(t.amount), 0);
+  const expensesAll = transactions
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + Number(t.amount), 0);
+  const balance = incomeAll - expensesAll;
+  const displayName =
+    user?.displayName?.split(" ")[0] || user?.email?.split("@")[0] || "Wanjiku";
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 3000);
+  };
+};
