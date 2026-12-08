@@ -573,17 +573,6 @@ const Budgets = () => {
                 ))}
               </div>
             )}
-
-            <div
-              className={`${card} p-4 rounded-xl flex justify-between items-center`}
-            >
-              <Link
-                to="/transactions"
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium"
-              >
-                Add Expense
-              </Link>
-            </div>
           </div>
         </main>
       </div>
