@@ -626,6 +626,156 @@ const Reports = () => {
                 </div>
               </div>
             </div>
+            <section className={`${card} rounded-2xl p-6 shadow-sm`}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <span className="text-[11px] text-blue-600 uppercase font-semibold">
+                    01 / Cash Flow Overview
+                  </span>
+                  <h2 className="text-xl font-semibold mt-0.5">
+                    Monthly Summary Chart
+                  </h2>
+                </div>
+                <div className="flex items-center gap-4 text-xs">
+                  <span className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-sm bg-emerald-600" />{" "}
+                    Income
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="w-3 h-3 rounded-sm bg-red-500" /> Expenses
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="w-3 h-0.5 bg-blue-600 rounded-full" /> Net
+                    Savings
+                  </span>
+                </div>
+              </div>
+              {monthly.length === 0 ? (
+                <p className={`text-center py-12 ${muted}`}>
+                  No transactions in this period. Add some, or import a
+                  Safaricom CSV above.
+                </p>
+              ) : (
+                <div className="relative w-full overflow-x-auto">
+                  <svg
+                    className="w-full h-64 min-w-[560px] overflow-visible"
+                    viewBox={`0 0 ${W} ${H}`}
+                  >
+                    {[100, 75, 50, 25, 0].map((v, i) => (
+                      <g key={v}>
+                        <text
+                          x="8"
+                          y={30 + i * 50}
+                          fontSize="11"
+                          fill={dark ? "#9ca3af" : "#6b7280"}
+                        >
+                          {Math.round((maxChart * v) / 100 / 1000)}k
+                        </text>
+                        <line
+                          x1="48"
+                          x2="700"
+                          y1={26 + i * 50}
+                          y2={26 + i * 50}
+                          stroke={dark ? "#374151" : "#e5e7eb"}
+                          strokeDasharray="4 4"
+                        />
+                      </g>
+                    ))}
+                    {monthly.map((m, i) => {
+                      const cx =
+                        80 + i * ((W - 120) / Math.max(1, monthly.length));
+                      const incH = (m.income / maxChart) * MAX_H;
+                      const expH = (m.expenses / maxChart) * MAX_H;
+                      const savY = BASE - (m.savings / maxChart) * MAX_H;
+                      return (
+                        <g
+                          key={m.month}
+                          onMouseEnter={() => setHoverMonth(m)}
+                          onMouseLeave={() => setHoverMonth(null)}
+                          className="cursor-pointer"
+                        >
+                          <rect
+                            x={cx}
+                            y={BASE - incH}
+                            width={barW}
+                            height={incH}
+                            rx="4"
+                            fill="#059669"
+                          />
+                          <rect
+                            x={cx + barW + 4}
+                            y={BASE - expH}
+                            width={barW}
+                            height={expH}
+                            rx="4"
+                            fill="#ef4444"
+                          />
+                          <circle
+                            cx={cx + barW}
+                            cy={Math.max(26, Math.min(BASE, savY))}
+                            r="5"
+                            fill="#2563eb"
+                            stroke="white"
+                            strokeWidth="2"
+                          />
+                          <text
+                            x={cx + barW}
+                            y={248}
+                            fontSize="12"
+                            textAnchor="middle"
+                            fill={dark ? "#9ca3af" : "#6b7280"}
+                          >
+                            {new Date(m.month + "-01").toLocaleDateString(
+                              "en-GB",
+                              { month: "short" },
+                            )}
+                          </text>
+                        </g>
+                      );
+                    })}
+                    <polyline
+                      points={monthly
+                        .map((m, i) => {
+                          const cx =
+                            80 + i * ((W - 120) / Math.max(1, monthly.length));
+                          return `${cx + barW},${Math.max(26, Math.min(BASE, BASE - (m.savings / maxChart) * MAX_H))}`;
+                        })
+                        .join(" ")}
+                      fill="none"
+                      stroke="#2563eb"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {hoverMonth && (
+                    <div className="absolute top-2 right-2 bg-gray-900 text-white px-3.5 py-2.5 rounded-xl shadow-lg z-20 min-w-[190px]">
+                      <div className="text-[11px] uppercase text-blue-300 mb-1">
+                        {fmtMonth(hoverMonth.month)}
+                      </div>
+                      <div className="flex justify-between gap-4 text-sm">
+                        <span>Income:</span>
+                        <span className="font-medium tabular-nums">
+                          KSh {hoverMonth.income.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-4 text-sm">
+                        <span>Expenses:</span>
+                        <span className="font-medium tabular-nums">
+                          KSh {hoverMonth.expenses.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-4 text-sm mt-1 pt-1 border-t border-white/20">
+                        <span>Net:</span>
+                        <span className="font-medium tabular-nums text-emerald-300">
+                          KSh {hoverMonth.savings.toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
           </div>
         </main>
       </div>
