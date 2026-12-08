@@ -148,3 +148,26 @@ const nextMilestone = useMemo(() => {
   if (!incomplete.length) return null;
   return incomplete.sort((a, b) => a.remaining - b.remaining)[0];
 }, [enriched]);
+const getProgressColor = (pct) => {
+  if (pct >= 70) return "bg-emerald-600";
+  if (pct >= 40) return "bg-blue-600";
+  return "bg-red-500";
+};
+const getBadgeColor = (pct) => {
+  if (pct >= 70) return "bg-emerald-50 text-emerald-700";
+  if (pct >= 40) return "bg-blue-50 text-blue-700";
+  return "bg-red-50 text-red-600";
+};
+const getIconBg = (pct) => {
+  if (pct >= 70) return "bg-emerald-100 text-emerald-700";
+  if (pct >= 40) return "bg-blue-100 text-blue-700";
+  return "bg-red-100 text-red-600";
+};
+const COLORS = [
+  "#2563eb",
+  "#059669",
+  "#dc2626",
+  "#f97316",
+  "#a855f7",
+  "#eab308",
+];
