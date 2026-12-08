@@ -596,5 +596,46 @@ return (
         </div>
       </main>
     </div>
+    <div
+      className={`lg:hidden fixed bottom-0 left-0 right-0 h-16 shadow z-50 ${dark ? "bg-gray-800" : "bg-white"}`}
+    >
+      <nav className="h-full flex items-center justify-around px-2">
+        <Link
+          to="/dashboard"
+          className="flex flex-col items-center text-gray-500"
+        >
+          <Home size={22} />
+          <span className="text-[11px]">Home</span>
+        </Link>
+        <Link
+          to="/transactions"
+          className="flex flex-col items-center text-gray-500"
+        >
+          <Receipt size={22} />
+          <span className="text-[11px]">Money</span>
+        </Link>
+        <Link
+          to="/budgets"
+          className="flex flex-col items-center text-gray-500"
+        >
+          <Wallet size={22} />
+          <span className="text-[11px]">Budgets</span>
+        </Link>
+        <Link
+          to="/goals"
+          className="flex flex-col items-center text-blue-600 font-bold"
+        >
+          <Flag size={22} />
+          <span className="text-[11px]">Goals</span>
+        </Link>
+        <Link
+          to="/reports"
+          className="flex flex-col items-center text-gray-500"
+        >
+          <BarChart3 size={22} />
+          <span className="text-[11px]">Reports</span>
+        </Link>
+      </nav>
+    </div>
   </div>
 );
