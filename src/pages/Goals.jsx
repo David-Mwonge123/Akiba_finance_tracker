@@ -112,3 +112,23 @@ const [deadline, setDeadline] = useState("");
 const [color, setColor] = useState("#2563eb");
 const [editingId, setEditingId] = useState(null);
 const [error, setError] = useState("");
+const income = transactions
+  .filter((t) => t.type === "income")
+  .reduce((s, t) => s + Number(t.amount), 0);
+const expenses = transactions
+  .filter((t) => t.type === "expense")
+  .reduce((s, t) => s + Number(t.amount), 0);
+const balance = income - expenses;
+const displayName =
+  user?.displayName?.split(" ")[0] || user?.email?.split("@")[0] || "Wanjiku";
+const handleLogout = async () => {
+  await logout();
+  navigate("/login");
+};
+
+const totalSaved = goals.reduce((s, g) => s + Number(g.saved || 0), 0);
+const totalTarget = goals.reduce((s, g) => s + Number(g.target || 0), 0);
+const overallPct =
+  totalTarget > 0
+    ? Math.min(100, Math.round((totalSaved / totalTarget) * 100))
+    : 0;
