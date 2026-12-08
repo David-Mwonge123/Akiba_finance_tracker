@@ -482,6 +482,80 @@ const Reports = () => {
             </div>
           </div>
         </header>
+        <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8">
+          <div className="flex flex-col w-full gap-6">
+            {/* Top bar */}
+            <div
+              className={`${card} rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-6`}
+            >
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="relative">
+                  <button
+                    onClick={() => setShowRangeMenu(!showRangeMenu)}
+                    className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-4 py-2.5 rounded-lg font-medium"
+                  >
+                    <Calendar size={20} className="text-blue-600" />
+                    <span>{RANGES.find((r) => r.id === range)?.label}</span>
+                    <span className="text-xs">▼</span>
+                  </button>
+                  {showRangeMenu && (
+                    <div
+                      className={`${card} absolute left-0 mt-2 w-72 rounded-xl shadow-xl p-2 z-30 border`}
+                    >
+                      {RANGES.map((r) => (
+                        <button
+                          key={r.id}
+                          onClick={() => {
+                            setRange(r.id);
+                            setShowRangeMenu(false);
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between ${range === r.id ? "bg-blue-50 text-blue-700 font-medium" : "hover:bg-gray-100 dark:hover:bg-gray-700"}`}
+                        >
+                          <span>{r.label}</span>
+                          {range === r.id && (
+                            <span className="text-blue-600">✓</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600" /> KSh
+                  Currency
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept=".csv"
+                  className="hidden"
+                  onChange={handleFile}
+                />
+                <button
+                  onClick={() => fileRef.current?.click()}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 font-medium"
+                >
+                  <Upload size={18} />
+                  <span>Import CSV</span>
+                </button>
+                <button
+                  onClick={exportCSV}
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm"
+                >
+                  <Download size={18} />
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+            {importError && (
+              <p className="bg-red-50 text-red-600 text-sm px-3 py-2 rounded-lg">
+                {importError}
+              </p>
+            )}
+          </div>
+        </main>
       </div>
     </div>
   );
