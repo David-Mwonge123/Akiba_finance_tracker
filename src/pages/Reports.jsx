@@ -978,6 +978,15 @@ const Reports = () => {
           <span className="text-sm">{toast}</span>
         </div>
       )}
+      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
+        <button
+          onClick={() => setChatOpen(!chatOpen)}
+          className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center"
+        >
+          <Bot size={24} />
+        </button>
+      </div>
     </div>
   );
 };
+export default Reports;
