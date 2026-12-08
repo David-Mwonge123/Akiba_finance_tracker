@@ -232,3 +232,31 @@ const handleWithdraw = (e) => {
 const handleDelete = (id) => {
   if (window.confirm("Delete this goal?")) dispatch(deleteGoal(id));
 };
+const handleChatSend = (e) => {
+  e.preventDefault();
+  if (!chatInput.trim()) return;
+  const q = chatInput.toLowerCase();
+  let reply =
+    "Try: 'which goal is closest?', 'how much left for Emergency Fund?', or 'how to save faster'.";
+  if (q.includes("closest") || q.includes("next"))
+    reply = nextMilestone
+      ? `${nextMilestone.title} is closest — only KSh ${nextMilestone.remaining.toLocaleString()} left!`
+      : "All goals reached! Create a new one.";
+  else if (q.includes("left") || q.includes("remaining")) {
+    const g = enriched.find((x) =>
+      q.includes((x.title || "").toLowerCase().split(" ")[0]),
+    );
+    reply = g
+      ? `For ${g.title}: KSh ${g.remaining.toLocaleString()} left of KSh ${Number(g.target).toLocaleString()} (${g.pct}% done).`
+      : `Total remaining across all goals: KSh ${(totalTarget - totalSaved).toLocaleString()}.`;
+  } else if (q.includes("save") || q.includes("tip"))
+    reply = `You're at ${overallPct}% overall. Try auto-saving 10% of every M-Pesa income — you'd hit ${nextMilestone?.title || "your next goal"} faster.`;
+  else if (q.includes("balance"))
+    reply = `Your balance is KSh ${balance.toLocaleString()}. You have KSh ${totalSaved.toLocaleString()} saved across ${goals.length} goals.`;
+  setChatMessages([
+    ...chatMessages,
+    { from: "you", text: chatInput },
+    { from: "bot", text: reply },
+  ]);
+  setChatInput("");
+};
