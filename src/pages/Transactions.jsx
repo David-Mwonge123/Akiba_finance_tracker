@@ -584,7 +584,7 @@ const Transactions = () => {
               </select>
               <button
                 onClick={exportCSV}
-                className="flex items-center justify-center gap-2 bg-green-600 text-white rounded-lg px-3 py-2 font-medium"
+                className="flex items-center justify-center gap-2 bg-blue-600 text-white rounded-lg px-3 py-2 font-medium"
               >
                 <Download size={16} /> Export CSV
               </button>
