@@ -165,4 +165,26 @@ const Reports = () => {
   const netSavings = totalIncome - totalExpenses;
   const savingsRate =
     totalIncome > 0 ? ((netSavings / totalIncome) * 100).toFixed(1) : "0.0";
+  const prevTotal = useMemo(() => {
+    const prev = transactions.filter((t) => !filtered.includes(t));
+    return {
+      income: prev
+        .filter((t) => t.type === "income")
+        .reduce((s, t) => s + Number(t.amount), 0),
+      expenses: prev
+        .filter((t) => t.type === "expense")
+        .reduce((s, t) => s + Number(t.amount), 0),
+    };
+  }, [transactions, filtered]);
+  const incomeTrend =
+    prevTotal.income > 0
+      ? (((totalIncome - prevTotal.income) / prevTotal.income) * 100).toFixed(1)
+      : "0.0";
+  const expenseTrend =
+    prevTotal.expenses > 0
+      ? (
+          ((totalExpenses - prevTotal.expenses) / prevTotal.expenses) *
+          100
+        ).toFixed(1)
+      : "0.0";
 };
