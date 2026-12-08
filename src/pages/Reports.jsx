@@ -900,6 +900,78 @@ const Reports = () => {
           </Link>
         </nav>
       </div>
+      {importPreview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div
+            className={`${card} rounded-2xl shadow-xl w-full max-w-lg p-6 max-h-[85vh] overflow-y-auto`}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-semibold">
+                Import Preview —{" "}
+                {importPreview.isSafaricom ? "Safaricom M-Pesa" : "Akiba"} CSV
+              </h3>
+              <button
+                onClick={() => setImportPreview(null)}
+                className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className={`text-sm ${muted} mb-3`}>
+              Found {importPreview.all.length} rows.{" "}
+              <span className="text-emerald-600 font-medium">
+                {importPreview.toImport.length} new
+              </span>{" "}
+              •{" "}
+              <span className="text-red-500 font-medium">
+                {importPreview.skipped} duplicates skipped
+              </span>
+            </p>
+            <div className="space-y-2 mb-4 max-h-64 overflow-y-auto">
+              {importPreview.toImport.slice(0, 20).map((t, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between text-sm border-b pb-2"
+                >
+                  <span className="truncate mr-2">
+                    {t.title} • {t.date}
+                  </span>
+                  <span
+                    className={`font-semibold shrink-0 ${t.type === "income" ? "text-emerald-600" : "text-red-500"}`}
+                  >
+                    {t.type === "income" ? "+" : "-"}KSh{" "}
+                    {Number(t.amount).toLocaleString()}{" "}
+                    <span className={`text-xs ${muted}`}>[{t.category}]</span>
+                  </span>
+                </div>
+              ))}
+              {importPreview.toImport.length > 20 && (
+                <p className={`text-xs ${muted}`}>
+                  + {importPreview.toImport.length - 20} more...
+                </p>
+              )}
+            </div>
+            <p className={`text-xs ${muted} mb-4`}>
+              Categories are auto-guessed from Details. You can fix any wrong
+              ones in Transactions after import.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setImportPreview(null)}
+                className="px-4 py-2 rounded-lg bg-gray-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmImport}
+                className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium"
+              >
+                Import {importPreview.toImport.length} Transactions
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
