@@ -187,4 +187,25 @@ const Reports = () => {
           100
         ).toFixed(1)
       : "0.0";
+  const monthly = useMemo(() => {
+    const map = {};
+    filtered.forEach((t) => {
+      const key = (t.date || "").slice(0, 7);
+      if (!key) return;
+      if (!map[key]) map[key] = { month: key, income: 0, expenses: 0 };
+      if (t.type === "income") map[key].income += Number(t.amount);
+      else map[key].expenses += Number(t.amount);
+    });
+    return Object.values(map)
+      .sort((a, b) => a.month.localeCompare(b.month))
+      .map((m) => ({ ...m, savings: m.income - m.expenses }));
+  }, [filtered]);
+
+  const maxChart = Math.max(
+    1,
+    ...monthly.map((m) => Math.max(m.income, m.expenses)),
+  );
+  const bestMonth = monthly.length
+    ? [...monthly].sort((a, b) => b.savings - a.savings)[0]
+    : null;
 };
