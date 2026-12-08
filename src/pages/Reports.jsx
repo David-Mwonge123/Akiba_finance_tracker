@@ -351,4 +351,31 @@ const Reports = () => {
     );
     setImportPreview(null);
   };
+  const handleChatSend = (e) => {
+    e.preventDefault();
+    if (!chatInput.trim()) return;
+    const q = chatInput.toLowerCase();
+    let reply =
+      "Try: 'total income', 'biggest expense', 'savings rate', or 'best month'.";
+    if (q.includes("income"))
+      reply = `Total income in this period: KSh ${totalIncome.toLocaleString()} from ${filtered.filter((t) => t.type === "income").length} transactions.`;
+    else if (q.includes("expense") || q.includes("spend"))
+      reply = topExpenseCat
+        ? `Your biggest expense category is ${topExpenseCat.category} — KSh ${Math.abs(topExpenseCat.total).toLocaleString()} (${topExpenseCat.pct}% of total).`
+        : "No expenses in this period yet.";
+    else if (q.includes("saving") || q.includes("rate"))
+      reply = `Net savings: KSh ${netSavings.toLocaleString()}. Savings rate: ${savingsRate}%. ${Number(savingsRate) >= 20 ? "Excellent — above the 20% rule!" : "Try to push it toward 20% by cutting your top expense."}`;
+    else if (q.includes("best") || q.includes("month"))
+      reply = bestMonth
+        ? `Best month was ${fmtMonth(bestMonth.month)} — you saved KSh ${bestMonth.savings.toLocaleString()}.`
+        : "Add some transactions and I'll find your best month.";
+    else if (q.includes("balance"))
+      reply = `Total balance: KSh ${balance.toLocaleString()}. This period: Income KSh ${totalIncome.toLocaleString()}, Expenses KSh ${totalExpenses.toLocaleString()}.`;
+    setChatMessages([
+      ...chatMessages,
+      { from: "you", text: chatInput },
+      { from: "bot", text: reply },
+    ]);
+    setChatInput("");
+  };
 };
