@@ -218,4 +218,70 @@ const Settings = () => {
     ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400"
     : "bg-white border-gray-200 text-gray-900";
   const muted = dark ? "text-gray-400" : "text-gray-500";
+
+  return (
+    <div className={`min-h-screen ${bg}`}>
+      <aside
+        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-slate-200"}`}
+      >
+        <div>
+          <div className="px-6 mb-8 flex items-center gap-3">
+            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
+              A
+            </div>
+            <span className="font-bold text-lg">Akiba</span>
+          </div>
+          <nav className="px-4 space-y-1">
+            <NavLink
+              to="/dashboard"
+              icon={LayoutDashboard}
+              label="Dashboard"
+              dark={dark}
+            />
+            <NavLink
+              to="/transactions"
+              icon={Receipt}
+              label="Transactions"
+              dark={dark}
+            />
+            <NavLink to="/budgets" icon={Wallet} label="Budgets" dark={dark} />
+            <NavLink to="/goals" icon={Flag} label="Goals" dark={dark} />
+            <NavLink
+              to="/reports"
+              icon={BarChart3}
+              label="Reports"
+              dark={dark}
+            />
+            <NavLink
+              to="/settings"
+              icon={SettingsIcon}
+              label="Settings"
+              active
+              dark={dark}
+            />
+          </nav>
+        </div>
+        <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
+          <div className="flex items-center gap-2 mb-1">
+            <Lightbulb size={18} className="text-blue-600" />
+            <span className="text-[11px] font-bold uppercase text-blue-600">
+              Smart Tip
+            </span>
+          </div>
+          <p className="text-xs text-slate-700">
+            Save 20% of your M-Pesa inflows automatically
+          </p>
+        </div>
+        <div className="mx-4 mt-4">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 font-medium text-sm"
+          >
+            <LogOut size={20} className="mr-3" />
+            Log Out
+          </button>
+        </div>
+      </aside>
+    </div>
+  );
 };
