@@ -809,6 +809,33 @@ const Settings = () => {
           </div>
         </div>
       )}
+      {showClearConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className={`${card} rounded-2xl shadow-xl w-full max-w-md p-6`}>
+            <h3 className="text-xl font-semibold mb-2">
+              Clear all local data?
+            </h3>
+            <p className={`text-sm ${muted} mb-4`}>
+              This deletes every transaction, budget, goal and setting in this
+              browser. This cannot be undone.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setShowClearConfirm(false)}
+                className="px-4 py-2 rounded-lg bg-gray-100"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={clearAllData}
+                className="px-5 py-2 rounded-lg bg-red-600 text-white font-medium"
+              >
+                Yes, Clear Everything
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
