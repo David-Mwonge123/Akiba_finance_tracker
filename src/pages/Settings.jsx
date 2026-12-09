@@ -414,6 +414,35 @@ const Settings = () => {
                     ))}
                   </div>
                 </div>
+                <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-bold">
+                      Auto-Categorized Paybills & Tills
+                    </h4>
+                    <span className="text-xs text-blue-600 font-semibold">
+                      Used by Reports Import
+                    </span>
+                  </div>
+                  <p className={`text-sm ${muted}`}>
+                    Incoming & outgoing M-Pesa receipts are parsed to
+                    matching budgets:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      "KPLC Prepaid / Tokens - Utilities",
+                      "Naivas & Carrefour - Groceries",
+                      "Nairobi Water (NWSC) - Housing",
+                      "Total & Rubis Petrol - Transport",
+                    ].map((r) => (
+                      <span
+                        key={r}
+                        className="inline-flex items-center px-3 py-1 rounded-full bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600 text-xs font-semibold shadow-sm"
+                      >
+                        {r}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </section>
             </div>
           </div>
