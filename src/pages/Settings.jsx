@@ -133,9 +133,35 @@ const Settings = () => {
   };
   const update = (key, val) => setSettings((s) => ({ ...s, [key]: val }));
   const isDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
-   const saveChanges = () => {
+  const saveChanges = () => {
     localStorage.setItem("akiba_settings", JSON.stringify(settings));
     setSavedSettings(settings);
-    showToast("Settings Saved — Kenyan financial integrations and preferences synchronized.");
+    showToast(
+      "Settings Saved — Kenyan financial integrations and preferences synchronized.",
+    );
+  };
+  const discardChanges = () => {
+    setSettings(savedSettings);
+    showToast("Changes discarded.");
+  };
+
+  const openEditProfile = () => {
+    setEditName(settings.displayName || "");
+    setEditPhone(settings.mpesaNumber || "");
+    setShowEditProfile(true);
+  };
+  const saveProfile = (e) => {
+    e.preventDefault();
+    const next = {
+      ...settings,
+      displayName: editName.trim(),
+      mpesaNumber: editPhone.trim(),
+      phone: editPhone.trim(),
+    };
+    setSettings(next);
+    localStorage.setItem("akiba_settings", JSON.stringify(next));
+    setSavedSettings(next);
+    setShowEditProfile(false);
+    showToast("Profile updated.");
   };
 };
