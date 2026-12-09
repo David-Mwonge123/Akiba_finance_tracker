@@ -38,3 +38,28 @@ const NavLink = ({ to, icon: Icon, label, active, dark }) => (
     {label}
   </Link>
 );
+const Toggle = ({ checked, onChange }) => (
+  <button
+    type="button"
+    onClick={() => onChange(!checked)}
+    className={`w-11 h-6 rounded-full relative shrink-0 transition-colors ${checked ? "bg-blue-600" : "bg-slate-300"}`}
+  >
+    <span
+      className={`absolute top-[2px] h-5 w-5 rounded-full bg-white transition-all ${checked ? "left-[22px]" : "left-[2px]"}`}
+    />
+  </button>
+);
+
+const DEFAULT_SETTINGS = {
+  mpesaNumber: "+254 712 345 678",
+  stkPush: true,
+  smsParse: true,
+  fuliza: true,
+  sweep: false,
+  biometric: true,
+  twoFA: true,
+  chamaAlert: true,
+  payday: "25",
+  displayName: "",
+  phone: "",
+};
