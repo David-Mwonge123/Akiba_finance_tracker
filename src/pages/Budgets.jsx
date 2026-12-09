@@ -27,6 +27,9 @@ import {
   Pencil,
   Trash2,
   AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
 } from "lucide-react";
 
 const BASE_CATEGORIES = [
@@ -59,6 +62,22 @@ const NavLink = ({ to, icon: Icon, label, active, dark }) => (
     {label}
   </Link>
 );
+
+const toMonthKey = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const monthLabel = (key) => {
+  if (!key) return "";
+  const [y, m] = key.split("-");
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
+};
+const shiftMonthKey = (key, delta) => {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return toMonthKey(d);
+};
 
 const Budgets = () => {
   const dispatch = useDispatch();
@@ -93,9 +112,21 @@ const Budgets = () => {
   const [color, setColor] = useState("#f97316");
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
-  const [viewMonth, setViewMonth] = useState(
-    new Date().toISOString().slice(0, 7),
-  );
+
+  const currentMonthKey = toMonthKey(new Date());
+  const [viewMonth, setViewMonth] = useState(currentMonthKey);
+  const isCurrentMonth = viewMonth === currentMonthKey;
+  const goPrevMonth = () => setViewMonth((m) => shiftMonthKey(m, -1));
+  const goNextMonth = () => {
+    const next = shiftMonthKey(viewMonth, 1);
+    if (next <= currentMonthKey) setViewMonth(next);
+  };
+  const handleMonthPicker = (e) => {
+    const v = e.target.value;
+    if (!v) return;
+    if (v > currentMonthKey) return; // block future
+    setViewMonth(v);
+  };
 
   const ALL_CATEGORIES = [...BASE_CATEGORIES, ...customCategories, "Other"];
   const displayName =
@@ -145,6 +176,8 @@ const Budgets = () => {
     if (!limit || Number(limit) <= 0)
       return setError("Limit must be greater than 0.");
     if (!month) return setError("Please pick a month.");
+    if (month > currentMonthKey)
+      return setError("You cannot create a budget for a future month.");
     let finalCategory = category;
     if (category === "Other") {
       if (!customCategory.trim())
@@ -161,7 +194,7 @@ const Budgets = () => {
     );
     if (duplicate)
       return setError(
-        `You already have a ${finalCategory} budget for ${month}. Edit that one instead.`,
+        `You already have a ${finalCategory} budget for ${monthLabel(month)}. Edit that one instead.`,
       );
     const data = {
       category: finalCategory,
@@ -171,6 +204,7 @@ const Budgets = () => {
     };
     if (editingId) dispatch(editBudget({ ...data, id: editingId }));
     else dispatch(addBudget({ ...data, id: Date.now().toString() }));
+    setViewMonth(month);
     resetForm();
   };
 
@@ -204,17 +238,17 @@ const Budgets = () => {
       "Try: 'which budget is over?', 'how much left for Food?', or 'how to stay on budget'.";
     if (q.includes("over"))
       reply = overBudgets.length
-        ? `Over budget: ${overBudgets.map((b) => `${b.category} (KSh ${b.spent.toLocaleString()} / ${Number(b.limit).toLocaleString()})`).join(", ")}.`
-        : "Good news — no budget is over this month!";
+        ? `Over budget in ${monthLabel(viewMonth)}: ${overBudgets.map((b) => `${b.category} (KSh ${b.spent.toLocaleString()} / ${Number(b.limit).toLocaleString()})`).join(", ")}.`
+        : `Good news — no budget is over in ${monthLabel(viewMonth)}!`;
     else if (q.includes("left") || q.includes("remaining")) {
       const cat = ALL_CATEGORIES.find((c) => q.includes(c.toLowerCase()));
       if (cat) {
         const b = enriched.find((x) => x.category === cat);
         reply = b
-          ? `For ${cat}: KSh ${b.remaining.toLocaleString()} left of KSh ${Number(b.limit).toLocaleString()} (${b.status.percent.toFixed(0)}% used).`
-          : `No ${cat} budget for ${viewMonth}.`;
+          ? `For ${cat} in ${monthLabel(viewMonth)}: KSh ${b.remaining.toLocaleString()} left of KSh ${Number(b.limit).toLocaleString()} (${b.status.percent.toFixed(0)}% used).`
+          : `No ${cat} budget for ${monthLabel(viewMonth)}.`;
       } else
-        reply = `Total remaining across all budgets: KSh ${totalRemaining.toLocaleString()}.`;
+        reply = `Total remaining across all budgets in ${monthLabel(viewMonth)}: KSh ${totalRemaining.toLocaleString()}.`;
     } else if (q.includes("tip") || q.includes("save"))
       reply = overBudgets.length
         ? `Cut ${overBudgets[0].category} first — it's over by KSh ${Math.abs(overBudgets[0].remaining).toLocaleString()}.`
@@ -259,7 +293,13 @@ const Budgets = () => {
               label="Transactions"
               dark={dark}
             />
-            <NavLink to="/budgets" icon={Wallet} label="Budgets" active dark={dark} />
+            <NavLink
+              to="/budgets"
+              icon={Wallet}
+              label="Budgets"
+              active
+              dark={dark}
+            />
             <NavLink to="/goals" icon={Flag} label="Goals" dark={dark} />
             <NavLink
               to="/reports"
@@ -322,7 +362,7 @@ const Budgets = () => {
               </button>
               <div className="text-right hidden sm:block">
                 <span className={`block text-[11px] ${muted}`}>
-                  Total Remaining
+                  {monthLabel(viewMonth)} Remaining
                 </span>
                 <span className="font-semibold">
                   KSh {totalRemaining.toLocaleString()}
@@ -337,6 +377,58 @@ const Budgets = () => {
 
         <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8">
           <div className="flex flex-col gap-6 py-6">
+            <div
+              className={`${card} rounded-xl p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap`}
+            >
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={goPrevMonth}
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center"
+                  title="Previous month"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <div>
+                  <p className="font-bold text-lg leading-tight">
+                    {monthLabel(viewMonth)}
+                  </p>
+                  <p className={`text-xs ${muted}`}>
+                    {enriched.length} budgets in this month
+                  </p>
+                </div>
+                <button
+                  onClick={goNextMonth}
+                  disabled={isCurrentMonth}
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center disabled:opacity-40"
+                  title={
+                    isCurrentMonth
+                      ? "You are on the current month"
+                      : "Next month"
+                  }
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar size={18} className="text-blue-600" />
+                <input
+                  type="month"
+                  value={viewMonth}
+                  max={currentMonthKey}
+                  onChange={handleMonthPicker}
+                  className={`border rounded-lg px-3 py-2 ${input}`}
+                />
+                {!isCurrentMonth && (
+                  <button
+                    onClick={() => setViewMonth(currentMonthKey)}
+                    className="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium"
+                  >
+                    Back to this month
+                  </button>
+                )}
+              </div>
+            </div>
+
             {overBudgets.length > 0 && (
               <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex gap-3">
                 <AlertTriangle size={20} className="shrink-0" />
@@ -372,16 +464,20 @@ const Budgets = () => {
 
             <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
-                <p className={`text-xs ${muted} uppercase`}>Total Budgeted</p>
+                <p className={`text-xs ${muted} uppercase`}>
+                  {monthLabel(viewMonth)} Budgeted
+                </p>
                 <p className="text-3xl font-bold mt-2">
                   KSh {totalLimit.toLocaleString()}
                 </p>
                 <p className="text-xs text-blue-600 mt-2">
-                  {enriched.length} budgets in {viewMonth}
+                  {enriched.length} budgets in {monthLabel(viewMonth)}
                 </p>
               </div>
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
-                <p className={`text-xs ${muted} uppercase`}>Total Spent</p>
+                <p className={`text-xs ${muted} uppercase`}>
+                  {monthLabel(viewMonth)} Spent
+                </p>
                 <p className="text-3xl font-bold mt-2">
                   KSh {totalSpent.toLocaleString()}
                 </p>
@@ -392,7 +488,9 @@ const Budgets = () => {
                 </p>
               </div>
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
-                <p className={`text-xs ${muted} uppercase`}>Remaining</p>
+                <p className={`text-xs ${muted} uppercase`}>
+                  {monthLabel(viewMonth)} Remaining
+                </p>
                 <p className="text-3xl font-bold mt-2">
                   KSh {totalRemaining.toLocaleString()}
                 </p>
@@ -403,19 +501,6 @@ const Budgets = () => {
                 </p>
               </div>
             </section>
-
-            <div className="flex gap-3 items-center flex-wrap">
-              <label className={`text-sm ${muted}`}>Viewing month:</label>
-              <input
-                type="month"
-                value={viewMonth}
-                onChange={(e) => setViewMonth(e.target.value)}
-                className={`border rounded-lg px-3 py-2 ${input}`}
-              />
-              <span className={`text-sm ${muted}`}>
-                Showing {enriched.length} budgets
-              </span>
-            </div>
 
             <form
               onSubmit={handleSubmit}
@@ -461,7 +546,11 @@ const Budgets = () => {
               <input
                 type="month"
                 value={month}
-                onChange={(e) => setMonth(e.target.value)}
+                max={currentMonthKey}
+                onChange={(e) => {
+                  if (e.target.value > currentMonthKey) return;
+                  setMonth(e.target.value);
+                }}
                 className={`border rounded-lg px-3 py-2 ${input}`}
               />
               <div className="flex gap-2 items-center md:col-span-2">
@@ -495,7 +584,8 @@ const Budgets = () => {
 
             {enriched.length === 0 ? (
               <p className={`${card} p-8 text-center ${muted} rounded-xl`}>
-                No budgets for {viewMonth}. Add one above or change the month.
+                No budgets for {monthLabel(viewMonth)}. Add one above or change
+                the month.
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -514,7 +604,9 @@ const Budgets = () => {
                         </div>
                         <div>
                           <p className="font-bold">{b.category}</p>
-                          <p className={`text-xs ${muted}`}>{b.month}</p>
+                          <p className={`text-xs ${muted}`}>
+                            {monthLabel(b.month)}
+                          </p>
                         </div>
                       </div>
                       <div className="flex gap-1">
