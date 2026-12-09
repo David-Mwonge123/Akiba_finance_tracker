@@ -450,7 +450,7 @@ const Transactions = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={goPrevMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center"
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center"
                   title="Previous month"
                 >
                   <ChevronLeft size={20} />
@@ -466,7 +466,7 @@ const Transactions = () => {
                 <button
                   onClick={goNextMonth}
                   disabled={isCurrentMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center disabled:opacity-40"
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center disabled:opacity-40"
                   title={
                     isCurrentMonth
                       ? "You are on the current month"
