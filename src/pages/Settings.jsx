@@ -689,6 +689,18 @@ const Settings = () => {
                   Clear All Data
                 </button>
               </div>
+              <div
+                className={`${card} p-5 rounded-xl border shadow-sm flex items-center gap-3`}
+              >
+                <Bell size={20} className="text-blue-600 shrink-0" />
+                <div>
+                  <p className="font-semibold text-sm">Notifications</p>
+                  <p className={`text-xs ${muted}`}>
+                    Budget alerts, goal milestones and Chama reminders are
+                    controlled by the toggles above.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </main>
