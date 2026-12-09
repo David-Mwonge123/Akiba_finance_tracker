@@ -63,3 +63,35 @@ const DEFAULT_SETTINGS = {
   displayName: "",
   phone: "",
 };
+
+const Settings = () => {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  const transactions = useSelector((s) => s.transactions?.list || []);
+
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("akiba_dark") === "true",
+  );
+  const toggleDark = () => {
+    const v = !dark;
+    setDark(v);
+    localStorage.setItem("akiba_dark", String(v));
+  };
+
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInput, setChatInput] = useState("");
+  const [chatMessages, setChatMessages] = useState([
+    {
+      from: "bot",
+      text: "Hi! Ask me: how to change payday, how to export, or how to turn on 2FA.",
+    },
+  ]);
+
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [savedSettings, setSavedSettings] = useState(DEFAULT_SETTINGS);
+  const [toast, setToast] = useState("");
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+};
