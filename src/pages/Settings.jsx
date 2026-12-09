@@ -94,4 +94,16 @@ const Settings = () => {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [editName, setEditName] = useState("");
   const [editPhone, setEditPhone] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("akiba_settings");
+      const parsed = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+      
+      if (!parsed.displayName) parsed.displayName = user?.displayName || "";
+      if (!parsed.phone) parsed.phone = user?.phoneNumber || "";
+      setSettings(parsed); setSavedSettings(parsed);
+    } catch { setSettings(DEFAULT_SETTINGS); setSavedSettings(DEFAULT_SETTINGS); }
+    
+  }, []);
 };
