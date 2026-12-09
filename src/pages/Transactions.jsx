@@ -317,6 +317,7 @@ const Transactions = () => {
               to="/transactions"
               icon={Receipt}
               label="Transactions"
+              active
               dark={dark}
             />
             <NavLink to="/budgets" icon={Wallet} label="Budgets" dark={dark} />
@@ -331,7 +332,6 @@ const Transactions = () => {
               to="/settings"
               icon={SettingsIcon}
               label="Settings"
-              active
               dark={dark}
             />
           </nav>
