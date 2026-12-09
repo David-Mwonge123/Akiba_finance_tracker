@@ -289,7 +289,7 @@ const Settings = () => {
           <div className="h-16 w-full px-4 lg:px-8 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white lg:hidden font-bold">
-                A
+                <Wallet size={20} />
               </div>
               <span className="font-semibold">Welcome back, {displayName}</span>
             </div>
@@ -382,7 +382,7 @@ const Settings = () => {
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
                           <h2 className="text-xl font-bold">
-                            M-Pesa Express &amp; Daraja
+                            M-Pesa Express & Daraja
                           </h2>
                           <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />{" "}
@@ -390,7 +390,7 @@ const Settings = () => {
                           </span>
                         </div>
                         <p className={`text-sm ${muted}`}>
-                          Linked 【entity-Safaricom¦canonical_name=Safaricom】
+                          Linked [entity-Safaricom¦canonical_name=Safaricom]
                           Line:{" "}
                           <strong className="font-mono">
                             {settings.mpesaNumber}
@@ -445,7 +445,7 @@ const Settings = () => {
                       ].map((t) => (
                         <div
                           key={t.key}
-                          className="p-3.5 rounded-xl bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-600 flex items-start justify-between gap-3"
+                          className="p-3.5 rounded-xl bg-slate-50 dark:bg-gray-200 border border-slate-200 dark:border-gray-600 flex items-start justify-between gap-3"
                         >
                           <div>
                             <p className="font-semibold text-sm">{t.title}</p>
@@ -481,7 +481,7 @@ const Settings = () => {
                       ].map((r) => (
                         <span
                           key={r}
-                          className="inline-flex items-center px-3 py-1 rounded-full bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600 text-xs font-semibold shadow-sm"
+                          className="inline-flex items-center px-3 py-1 rounded-full bg-white dark:bg-gray-200 border border-slate-200 dark:border-gray-600 text-xs font-semibold shadow-sm"
                         >
                           {r}
                         </span>
@@ -496,7 +496,7 @@ const Settings = () => {
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between">
+                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-200 border flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
                           <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
                             NCBA
@@ -512,7 +512,7 @@ const Settings = () => {
                           Connected
                         </span>
                       </div>
-                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between">
+                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-200 border flex items-center justify-between">
                         <div className="flex items-center gap-2.5">
                           <div className="w-9 h-9 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-xs">
                             SS
@@ -546,7 +546,7 @@ const Settings = () => {
                       <Pencil size={14} /> Edit Profile
                     </button>
                   </div>
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-gray-700 border">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-gray-200 border">
                     <div className="flex items-center gap-3.5">
                       <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-sm ring-2 ring-blue-300">
                         {displayName.charAt(0).toUpperCase()}
