@@ -124,10 +124,13 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
       {/* SIDEBAR */}
-      <aside className="hidden lg:flex fixed left-0 top-0 h-full w-64 bg-white z-50 flex-col justify-between py-6 shadow-sm">
+
+      <aside
+        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-slate-200"}`}
+      >
         <div>
           <div className="px-6 mb-8 flex items-center gap-3">
-            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white">
+            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
               <Wallet size={20} />
             </div>
             <span className="font-bold text-lg">Akiba</span>
@@ -137,20 +140,39 @@ const Dashboard = () => {
               to="/dashboard"
               icon={LayoutDashboard}
               label="Dashboard"
-              active
+              dark={dark}
             />
-            <NavLink to="/transactions" icon={Receipt} label="Transactions" />
-            <NavLink to="/budgets" icon={Wallet} label="Budgets" />
-            <NavLink to="/goals" icon={Flag} label="Goals" />
-            <NavLink to="/reports" icon={BarChart3} label="Reports" />
+            <NavLink
+              to="/transactions"
+              icon={Receipt}
+              label="Transactions"
+              dark={dark}
+            />
+            <NavLink to="/budgets" icon={Wallet} label="Budgets" dark={dark} />
+            <NavLink to="/goals" icon={Flag} label="Goals" dark={dark} />
+            <NavLink
+              to="/reports"
+              icon={BarChart3}
+              label="Reports"
+              dark={dark}
+            />
+            <NavLink
+              to="/settings"
+              icon={SettingsIcon}
+              label="Settings"
+              active
+              dark={dark}
+            />
           </nav>
         </div>
         <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
           <div className="flex items-center gap-2 mb-1">
-            <Lightbulb size={18} />
-            <span className="text-[11px] font-bold uppercase">Smart Tip</span>
+            <Lightbulb size={18} className="text-blue-600" />
+            <span className="text-[11px] font-bold uppercase text-blue-600">
+              Smart Tip
+            </span>
           </div>
-          <p className="text-xs">
+          <p className="text-xs text-slate-700">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
@@ -159,11 +181,11 @@ const Dashboard = () => {
             onClick={handleLogout}
             className="w-full flex items-center px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 font-medium text-sm"
           >
-            <LogOut size={20} className="mr-3" /> Log Out
+            <LogOut size={20} className="mr-3" />
+            Log Out
           </button>
         </div>
       </aside>
-
       <div className="lg:pl-64">
         {/* HEADER */}
         <header className="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-white/80 backdrop-blur-xl shadow-sm z-40">
@@ -552,7 +574,7 @@ const Dashboard = () => {
                     <p className="text-sm text-gray-400">
                       No goals yet.{" "}
                       <Link to="/goals" className="text-blue-600 font-semibold">
-                        Create one 
+                        Create one
                       </Link>
                     </p>
                   ) : (

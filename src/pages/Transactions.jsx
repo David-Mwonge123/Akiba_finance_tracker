@@ -175,7 +175,7 @@ const Transactions = () => {
           "You chose Other — please type your category (e.g. Church, School Fees).",
         );
       finalCategory = customCategory.trim();
-      dispatch(addCustomCategory(finalCategory)); 
+      dispatch(addCustomCategory(finalCategory));
     }
     const data = {
       title: title.trim(),
@@ -296,35 +296,53 @@ const Transactions = () => {
   return (
     <div className={`min-h-screen ${bg}`}>
       <aside
-        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm ${dark ? "bg-gray-800" : "bg-white"}`}
+        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-slate-200"}`}
       >
         <div>
           <div className="px-6 mb-8 flex items-center gap-3">
-            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white">
+            <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
               <Wallet size={20} />
             </div>
             <span className="font-bold text-lg">Akiba</span>
           </div>
           <nav className="px-4 space-y-1">
-            <NavLink to="/dashboard" icon={LayoutDashboard} label="Dashboard" dark={dark} />
+            <NavLink
+              to="/dashboard"
+              icon={LayoutDashboard}
+              label="Dashboard"
+              dark={dark}
+            />
             <NavLink
               to="/transactions"
               icon={Receipt}
               label="Transactions"
-              active
               dark={dark}
             />
             <NavLink to="/budgets" icon={Wallet} label="Budgets" dark={dark} />
             <NavLink to="/goals" icon={Flag} label="Goals" dark={dark} />
-            <NavLink to="/reports" icon={BarChart3} label="Reports" dark={dark} />
+            <NavLink
+              to="/reports"
+              icon={BarChart3}
+              label="Reports"
+              dark={dark}
+            />
+            <NavLink
+              to="/settings"
+              icon={SettingsIcon}
+              label="Settings"
+              active
+              dark={dark}
+            />
           </nav>
         </div>
         <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
           <div className="flex items-center gap-2 mb-1">
-            <Lightbulb size={18} />
-            <span className="text-[11px] font-bold uppercase">Smart Tip</span>
+            <Lightbulb size={18} className="text-blue-600" />
+            <span className="text-[11px] font-bold uppercase text-blue-600">
+              Smart Tip
+            </span>
           </div>
-          <p className="text-xs">
+          <p className="text-xs text-slate-700">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
@@ -338,7 +356,6 @@ const Transactions = () => {
           </button>
         </div>
       </aside>
-
       <div className="lg:pl-64">
         <header
           className={`fixed top-0 left-0 lg:left-64 right-0 h-16 backdrop-blur-xl shadow-sm z-40 ${dark ? "bg-gray-900/80" : "bg-white/80"}`}
@@ -479,7 +496,7 @@ const Transactions = () => {
                   </option>
                 ))}
               </select>
-              
+
               {category === "Other" && (
                 <input
                   value={customCategory}

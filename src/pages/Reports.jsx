@@ -394,7 +394,7 @@ const Reports = () => {
   return (
     <div className={`min-h-screen ${bg}`}>
       <aside
-        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm ${dark ? "bg-gray-800" : "bg-white"}`}
+        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-slate-200"}`}
       >
         <div>
           <div className="px-6 mb-8 flex items-center gap-3">
@@ -422,6 +422,12 @@ const Reports = () => {
               to="/reports"
               icon={BarChart3}
               label="Reports"
+              dark={dark}
+            />
+            <NavLink
+              to="/settings"
+              icon={SettingsIcon}
+              label="Settings"
               active
               dark={dark}
             />
@@ -429,10 +435,12 @@ const Reports = () => {
         </div>
         <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
           <div className="flex items-center gap-2 mb-1">
-            <Lightbulb size={18} />
-            <span className="text-[11px] font-bold uppercase">Smart Tip</span>
+            <Lightbulb size={18} className="text-blue-600" />
+            <span className="text-[11px] font-bold uppercase text-blue-600">
+              Smart Tip
+            </span>
           </div>
-          <p className="text-xs">
+          <p className="text-xs text-slate-700">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
