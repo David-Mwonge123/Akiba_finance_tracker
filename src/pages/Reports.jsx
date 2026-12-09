@@ -399,7 +399,7 @@ const Reports = () => {
         <div>
           <div className="px-6 mb-8 flex items-center gap-3">
             <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
-              A
+              <Wallet size={20} />
             </div>
             <span className="font-bold text-lg">Akiba</span>
           </div>
