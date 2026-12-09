@@ -445,9 +445,7 @@ const Settings = () => {
                 </div>
                 <div className="pt-2 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-bold">
-                      Linked Accounts & SACCOs
-                    </h3>
+                    <h3 className="font-bold">Linked Accounts & SACCOs</h3>
                     <span className={`text-xs ${muted}`}>
                       Pesalink Instant Clearing
                     </span>
@@ -482,6 +480,53 @@ const Settings = () => {
                       <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
                         Auto-Sweep
                       </span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section
+                className={`${card} rounded-xl border p-5 shadow-sm space-y-4`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <User size={20} className="text-blue-600" />
+                    <h3 className="text-xl font-semibold">Profile Details</h3>
+                  </div>
+                  <button
+                    onClick={openEditProfile}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 shadow-sm flex items-center gap-1"
+                  >
+                    <Pencil size={14} /> Edit Profile
+                  </button>
+                </div>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-gray-700 border">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-sm ring-2 ring-blue-300">
+                      {displayName.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <h4 className="font-bold">
+                        {settings.displayName ||
+                          user?.displayName ||
+                          "David Mwonge"}
+                      </h4>
+                      <p className={`text-sm ${muted}`}>
+                        {user?.email || "mwonge@gmail.com"}
+                      </p>
+                      <p className="text-xs text-emerald-600 font-semibold">
+                        {settings.mpesaNumber} | Nairobi, Kenya
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                    <div className="w-7 h-7 rounded bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs">
+                      KES
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold">Kenyan Shilling</p>
+                      <p className={`text-[11px] ${muted}`}>
+                        Default Base (KSh)
+                      </p>
                     </div>
                   </div>
                 </div>
