@@ -9,6 +9,7 @@ import {
   Wallet,
   Flag,
   BarChart3,
+  Settings as SettingsIcon,
   Lightbulb,
   Sun,
   Moon,
