@@ -161,7 +161,6 @@ const Dashboard = () => {
               icon={SettingsIcon}
               label="Settings"
               active
-              dark={dark}
             />
           </nav>
         </div>
