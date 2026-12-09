@@ -98,12 +98,39 @@ const Settings = () => {
   useEffect(() => {
     try {
       const raw = localStorage.getItem("akiba_settings");
-      const parsed = raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
-      
+      const parsed = raw
+        ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }
+        : DEFAULT_SETTINGS;
+
       if (!parsed.displayName) parsed.displayName = user?.displayName || "";
       if (!parsed.phone) parsed.phone = user?.phoneNumber || "";
-      setSettings(parsed); setSavedSettings(parsed);
-    } catch { setSettings(DEFAULT_SETTINGS); setSavedSettings(DEFAULT_SETTINGS); }
-    
+      setSettings(parsed);
+      setSavedSettings(parsed);
+    } catch {
+      setSettings(DEFAULT_SETTINGS);
+      setSavedSettings(DEFAULT_SETTINGS);
+    }
   }, []);
+  const incomeAll = transactions
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + Number(t.amount), 0);
+  const expensesAll = transactions
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + Number(t.amount), 0);
+  const balance = incomeAll - expensesAll;
+  const displayName =
+    settings.displayName?.split(" ")[0] ||
+    user?.displayName?.split(" ")[0] ||
+    user?.email?.split("@")[0] ||
+    "Mwonge";
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(""), 3500);
+  };
+  const update = (key, val) => setSettings((s) => ({ ...s, [key]: val }));
+  const isDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
 };
