@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -23,6 +24,9 @@ import {
   Car,
   Laptop,
   LogOut,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -44,12 +48,44 @@ const CATEGORY_ICON = {
   default: Receipt,
 };
 
+const toMonthKey = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const monthLabelFor = (key) => {
+  if (!key) return "";
+  const [y, m] = key.split("-");
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
+};
+const shiftMonthKey = (key, delta) => {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return toMonthKey(d);
+};
+
 const Dashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const transactions = useSelector((s) => s.transactions.list);
   const budgets = useSelector((s) => s.budgets.list);
   const goals = useSelector((s) => s.goals.list);
+
+  const currentMonthKey = toMonthKey(new Date());
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
+  const isCurrentMonth = selectedMonth === currentMonthKey;
+  const goPrevMonth = () => setSelectedMonth((m) => shiftMonthKey(m, -1));
+  const goNextMonth = () => {
+    const next = shiftMonthKey(selectedMonth, 1);
+    if (next <= currentMonthKey) setSelectedMonth(next);
+  };
+  const handleMonthPicker = (e) => {
+    const v = e.target.value;
+    if (!v) return;
+    if (v > currentMonthKey) return; // block future
+    setSelectedMonth(v);
+  };
+  const monthLabel = monthLabelFor(selectedMonth);
 
   const handleLogout = async () => {
     await logout();
@@ -62,17 +98,23 @@ const Dashboard = () => {
     user?.email?.split("@")[0] ||
     "there";
 
-  const income = transactions
+  const monthTransactions = transactions.filter((t) =>
+    (t.date || "").startsWith(selectedMonth),
+  );
+
+  const monthBudgets = budgets.filter((b) => b.month === selectedMonth);
+
+  const income = monthTransactions
     .filter((t) => t.type === "income")
     .reduce((s, t) => s + Number(t.amount), 0);
-  const expenses = transactions
+  const expenses = monthTransactions
     .filter((t) => t.type === "expense")
     .reduce((s, t) => s + Number(t.amount), 0);
   const balance = income - expenses;
   const savingsRate = income > 0 ? ((income - expenses) / income) * 100 : 0;
   const expensePct = income > 0 ? (expenses / income) * 100 : 0;
   const byCat = {};
-  transactions
+  monthTransactions
     .filter((t) => t.type === "expense")
     .forEach((t) => {
       byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount);
@@ -105,12 +147,10 @@ const Dashboard = () => {
     });
   }
   const maxMonth = Math.max(1, ...last6.flatMap((m) => [m.inc, m.exp]));
-  const monthLabel = now.toLocaleString("en", {
-    month: "long",
-    year: "numeric",
-  });
 
-  const recent = [...transactions].slice(0, 5);
+  const recent = [...monthTransactions]
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .slice(0, 5);
   const topCat = catEntries[0]?.[0] || "N/A";
 
   const NavLink = ({ to, icon: Icon, label, active }) => (
@@ -185,7 +225,7 @@ const Dashboard = () => {
               </button>
               <div className="text-right hidden sm:block">
                 <span className="block text-[11px] text-gray-500">
-                  Total Balance
+                  {monthLabel} Balance
                 </span>
                 <span className="font-semibold tabular-nums">
                   KSh {balance.toLocaleString()}
@@ -200,11 +240,61 @@ const Dashboard = () => {
 
         <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8 bg-gray-50">
           <div className="flex flex-col gap-6 py-6">
+            <div className="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={goPrevMonth}
+                  className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center"
+                  title="Previous month"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <div>
+                  <p className="font-bold text-lg leading-tight">
+                    {monthLabel}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {monthTransactions.length} transactions in this month
+                  </p>
+                </div>
+                <button
+                  onClick={goNextMonth}
+                  disabled={isCurrentMonth}
+                  className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center disabled:opacity-40"
+                  title={
+                    isCurrentMonth
+                      ? "You are on the current month"
+                      : "Next month"
+                  }
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar size={18} className="text-blue-600" />
+                <input
+                  type="month"
+                  value={selectedMonth}
+                  max={currentMonthKey}
+                  onChange={handleMonthPicker}
+                  className="border border-gray-200 rounded-lg px-3 py-2"
+                />
+                {!isCurrentMonth && (
+                  <button
+                    onClick={() => setSelectedMonth(currentMonthKey)}
+                    className="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium"
+                  >
+                    Back to this month
+                  </button>
+                )}
+              </div>
+            </div>
+
             <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
               <div className="bg-white rounded-xl p-6 shadow-sm">
                 <div className="flex justify-between mb-4">
                   <span className="text-xs text-gray-500 uppercase tracking-wider">
-                    Total Balance
+                    {monthLabel} Balance
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
                     <Wallet size={20} />
@@ -216,16 +306,16 @@ const Dashboard = () => {
                 <div className="flex items-center gap-1.5 text-green-600 text-xs font-medium">
                   <TrendingUp size={16} />
                   <span>
-                    {transactions.length === 0
-                      ? "Add your first transaction"
-                      : `${transactions.length} transactions`}
+                    {monthTransactions.length === 0
+                      ? `No transactions in ${monthLabel}`
+                      : `${monthTransactions.length} transactions in ${monthLabel}`}
                   </span>
                 </div>
               </div>
               <div className="bg-white rounded-xl p-6 shadow-sm">
                 <div className="flex justify-between mb-4">
                   <span className="text-xs text-gray-500 uppercase tracking-wider">
-                    Total Income
+                    {monthLabel} Income
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
                     <ArrowDown size={20} />
@@ -242,7 +332,7 @@ const Dashboard = () => {
               <div className="bg-white rounded-xl p-6 shadow-sm">
                 <div className="flex justify-between mb-4">
                   <span className="text-xs text-gray-500 uppercase tracking-wider">
-                    Total Expenses
+                    {monthLabel} Expenses
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
                     <ArrowUp size={20} />
@@ -253,13 +343,15 @@ const Dashboard = () => {
                 </div>
                 <div className="flex items-center gap-1.5 text-red-600 text-xs font-medium">
                   <PieChart size={16} />
-                  <span>{expensePct.toFixed(0)}% of monthly income</span>
+                  <span>
+                    {expensePct.toFixed(0)}% of {monthLabel} income
+                  </span>
                 </div>
               </div>
               <div className="bg-white rounded-xl p-6 shadow-sm">
                 <div className="flex justify-between mb-4">
                   <span className="text-xs text-gray-500 uppercase tracking-wider">
-                    Savings Rate
+                    Savings Rate — {monthLabel}
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
                     <PiggyBank size={20} />
@@ -271,7 +363,8 @@ const Dashboard = () => {
                 <div className="flex items-center gap-1.5 text-blue-600 text-xs font-medium">
                   <BadgeCheck size={16} />
                   <span>
-                    KSh {(income - expenses).toLocaleString()} saved this month
+                    KSh {(income - expenses).toLocaleString()} saved in{" "}
+                    {monthLabel}
                   </span>
                 </div>
               </div>
@@ -294,7 +387,7 @@ const Dashboard = () => {
                   <div className="flex-1 flex flex-col items-center justify-center text-center py-10">
                     <PieChart size={40} className="text-gray-300" />
                     <p className="text-sm text-gray-400 mt-3">
-                      No expenses yet.
+                      No expenses in {monthLabel}.
                     </p>
                     <Link
                       to="/transactions"
@@ -429,7 +522,7 @@ const Dashboard = () => {
                   <div>
                     <h2 className="font-bold text-lg">Recent Transactions</h2>
                     <p className="text-xs text-gray-500">
-                      Latest M-Pesa & Bank activity
+                      {monthLabel} — Latest M-Pesa & Bank activity
                     </p>
                   </div>
                   <Link
@@ -442,7 +535,7 @@ const Dashboard = () => {
                 {recent.length === 0 ? (
                   <div className="text-center py-10">
                     <p className="text-sm text-gray-400">
-                      No transactions yet.
+                      No transactions in {monthLabel}.
                     </p>
                     <Link
                       to="/transactions"
@@ -500,9 +593,9 @@ const Dashboard = () => {
                     <h2 className="font-bold text-lg">Budget Progress</h2>
                     <span className="text-xs text-gray-500">{monthLabel}</span>
                   </div>
-                  {budgets.length === 0 ? (
+                  {monthBudgets.length === 0 ? (
                     <p className="text-sm text-gray-400">
-                      No budgets yet.{" "}
+                      No budgets in {monthLabel}.{" "}
                       <Link
                         to="/budgets"
                         className="text-blue-600 font-semibold"
@@ -512,8 +605,8 @@ const Dashboard = () => {
                     </p>
                   ) : (
                     <div className="space-y-4">
-                      {budgets.slice(0, 3).map((b) => {
-                        const spent = transactions
+                      {monthBudgets.slice(0, 3).map((b) => {
+                        const spent = monthTransactions
                           .filter(
                             (t) =>
                               t.type === "expense" && t.category === b.category,
@@ -595,8 +688,8 @@ const Dashboard = () => {
                   </p>
                   <p className="text-sm text-gray-600 mt-1">
                     {expenses === 0
-                      ? "Import your M-Pesa statement to get your first insight."
-                      : `Your top spending category is ${topCat}. Check Transactions to see where you can save.`}
+                      ? `No expenses in ${monthLabel}. Import your M-Pesa statement to get your first insight.`
+                      : `In ${monthLabel}, your top spending category is ${topCat}. Check Transactions to see where you can save.`}
                   </p>
                 </div>
               </div>
