@@ -2,12 +2,13 @@ import { createContext, useContext, useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   onAuthStateChanged,
   updateProfile,
 } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { auth, db } from "../firebase.js";
+import { auth, db, googleProvider } from "../firebase.js";
 
 const AuthContext = createContext();
 
@@ -38,7 +39,6 @@ export const AuthProvider = ({ children }) => {
         setUser(fullUser);
         return fullUser;
       } else {
-      
         const profile = {
           displayName: firebaseUser.displayName || "",
           email: firebaseUser.email,
@@ -71,6 +71,7 @@ export const AuthProvider = ({ children }) => {
     return unsub;
   }, []);
 
+  // SIGNUP - with NAME
   const signup = async (email, password, displayName) => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     const cleanName = (displayName || "").trim();
@@ -87,8 +88,16 @@ export const AuthProvider = ({ children }) => {
     return fullUser;
   };
 
+  // LOGIN - with EMAIL
   const login = async (email, password) => {
     const cred = await signInWithEmailAndPassword(auth, email, password);
+    await loadUserProfile(cred.user);
+    return cred.user;
+  };
+
+  // LOGIN - with GOOGLE
+  const loginWithGoogle = async () => {
+    const cred = await signInWithPopup(auth, googleProvider);
     await loadUserProfile(cred.user);
     return cred.user;
   };
@@ -97,6 +106,7 @@ export const AuthProvider = ({ children }) => {
     await signOut(auth);
     setUser(null);
   };
+
 
   const updateDisplayName = async (newName) => {
     if (!auth.currentUser) return;
@@ -112,7 +122,15 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, logout, loading, signup, login, updateDisplayName }}
+      value={{
+        user,
+        logout,
+        loading,
+        signup,
+        login,
+        loginWithGoogle,
+        updateDisplayName,
+      }}
     >
       {!loading && children}
     </AuthContext.Provider>
