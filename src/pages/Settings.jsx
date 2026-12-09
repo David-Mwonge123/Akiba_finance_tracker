@@ -648,6 +648,29 @@ const Settings = () => {
                   </div>
                 </div>
               </section>
+              <div
+                className={`${card} p-5 rounded-xl border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4`}
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <Download size={18} className="text-rose-700" />
+                    <h3 className="font-bold">
+                      KRA Tax & M-Pesa CSV Export
+                    </h3>
+                  </div>
+                  <p className={`text-sm ${muted}`}>
+                    Certified annual statement for iTax returns and audit filing
+                    — {transactions.length} transactions
+                  </p>
+                </div>
+                <button
+                  onClick={exportCSV}
+                  className="px-4 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-sm hover:bg-rose-100 shrink-0 flex items-center gap-1.5"
+                >
+                  <Download size={16} />
+                  <span>Export CSV</span>
+                </button>
+              </div>
             </div>
           </div>
         </main>
