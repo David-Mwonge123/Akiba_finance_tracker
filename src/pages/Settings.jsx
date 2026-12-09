@@ -370,335 +370,391 @@ const Settings = () => {
               </p>
             )}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <section
-                className={`${card} rounded-xl border p-6 shadow-sm space-y-5`}
-              >
-                <div className="space-y-3 pt-1">
-                  <h3 className="font-bold">Automations & Push Triggers</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {[
-                      {
-                        key: "stkPush",
-                        title: "Instant STK Push Tracker",
-                        desc: "Auto-prompts on Till & Paybill outflows",
-                      },
-                      {
-                        key: "smsParse",
-                        title: "Auto-Parse SMS Receipts",
-                        desc: "Reads MPESA confirmation codes in real time",
-                      },
-                      {
-                        key: "fuliza",
-                        title: "Fuliza Overdraft Alert",
-                        desc: "Warning when wallet falls below KSh 500",
-                      },
-                      {
-                        key: "sweep",
-                        title: "M-Shwari & SACCO Sweep",
-                        desc: "Auto-moves surplus above KSh 5,000",
-                      },
-                    ].map((t) => (
-                      <div
-                        key={t.key}
-                        className="p-3.5 rounded-xl bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-600 flex items-start justify-between gap-3"
+              <div className="lg:col-span-7 space-y-6">
+                <section
+                  className={`${card} rounded-xl border p-6 shadow-sm space-y-5`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100 dark:border-gray-700">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center font-bold text-lg">
+                        MP
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h2 className="text-xl font-bold">
+                            M-Pesa Express &amp; Daraja
+                          </h2>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />{" "}
+                            Live Sync
+                          </span>
+                        </div>
+                        <p className={`text-sm ${muted}`}>
+                          Linked 【entity-Safaricom¦canonical_name=Safaricom】
+                          Line:{" "}
+                          <strong className="font-mono">
+                            {settings.mpesaNumber}
+                          </strong>
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() =>
+                          showToast(
+                            "Syncing M-Pesa… Import a CSV in Reports to pull your latest statement.",
+                          )
+                        }
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-medium text-sm"
                       >
-                        <div>
-                          <p className="font-semibold text-sm">{t.title}</p>
-                          <p className={`text-xs ${muted}`}>{t.desc}</p>
-                        </div>
-                        <Toggle
-                          checked={settings[t.key]}
-                          onChange={(v) => update(t.key, v)}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-bold">
-                      Auto-Categorized Paybills & Tills
-                    </h4>
-                    <span className="text-xs text-blue-600 font-semibold">
-                      Used by Reports Import
-                    </span>
-                  </div>
-                  <p className={`text-sm ${muted}`}>
-                    Incoming & outgoing M-Pesa receipts are parsed to matching
-                    budgets:
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      "KPLC Prepaid / Tokens - Utilities",
-                      "Naivas & Carrefour - Groceries",
-                      "Nairobi Water (NWSC) - Housing",
-                      "Total & Rubis Petrol - Transport",
-                    ].map((r) => (
-                      <span
-                        key={r}
-                        className="inline-flex items-center px-3 py-1 rounded-full bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600 text-xs font-semibold shadow-sm"
+                        <Smartphone size={16} />
+                        <span>Sync Now</span>
+                      </button>
+                      <button
+                        onClick={() => navigate("/reports")}
+                        className="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-medium text-sm hover:bg-blue-700 shadow-sm"
                       >
-                        {r}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <div className="pt-2 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold">Linked Accounts & SACCOs</h3>
-                    <span className={`text-xs ${muted}`}>
-                      Pesalink Instant Clearing
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
-                          NCBA
-                        </div>
-                        <div>
-                          <p className="font-bold text-sm">NCBA Bank Kenya</p>
-                          <p className={`text-xs ${muted}`}>
-                            Salary A/C | Ending 8492
-                          </p>
-                        </div>
-                      </div>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
-                        Connected
-                      </span>
-                    </div>
-                    <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-xs">
-                          SS
-                        </div>
-                        <div>
-                          <p className="font-bold text-sm">Stima SACCO</p>
-                          <p className={`text-xs ${muted}`}>Member #ST-44910</p>
-                        </div>
-                      </div>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
-                        Auto-Sweep
-                      </span>
+                        Manage Rails
+                      </button>
                     </div>
                   </div>
-                </div>
-              </section>
-              <section
-                className={`${card} rounded-xl border p-5 shadow-sm space-y-4`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <User size={20} className="text-blue-600" />
-                    <h3 className="text-xl font-semibold">Profile Details</h3>
-                  </div>
-                  <button
-                    onClick={openEditProfile}
-                    className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 shadow-sm flex items-center gap-1"
-                  >
-                    <Pencil size={14} /> Edit Profile
-                  </button>
-                </div>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-gray-700 border">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-sm ring-2 ring-blue-300">
-                      {displayName.charAt(0).toUpperCase()}
+                  <div className="space-y-3 pt-1">
+                    <h3 className="font-bold">Automations & Push Triggers</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {[
+                        {
+                          key: "stkPush",
+                          title: "Instant STK Push Tracker",
+                          desc: "Auto-prompts on Till & Paybill outflows",
+                        },
+                        {
+                          key: "smsParse",
+                          title: "Auto-Parse SMS Receipts",
+                          desc: "Reads MPESA confirmation codes in real time",
+                        },
+                        {
+                          key: "fuliza",
+                          title: "Fuliza Overdraft Alert",
+                          desc: "Warning when wallet falls below KSh 500",
+                        },
+                        {
+                          key: "sweep",
+                          title: "M-Shwari & SACCO Sweep",
+                          desc: "Auto-moves surplus above KSh 5,000",
+                        },
+                      ].map((t) => (
+                        <div
+                          key={t.key}
+                          className="p-3.5 rounded-xl bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-600 flex items-start justify-between gap-3"
+                        >
+                          <div>
+                            <p className="font-semibold text-sm">{t.title}</p>
+                            <p className={`text-xs ${muted}`}>{t.desc}</p>
+                          </div>
+                          <Toggle
+                            checked={settings[t.key]}
+                            onChange={(v) => update(t.key, v)}
+                          />
+                        </div>
+                      ))}
                     </div>
-                    <div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900 space-y-3">
+                    <div className="flex items-center justify-between">
                       <h4 className="font-bold">
-                        {settings.displayName ||
-                          user?.displayName ||
-                          "David Mwonge"}
+                        Auto-Categorized Paybills &amp; Tills
                       </h4>
-                      <p className={`text-sm ${muted}`}>
-                        {user?.email || "mwonge@gmail.com"}
-                      </p>
-                      <p className="text-xs text-emerald-600 font-semibold">
-                        {settings.mpesaNumber} | Nairobi, Kenya
-                      </p>
+                      <span className="text-xs text-blue-600 font-semibold">
+                        Used by Reports Import
+                      </span>
+                    </div>
+                    <p className={`text-sm ${muted}`}>
+                      Incoming &amp; outgoing M-Pesa receipts are parsed to
+                      matching budgets:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        "KPLC Prepaid / Tokens - Utilities",
+                        "Naivas & Carrefour - Groceries",
+                        "Nairobi Water (NWSC) - Housing",
+                        "Total & Rubis Petrol - Transport",
+                      ].map((r) => (
+                        <span
+                          key={r}
+                          className="inline-flex items-center px-3 py-1 rounded-full bg-white dark:bg-gray-700 border border-slate-200 dark:border-gray-600 text-xs font-semibold shadow-sm"
+                        >
+                          {r}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
-                    <div className="w-7 h-7 rounded bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs">
-                      KES
+                  <div className="pt-2 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-bold">Linked Accounts & SACCOs</h3>
+                      <span className={`text-xs ${muted}`}>
+                        Pesalink Instant Clearing
+                      </span>
                     </div>
-                    <div>
-                      <p className="text-xs font-semibold">Kenyan Shilling</p>
-                      <p className={`text-[11px] ${muted}`}>
-                        Default Base (KSh)
-                      </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
+                            NCBA
+                          </div>
+                          <div>
+                            <p className="font-bold text-sm">NCBA Bank Kenya</p>
+                            <p className={`text-xs ${muted}`}>
+                              Salary A/C | Ending 8492
+                            </p>
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                          Connected
+                        </span>
+                      </div>
+                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-9 h-9 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-xs">
+                            SS
+                          </div>
+                          <div>
+                            <p className="font-bold text-sm">Stima SACCO</p>
+                            <p className={`text-xs ${muted}`}>
+                              Member #ST-44910
+                            </p>
+                          </div>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                          Auto-Sweep
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </section>
-            </div>
-            <div className="lg:col-span-5 space-y-6">
-              <section
-                className={`${card} rounded-xl border p-6 shadow-sm space-y-4`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Fingerprint size={22} className="text-blue-600" />
-                    <h2 className="text-xl font-semibold">Quick Security</h2>
-                  </div>
-                </div>
-                <div className="space-y-3 divide-y divide-slate-100 dark:divide-gray-700">
-                  <div className="flex items-center justify-between pt-1">
-                    <div className="pr-3">
-                      <p className="font-semibold">
-                        Biometric / Face ID Unlock
-                      </p>
-                      <p className={`text-sm ${muted}`}>
-                        Instant fingerprint authentication on mobile
-                      </p>
-                    </div>
-                    <Toggle
-                      checked={settings.biometric}
-                      onChange={(v) => update("biometric", v)}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between pt-3">
-                    <div className="pr-3">
-                      <p className="font-semibold">4-Digit App Security PIN</p>
-                      <p className={`text-sm ${muted}`}>
-                        Set quick access code for fast money transfers
-                      </p>
+                </section>
+                <section
+                  className={`${card} rounded-xl border p-5 shadow-sm space-y-4`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <User size={20} className="text-blue-600" />
+                      <h3 className="text-xl font-semibold">Profile Details</h3>
                     </div>
                     <button
-                      onClick={() =>
-                        showToast(
-                          "PIN change is a demo in this version — your PIN is stored locally and never sent to a server.",
-                        )
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-xs border shrink-0"
+                      onClick={openEditProfile}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 shadow-sm flex items-center gap-1"
                     >
-                      Change PIN
+                      <Pencil size={14} /> Edit Profile
                     </button>
                   </div>
-                  <div className="flex items-center justify-between pt-3">
-                    <div className="pr-3">
-                      <p className="font-semibold">
-                        2FA on Outward KSh 10,000+
-                      </p>
-                      <p className={`text-sm ${muted}`}>
-                        SMS verification code before sending funds
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-gray-700 border">
+                    <div className="flex items-center gap-3.5">
+                      <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-sm ring-2 ring-blue-300">
+                        {displayName.charAt(0).toUpperCase()}
+                      </div>
+                      <div>
+                        <h4 className="font-bold">
+                          {settings.displayName ||
+                            user?.displayName ||
+                            "David Mwonge"}
+                        </h4>
+                        <p className={`text-sm ${muted}`}>
+                          {user?.email || "mwonge@gmail.com"}
+                        </p>
+                        <p className="text-xs text-emerald-600 font-semibold">
+                          {settings.mpesaNumber} | Nairobi, Kenya
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                      <div className="w-7 h-7 rounded bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs">
+                        KES
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold">Kenyan Shilling</p>
+                        <p className={`text-[11px] ${muted}`}>
+                          Default Base (KSh)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+              <div className="lg:col-span-5 space-y-6">
+                <section
+                  className={`${card} rounded-xl border p-6 shadow-sm space-y-4`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Fingerprint size={22} className="text-blue-600" />
+                      <h2 className="text-xl font-semibold">Quick Security</h2>
+                    </div>
+                  </div>
+                  <div className="space-y-3 divide-y divide-slate-100 dark:divide-gray-700">
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="pr-3">
+                        <p className="font-semibold">
+                          Biometric / Face ID Unlock
+                        </p>
+                        <p className={`text-sm ${muted}`}>
+                          Instant fingerprint authentication on mobile
+                        </p>
+                      </div>
+                      <Toggle
+                        checked={settings.biometric}
+                        onChange={(v) => update("biometric", v)}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between pt-3">
+                      <div className="pr-3">
+                        <p className="font-semibold">
+                          4-Digit App Security PIN
+                        </p>
+                        <p className={`text-sm ${muted}`}>
+                          Set quick access code for fast money transfers
+                        </p>
+                      </div>
+                      <button
+                        onClick={() =>
+                          showToast(
+                            "PIN change is a demo in this version — your PIN is stored locally and never sent to a server.",
+                          )
+                        }
+                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-xs border shrink-0"
+                      >
+                        Change PIN
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between pt-3">
+                      <div className="pr-3">
+                        <p className="font-semibold">
+                          2FA on Outward KSh 10,000+
+                        </p>
+                        <p className={`text-sm ${muted}`}>
+                          SMS verification code before sending funds
+                        </p>
+                      </div>
+                      <Toggle
+                        checked={settings.twoFA}
+                        onChange={(v) => update("twoFA", v)}
+                      />
+                    </div>
+                  </div>
+                </section>
+                <section
+                  className={`${card} rounded-xl border p-6 shadow-sm space-y-4`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Calendar size={22} className="text-emerald-600" />
+                    <h2 className="text-xl font-semibold">
+                      Salary & Chama Cycles
+                    </h2>
+                  </div>
+                  <div className="space-y-3.5">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="font-semibold text-sm">
+                          Monthly Payday Cycle
+                        </label>
+                        <span className="text-xs text-blue-600 font-semibold">
+                          Corporate Schedule
+                        </span>
+                      </div>
+                      <select
+                        value={settings.payday}
+                        onChange={(e) => update("payday", e.target.value)}
+                        className={`w-full px-3 py-2 rounded-lg border ${input}`}
+                      >
+                        <option value="20">
+                          20th of the Month (Mid-month)
+                        </option>
+                        <option value="25">
+                          25th (Kenyan Corporate Payday)
+                        </option>
+                        <option value="28">
+                          28th - 31st (Month-end Salary)
+                        </option>
+                        <option value="1">1st of Every Month</option>
+                      </select>
+                      <p className={`text-xs ${muted}`}>
+                        Budgets in this app reset on the 1st. Your payday (
+                        {settings.payday}th) is saved here for the next
+                        version's payday-based reset.
                       </p>
                     </div>
-                    <Toggle
-                      checked={settings.twoFA}
-                      onChange={(v) => update("twoFA", v)}
-                    />
-                  </div>
-                </div>
-              </section>
-              <section
-                className={`${card} rounded-xl border p-6 shadow-sm space-y-4`}
-              >
-                <div className="flex items-center gap-2">
-                  <Calendar size={22} className="text-emerald-600" />
-                  <h2 className="text-xl font-semibold">
-                    Salary & Chama Cycles
-                  </h2>
-                </div>
-                <div className="space-y-3.5">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <label className="font-semibold text-sm">
-                        Monthly Payday Cycle
-                      </label>
-                      <span className="text-xs text-blue-600 font-semibold">
-                        Corporate Schedule
+                    <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between gap-3">
+                      <div>
+                        <p className="font-semibold text-sm">
+                          Chama Merry-Go-Round Alert
+                        </p>
+                        <p className={`text-xs ${muted}`}>
+                          Reminders 48h before group contribution dates
+                        </p>
+                      </div>
+                      <Toggle
+                        checked={settings.chamaAlert}
+                        onChange={(v) => update("chamaAlert", v)}
+                      />
+                    </div>
+                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between text-xs">
+                      <span>East Africa Time (EAT - UTC+3)</span>
+                      <span className="text-emerald-600 font-semibold">
+                        Standard Format (DD/MM/YYYY)
                       </span>
                     </div>
-                    <select
-                      value={settings.payday}
-                      onChange={(e) => update("payday", e.target.value)}
-                      className={`w-full px-3 py-2 rounded-lg border ${input}`}
-                    >
-                      <option value="20">20th of the Month (Mid-month)</option>
-                      <option value="25">25th (Kenyan Corporate Payday)</option>
-                      <option value="28">28th - 31st (Month-end Salary)</option>
-                      <option value="1">1st of Every Month</option>
-                    </select>
-                    <p className={`text-xs ${muted}`}>
-                      Budgets in this app reset on the 1st. Your payday (
-                      {settings.payday}th) is saved here for the next version's
-                      payday-based reset.
+                  </div>
+                </section>
+                <div
+                  className={`${card} p-5 rounded-xl border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4`}
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-1.5">
+                      <Download size={18} className="text-rose-700" />
+                      <h3 className="font-bold">KRA Tax & M-Pesa CSV Export</h3>
+                    </div>
+                    <p className={`text-sm ${muted}`}>
+                      Certified annual statement for iTax returns and audit
+                      filing — {transactions.length} transactions
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-sm">
-                        Chama Merry-Go-Round Alert
-                      </p>
-                      <p className={`text-xs ${muted}`}>
-                        Reminders 48h before group contribution dates
-                      </p>
-                    </div>
-                    <Toggle
-                      checked={settings.chamaAlert}
-                      onChange={(v) => update("chamaAlert", v)}
-                    />
-                  </div>
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between text-xs">
-                    <span>East Africa Time (EAT - UTC+3)</span>
-                    <span className="text-emerald-600 font-semibold">
-                      Standard Format (DD/MM/YYYY)
-                    </span>
-                  </div>
+                  <button
+                    onClick={exportCSV}
+                    className="px-4 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-sm hover:bg-rose-100 shrink-0 flex items-center gap-1.5"
+                  >
+                    <Download size={16} />
+                    <span>Export CSV</span>
+                  </button>
                 </div>
-              </section>
-              <div
-                className={`${card} p-5 rounded-xl border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4`}
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <Download size={18} className="text-rose-700" />
-                    <h3 className="font-bold">KRA Tax & M-Pesa CSV Export</h3>
+                <div
+                  className={`${card} p-5 rounded-xl border border-red-200 shadow-sm space-y-3`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Trash2 size={18} className="text-red-600" />
+                    <h3 className="font-bold text-red-700">
+                      Danger Zone — Data & Privacy
+                    </h3>
                   </div>
                   <p className={`text-sm ${muted}`}>
-                    Certified annual statement for iTax returns and audit filing
-                    — {transactions.length} transactions
+                    Clears all Transactions, Budgets, Goals and Settings stored
+                    in this browser.
                   </p>
+                  <button
+                    onClick={() => setShowClearConfirm(true)}
+                    className="px-4 py-2 rounded-lg bg-red-600 text-white font-medium text-sm hover:bg-red-700"
+                  >
+                    Clear All Data
+                  </button>
                 </div>
-                <button
-                  onClick={exportCSV}
-                  className="px-4 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-sm hover:bg-rose-100 shrink-0 flex items-center gap-1.5"
+                <div
+                  className={`${card} p-5 rounded-xl border shadow-sm flex items-center gap-3`}
                 >
-                  <Download size={16} />
-                  <span>Export CSV</span>
-                </button>
-              </div>
-              <div
-                className={`${card} p-5 rounded-xl border border-red-200 shadow-sm space-y-3`}
-              >
-                <div className="flex items-center gap-2">
-                  <Trash2 size={18} className="text-red-600" />
-                  <h3 className="font-bold text-red-700">
-                    Danger Zone — Data & Privacy
-                  </h3>
-                </div>
-                <p className={`text-sm ${muted}`}>
-                  Clears all Transactions, Budgets, Goals and Settings stored in
-                  this browser.
-                </p>
-                <button
-                  onClick={() => setShowClearConfirm(true)}
-                  className="px-4 py-2 rounded-lg bg-red-600 text-white font-medium text-sm hover:bg-red-700"
-                >
-                  Clear All Data
-                </button>
-              </div>
-              <div
-                className={`${card} p-5 rounded-xl border shadow-sm flex items-center gap-3`}
-              >
-                <Bell size={20} className="text-blue-600 shrink-0" />
-                <div>
-                  <p className="font-semibold text-sm">Notifications</p>
-                  <p className={`text-xs ${muted}`}>
-                    Budget alerts, goal milestones and Chama reminders are
-                    controlled by the toggles above.
-                  </p>
+                  <Bell size={20} className="text-blue-600 shrink-0" />
+                  <div>
+                    <p className="font-semibold text-sm">Notifications</p>
+                    <p className={`text-xs ${muted}`}>
+                      Budget alerts, goal milestones and Chama reminders are
+                      controlled by the toggles above.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
