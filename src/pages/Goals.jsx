@@ -294,7 +294,7 @@ const Goals = () => {
               dark={dark}
             />
             <NavLink to="/budgets" icon={Wallet} label="Budgets" dark={dark} />
-            <NavLink to="/goals" icon={Flag} label="Goals" dark={dark} />
+            <NavLink to="/goals" icon={Flag} label="Goals" active dark={dark} />
             <NavLink
               to="/reports"
               icon={BarChart3}
@@ -305,7 +305,6 @@ const Goals = () => {
               to="/settings"
               icon={SettingsIcon}
               label="Settings"
-              active
               dark={dark}
             />
           </nav>
