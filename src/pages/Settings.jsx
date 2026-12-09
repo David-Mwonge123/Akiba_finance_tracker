@@ -532,6 +532,66 @@ const Settings = () => {
                 </div>
               </section>
             </div>
+            <div className="lg:col-span-5 space-y-6">
+              <section
+                className={`${card} rounded-xl border p-6 shadow-sm space-y-4`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Fingerprint size={22} className="text-blue-600" />
+                    <h2 className="text-xl font-semibold">Quick Security</h2>
+                  </div>
+                </div>
+                <div className="space-y-3 divide-y divide-slate-100 dark:divide-gray-700">
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="pr-3">
+                      <p className="font-semibold">
+                        Biometric / Face ID Unlock
+                      </p>
+                      <p className={`text-sm ${muted}`}>
+                        Instant fingerprint authentication on mobile
+                      </p>
+                    </div>
+                    <Toggle
+                      checked={settings.biometric}
+                      onChange={(v) => update("biometric", v)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between pt-3">
+                    <div className="pr-3">
+                      <p className="font-semibold">4-Digit App Security PIN</p>
+                      <p className={`text-sm ${muted}`}>
+                        Set quick access code for fast money transfers
+                      </p>
+                    </div>
+                    <button
+                      onClick={() =>
+                        showToast(
+                          "PIN change is a demo in this version — your PIN is stored locally and never sent to a server.",
+                        )
+                      }
+                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-xs border shrink-0"
+                    >
+                      Change PIN
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between pt-3">
+                    <div className="pr-3">
+                      <p className="font-semibold">
+                        2FA on Outward KSh 10,000+
+                      </p>
+                      <p className={`text-sm ${muted}`}>
+                        SMS verification code before sending funds
+                      </p>
+                    </div>
+                    <Toggle
+                      checked={settings.twoFA}
+                      onChange={(v) => update("twoFA", v)}
+                    />
+                  </div>
+                </div>
+              </section>
+            </div>
           </div>
         </main>
       </div>
