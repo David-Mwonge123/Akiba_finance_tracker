@@ -328,6 +328,49 @@ const Settings = () => {
             </div>
           </div>
         </header>
+
+        <main className="pt-16 pb-24 lg:pb-12 px-4 lg:px-8">
+          <div className="flex flex-col w-full space-y-6 pt-4">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] uppercase tracking-wider text-emerald-600 font-bold">
+                    Fintech Vault Security
+                  </span>
+                </div>
+                <h1 className="text-3xl font-bold tracking-tight">
+                  Account & Settings
+                </h1>
+                <p className={`text-sm ${muted} max-w-2xl`}>
+                  Manage your personal profile, Kenyan financial integrations
+                  (M-Pesa, Bank accounts), notifications, security, and
+                  preferences.
+                </p>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <button
+                  onClick={discardChanges}
+                  disabled={!isDirty}
+                  className="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium shadow-sm disabled:opacity-50"
+                >
+                  Discard Changes
+                </button>
+                <button
+                  onClick={saveChanges}
+                  className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-blue-600 text-white font-medium shadow-md hover:bg-blue-700"
+                >
+                  <CheckCircle2 size={18} />
+                  <span>Save Changes</span>
+                </button>
+              </div>
+            </div>
+            {isDirty && (
+              <p className="text-xs text-amber-600 font-medium">
+                You have unsaved changes — click Save Changes.
+              </p>
+            )}
+          </div>
+        </main>
       </div>
     </div>
   );
