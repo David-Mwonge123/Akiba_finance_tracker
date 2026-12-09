@@ -29,6 +29,9 @@ import {
   Download,
   Pencil,
   Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
 } from "lucide-react";
 
 const BASE_CATEGORIES = ["Salary", "Rent", "Food", "Transport", "Business"];
@@ -42,6 +45,24 @@ const NavLink = ({ to, icon: Icon, label, active, dark }) => (
     {label}
   </Link>
 );
+
+// Helpers for month
+const toMonthKey = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const monthLabel = (key) => {
+  if (!key) return "";
+  const [y, m] = key.split("-");
+  return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+  });
+};
+const shiftMonthKey = (key, delta) => {
+  const [y, m] = key.split("-").map(Number);
+  const d = new Date(y, m - 1 + delta, 1);
+  return toMonthKey(d);
+};
+
 const Transactions = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -76,7 +97,7 @@ const Transactions = () => {
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("expense");
   const [category, setCategory] = useState("Food");
-  const [customCategory, setCustomCategory] = useState(""); // <-- for Other
+  const [customCategory, setCustomCategory] = useState("");
   const [method, setMethod] = useState("Mpesa");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [note, setNote] = useState("");
@@ -92,12 +113,34 @@ const Transactions = () => {
   const [toDate, setToDate] = useState("");
   const [sortBy, setSortBy] = useState("newest");
 
+  const currentMonthKey = toMonthKey(new Date());
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
+  const isCurrentMonth = selectedMonth === currentMonthKey;
+  const goPrevMonth = () => setSelectedMonth((m) => shiftMonthKey(m, -1));
+  const goNextMonth = () => {
+    const next = shiftMonthKey(selectedMonth, 1);
+    if (next <= currentMonthKey) setSelectedMonth(next);
+  };
+  const handleMonthPicker = (e) => {
+    const v = e.target.value;
+    if (!v) return;
+    if (v > currentMonthKey) return;
+    setSelectedMonth(v);
+  };
+
   const ALL_CATEGORIES = [...BASE_CATEGORIES, ...customCategories, "Other"];
 
-  const income = transactions
+
+  const monthTransactions = useMemo(
+    () => transactions.filter((t) => (t.date || "").startsWith(selectedMonth)),
+    [transactions, selectedMonth],
+  );
+
+  
+  const income = monthTransactions
     .filter((t) => t.type === "income")
     .reduce((s, t) => s + Number(t.amount), 0);
-  const expenses = transactions
+  const expenses = monthTransactions
     .filter((t) => t.type === "expense")
     .reduce((s, t) => s + Number(t.amount), 0);
   const balance = income - expenses;
@@ -110,9 +153,8 @@ const Transactions = () => {
     navigate("/login");
   };
 
-  // Filter
   const filtered = useMemo(() => {
-    let list = transactions.filter((t) => {
+    let list = monthTransactions.filter((t) => {
       if (
         search &&
         !t.title.toLowerCase().includes(search.toLowerCase()) &&
@@ -135,7 +177,7 @@ const Transactions = () => {
       list.sort((a, b) => Number(a.amount) - Number(b.amount));
     return list;
   }, [
-    transactions,
+    monthTransactions,
     search,
     filterType,
     filterCategory,
@@ -190,6 +232,7 @@ const Transactions = () => {
     if (editingId) dispatch(editTransaction({ ...data, id: editingId }));
     else dispatch(addTransaction({ ...data, id: Date.now().toString() }));
     resetForm();
+    setSelectedMonth((date || "").slice(0, 7));
   };
 
   const handleEdit = (t) => {
@@ -231,7 +274,7 @@ const Transactions = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "akiba-transactions.csv";
+    a.download = `akiba-transactions-${selectedMonth}.csv`;
     a.click();
   };
 
@@ -242,41 +285,42 @@ const Transactions = () => {
     let reply =
       "Try: 'balance', 'income', 'spending on Food', 'top expense', or 'how to save'.";
     if (q.includes("balance"))
-      reply = `Your balance is KSh ${balance.toLocaleString()}. Income KSh ${income.toLocaleString()}, Expenses KSh ${expenses.toLocaleString()}.`;
+      reply = `Your balance for ${monthLabel(selectedMonth)} is KSh ${balance.toLocaleString()}. Income KSh ${income.toLocaleString()}, Expenses KSh ${expenses.toLocaleString()}.`;
     else if (q.includes("income"))
-      reply = `Total income: KSh ${income.toLocaleString()} from ${transactions.filter((t) => t.type === "income").length} transactions.`;
+      reply = `Total income in ${monthLabel(selectedMonth)}: KSh ${income.toLocaleString()} from ${monthTransactions.filter((t) => t.type === "income").length} transactions.`;
     else if (q.includes("top") || q.includes("biggest")) {
-      const top = [...transactions].sort(
+      const top = [...monthTransactions].sort(
         (a, b) => Number(b.amount) - Number(a.amount),
       )[0];
       reply = top
-        ? `Your biggest transaction is ${top.title} — KSh ${Number(top.amount).toLocaleString()} (${top.category}).`
-        : "No transactions yet.";
+        ? `Your biggest transaction in ${monthLabel(selectedMonth)} is ${top.title} — KSh ${Number(top.amount).toLocaleString()} (${top.category}).`
+        : `No transactions in ${monthLabel(selectedMonth)} yet.`;
     } else if (q.includes("spend") || q.includes("expense")) {
       const cat = ALL_CATEGORIES.find((c) => q.includes(c.toLowerCase()));
       if (cat) {
-        const tot = transactions
+        const tot = monthTransactions
           .filter((t) => t.type === "expense" && t.category === cat)
           .reduce((s, t) => s + Number(t.amount), 0);
-        reply = `You spent KSh ${tot.toLocaleString()} on ${cat}.`;
-      } else reply = `Total expenses: KSh ${expenses.toLocaleString()}.`;
+        reply = `You spent KSh ${tot.toLocaleString()} on ${cat} in ${monthLabel(selectedMonth)}.`;
+      } else
+        reply = `Total expenses in ${monthLabel(selectedMonth)}: KSh ${expenses.toLocaleString()}.`;
     } else if (q.includes("save") || q.includes("tip")) {
       const topCat = [
         ...new Set(
-          transactions
+          monthTransactions
             .filter((t) => t.type === "expense")
             .map((t) => t.category),
         ),
       ]
         .map((c) => ({
           c,
-          tot: transactions
+          tot: monthTransactions
             .filter((t) => t.type === "expense" && t.category === c)
             .reduce((s, t) => s + Number(t.amount), 0),
         }))
         .sort((a, b) => b.tot - a.tot)[0];
       reply = topCat
-        ? `Your biggest expense is ${topCat.c} (KSh ${topCat.tot.toLocaleString()}). Try cutting it by 10% — you'd save KSh ${Math.round(topCat.tot * 0.1).toLocaleString()} this month.`
+        ? `Your biggest expense in ${monthLabel(selectedMonth)} is ${topCat.c} (KSh ${topCat.tot.toLocaleString()}). Try cutting it by 10% — you'd save KSh ${Math.round(topCat.tot * 0.1).toLocaleString()} this month.`
         : "Add some expenses and I'll find where you can save.";
     }
     setChatMessages([
@@ -384,7 +428,7 @@ const Transactions = () => {
               </button>
               <div className="text-right hidden sm:block">
                 <span className={`block text-[11px] ${muted}`}>
-                  Total Balance
+                  {monthLabel(selectedMonth)} Balance
                 </span>
                 <span className="font-semibold">
                   KSh {balance.toLocaleString()}
@@ -399,11 +443,64 @@ const Transactions = () => {
 
         <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8">
           <div className="flex flex-col gap-6 py-6">
+            {/* MONTH BAR */}
+            <div
+              className={`${card} rounded-xl p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap`}
+            >
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={goPrevMonth}
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center"
+                  title="Previous month"
+                >
+                  <ChevronLeft size={20} />
+                </button>
+                <div>
+                  <p className="font-bold text-lg leading-tight">
+                    {monthLabel(selectedMonth)}
+                  </p>
+                  <p className={`text-xs ${muted}`}>
+                    {monthTransactions.length} transactions in this month
+                  </p>
+                </div>
+                <button
+                  onClick={goNextMonth}
+                  disabled={isCurrentMonth}
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center disabled:opacity-40"
+                  title={
+                    isCurrentMonth
+                      ? "You are on the current month"
+                      : "Next month"
+                  }
+                >
+                  <ChevronRight size={20} />
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar size={18} className="text-blue-600" />
+                <input
+                  type="month"
+                  value={selectedMonth}
+                  max={currentMonthKey}
+                  onChange={handleMonthPicker}
+                  className={`border rounded-lg px-3 py-2 ${input}`}
+                />
+                {!isCurrentMonth && (
+                  <button
+                    onClick={() => setSelectedMonth(currentMonthKey)}
+                    className="px-3 py-2 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium"
+                  >
+                    Back to this month
+                  </button>
+                )}
+              </div>
+            </div>
+
             <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
                   <span className={`text-xs ${muted} uppercase`}>
-                    Total Income
+                    {monthLabel(selectedMonth)} Income
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
                     <ArrowDown size={20} />
@@ -419,7 +516,7 @@ const Transactions = () => {
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
                   <span className={`text-xs ${muted} uppercase`}>
-                    Total Expenses
+                    {monthLabel(selectedMonth)} Expenses
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
                     <ArrowUp size={20} />
@@ -429,12 +526,15 @@ const Transactions = () => {
                   KSh {expenses.toLocaleString()}
                 </div>
                 <p className="text-xs text-red-600 mt-2">
-                  {filtered.length} shown / {transactions.length} total
+                  {filtered.length} shown / {monthTransactions.length} in{" "}
+                  {monthLabel(selectedMonth)}
                 </p>
               </div>
               <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
-                  <span className={`text-xs ${muted} uppercase`}>Balance</span>
+                  <span className={`text-xs ${muted} uppercase`}>
+                    Balance — {monthLabel(selectedMonth)}
+                  </span>
                   <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
                     <PiggyBank size={20} />
                   </div>
@@ -444,7 +544,7 @@ const Transactions = () => {
                 </div>
                 <p className="text-xs text-blue-600 mt-2">
                   {income > 0
-                    ? `${((balance / income) * 100).toFixed(1)}% saved`
+                    ? `${((balance / income) * 100).toFixed(1)}% saved in ${monthLabel(selectedMonth)}`
                     : "Add income"}
                 </p>
               </div>
@@ -522,6 +622,7 @@ const Transactions = () => {
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
+                max={new Date().toISOString().slice(0, 10)}
                 className={`border rounded-lg px-3 py-2 ${input}`}
               />
               <input
@@ -635,7 +736,8 @@ const Transactions = () => {
                   Clear all filters
                 </button>
                 <span className={`text-xs ${muted} ml-auto`}>
-                  Showing {filtered.length} of {transactions.length}
+                  Showing {filtered.length} of {monthTransactions.length} in{" "}
+                  {monthLabel(selectedMonth)}
                 </span>
               </div>
             </div>
@@ -644,7 +746,8 @@ const Transactions = () => {
             <div className={`${card} rounded-xl shadow-sm`}>
               {filtered.length === 0 ? (
                 <p className={`p-8 text-center ${muted}`}>
-                  No transactions match. Try clearing filters.
+                  No transactions in {monthLabel(selectedMonth)}. Try another
+                  month or clear filters.
                 </p>
               ) : (
                 filtered.map((t) => (
