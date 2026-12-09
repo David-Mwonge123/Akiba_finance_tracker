@@ -191,4 +191,25 @@ const Settings = () => {
     showToast("All local data cleared. Refresh to start fresh.");
     setTimeout(() => window.location.reload(), 1200);
   };
+  const handleChatSend = (e) => {
+    e.preventDefault();
+    if (!chatInput.trim()) return;
+    const q = chatInput.toLowerCase();
+    let reply =
+      "Try: 'how to change payday', 'how to export for KRA', or 'how to turn on 2FA'.";
+    if (q.includes("payday") || q.includes("salary"))
+      reply = `Your payday cycle is set to the ${settings.payday}th of the month. Change it in Salary & Chama Cycles, then Save Changes.`;
+    else if (q.includes("kra") || q.includes("export") || q.includes("tax"))
+      reply = `Tap Export CSV in KRA Tax & M-Pesa CSV Export — it exports all ${transactions.length} of your real transactions for iTax.`;
+    else if (q.includes("2fa") || q.includes("security") || q.includes("pin"))
+      reply = `2FA on KSh 10,000+ is ${settings.twoFA ? "ON" : "OFF"} and Biometric is ${settings.biometric ? "ON" : "OFF"}. Toggle them in Quick Security, then Save.`;
+    else if (q.includes("mpesa") || q.includes("phone"))
+      reply = `Linked M-Pesa line: ${settings.mpesaNumber}. Edit it in Profile Details. STK Push Tracker is ${settings.stkPush ? "ON" : "OFF"}.`;
+    setChatMessages([
+      ...chatMessages,
+      { from: "you", text: chatInput },
+      { from: "bot", text: reply },
+    ]);
+    setChatInput("");
+  };
 };
