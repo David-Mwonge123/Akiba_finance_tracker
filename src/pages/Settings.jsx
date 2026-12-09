@@ -133,4 +133,9 @@ const Settings = () => {
   };
   const update = (key, val) => setSettings((s) => ({ ...s, [key]: val }));
   const isDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
+   const saveChanges = () => {
+    localStorage.setItem("akiba_settings", JSON.stringify(settings));
+    setSavedSettings(settings);
+    showToast("Settings Saved — Kenyan financial integrations and preferences synchronized.");
+  };
 };
