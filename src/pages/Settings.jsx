@@ -164,4 +164,20 @@ const Settings = () => {
     setShowEditProfile(false);
     showToast("Profile updated.");
   };
+  const exportCSV = () => {
+    const header = "Date,Title,Category,Method,Type,Amount,Note\n";
+    const rows = transactions
+      .map(
+        (t) =>
+          `${t.date},"${(t.title || "").replace(/"/g, "")}",${t.category},${t.method},${t.type},${t.amount},"${(t.note || "").replace(/"/g, "")}"`,
+      )
+      .join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `akiba-kra-statement-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    showToast(`Exported ${transactions.length} transactions for KRA / audit.`);
+  };
 };
