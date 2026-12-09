@@ -180,4 +180,15 @@ const Settings = () => {
     a.click();
     showToast(`Exported ${transactions.length} transactions for KRA / audit.`);
   };
+  const clearAllData = () => {
+    [
+      "finance_tracker_transactions",
+      "finance_tracker_budgets",
+      "finance_tracker_goals",
+      "akiba_settings",
+    ].forEach((k) => localStorage.removeItem(k));
+    setShowClearConfirm(false);
+    showToast("All local data cleared. Refresh to start fresh.");
+    setTimeout(() => window.location.reload(), 1200);
+  };
 };
