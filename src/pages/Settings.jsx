@@ -681,7 +681,7 @@ const Settings = () => {
                         version's payday-based reset.
                       </p>
                     </div>
-                    <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-200 border flex items-center justify-between gap-3">
+                    <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-100 border flex items-center justify-between gap-3">
                       <div>
                         <p className="font-semibold text-sm">
                           Chama Merry-Go-Round Alert
@@ -695,7 +695,7 @@ const Settings = () => {
                         onChange={(v) => update("chamaAlert", v)}
                       />
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-gray-200 border flex items-center justify-between text-xs">
+                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-gray-100 border flex items-center justify-between text-xs">
                       <span>East Africa Time (EAT - UTC+3)</span>
                       <span className="text-emerald-600 font-semibold">
                         Standard Format (DD/MM/YYYY)
