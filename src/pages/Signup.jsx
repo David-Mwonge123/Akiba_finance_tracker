@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../firebase.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useNavigate } from "react-router-dom";
 
 const Signup = () => {
+  const { signup } = useAuth();
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -12,8 +13,9 @@ const Signup = () => {
   const handleSignup = async (e) => {
     e.preventDefault();
     setError("");
+    if (!name.trim()) return setError("Please enter your full name.");
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      await signup(email, password, name);
       navigate("/dashboard");
     } catch (err) {
       if (err.code === "auth/email-already-in-use")
@@ -31,7 +33,7 @@ const Signup = () => {
           Create your Akiba account
         </h1>
         <p className="text-sm text-gray-500 text-center mt-1">
-          Free. No M-Pesa PIN needed, ever.
+          Free. No M-Pesa PIN needed.
         </p>
         {error && (
           <p className="bg-red-50 text-red-600 text-sm p-3 rounded-xl mt-4">
@@ -39,6 +41,14 @@ const Signup = () => {
           </p>
         )}
         <form onSubmit={handleSignup} className="mt-6 space-y-3">
+          <input
+            type="text"
+            required
+            placeholder="Full Name - e.g. David Mwonge"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full border rounded-xl px-4 py-3 text-sm"
+          />
           <input
             type="email"
             required
