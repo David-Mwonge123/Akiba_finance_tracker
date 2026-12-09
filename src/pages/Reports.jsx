@@ -423,13 +423,13 @@ const Reports = () => {
               to="/reports"
               icon={BarChart3}
               label="Reports"
+              active
               dark={dark}
             />
             <NavLink
               to="/settings"
               icon={SettingsIcon}
               label="Settings"
-              active
               dark={dark}
             />
           </nav>
