@@ -751,6 +751,64 @@ const Settings = () => {
           </Link>
         </nav>
       </div>
+      {showEditProfile && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className={`${card} rounded-2xl shadow-xl w-full max-w-md p-6`}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-semibold">Edit Profile</h3>
+              <button
+                onClick={() => setShowEditProfile(false)}
+                className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={saveProfile} className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder="Wanjiku Nyambura Kamau"
+                  className={`w-full border rounded-lg px-3 py-2.5 ${input}`}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium mb-1.5">
+                  M-Pesa / Phone Number
+                </label>
+                <input
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  placeholder="+254 712 345 678"
+                  className={`w-full border rounded-lg px-3 py-2.5 ${input}`}
+                />
+              </div>
+              <p className={`text-xs ${muted}`}>
+                Email is managed by your login account and can't be changed
+                here.
+              </p>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowEditProfile(false)}
+                  className="px-4 py-2 rounded-lg bg-gray-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium"
+                >
+                  Save Profile
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
