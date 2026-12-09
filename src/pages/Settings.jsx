@@ -654,9 +654,7 @@ const Settings = () => {
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5">
                     <Download size={18} className="text-rose-700" />
-                    <h3 className="font-bold">
-                      KRA Tax & M-Pesa CSV Export
-                    </h3>
+                    <h3 className="font-bold">KRA Tax & M-Pesa CSV Export</h3>
                   </div>
                   <p className={`text-sm ${muted}`}>
                     Certified annual statement for iTax returns and audit filing
@@ -669,6 +667,26 @@ const Settings = () => {
                 >
                   <Download size={16} />
                   <span>Export CSV</span>
+                </button>
+              </div>
+              <div
+                className={`${card} p-5 rounded-xl border border-red-200 shadow-sm space-y-3`}
+              >
+                <div className="flex items-center gap-2">
+                  <Trash2 size={18} className="text-red-600" />
+                  <h3 className="font-bold text-red-700">
+                    Danger Zone — Data & Privacy
+                  </h3>
+                </div>
+                <p className={`text-sm ${muted}`}>
+                  Clears all Transactions, Budgets, Goals and Settings stored in
+                  this browser.
+                </p>
+                <button
+                  onClick={() => setShowClearConfirm(true)}
+                  className="px-4 py-2 rounded-lg bg-red-600 text-white font-medium text-sm hover:bg-red-700"
+                >
+                  Clear All Data
                 </button>
               </div>
             </div>
