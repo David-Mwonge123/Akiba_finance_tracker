@@ -369,6 +369,53 @@ const Settings = () => {
                 You have unsaved changes — click Save Changes.
               </p>
             )}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <section
+                className={`${card} rounded-xl border p-6 shadow-sm space-y-5`}
+              >
+                <div className="space-y-3 pt-1">
+                  <h3 className="font-bold">Automations & Push Triggers</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {[
+                      {
+                        key: "stkPush",
+                        title: "Instant STK Push Tracker",
+                        desc: "Auto-prompts on Till & Paybill outflows",
+                      },
+                      {
+                        key: "smsParse",
+                        title: "Auto-Parse SMS Receipts",
+                        desc: "Reads MPESA confirmation codes in real time",
+                      },
+                      {
+                        key: "fuliza",
+                        title: "Fuliza Overdraft Alert",
+                        desc: "Warning when wallet falls below KSh 500",
+                      },
+                      {
+                        key: "sweep",
+                        title: "M-Shwari & SACCO Sweep",
+                        desc: "Auto-moves surplus above KSh 5,000",
+                      },
+                    ].map((t) => (
+                      <div
+                        key={t.key}
+                        className="p-3.5 rounded-xl bg-slate-50 dark:bg-gray-700 border border-slate-200 dark:border-gray-600 flex items-start justify-between gap-3"
+                      >
+                        <div>
+                          <p className="font-semibold text-sm">{t.title}</p>
+                          <p className={`text-xs ${muted}`}>{t.desc}</p>
+                        </div>
+                        <Toggle
+                          checked={settings[t.key]}
+                          onChange={(v) => update(t.key, v)}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            </div>
           </div>
         </main>
       </div>
