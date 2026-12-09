@@ -282,6 +282,53 @@ const Settings = () => {
           </button>
         </div>
       </aside>
+      <div className="lg:pl-64">
+        <header
+          className={`fixed top-0 left-0 lg:left-64 right-0 h-16 backdrop-blur-xl shadow-sm z-40 border-b ${dark ? "bg-gray-900/80 border-gray-700" : "bg-white/90 border-slate-200"}`}
+        >
+          <div className="h-16 w-full px-4 lg:px-8 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white lg:hidden font-bold">
+                A
+              </div>
+              <span className="font-semibold">Welcome back, {displayName}</span>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="flex items-center p-1 rounded-full border bg-white shadow-sm text-xs font-semibold">
+                <button
+                  onClick={() => {
+                    setDark(true);
+                    localStorage.setItem("akiba_dark", "true");
+                  }}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${dark ? "bg-blue-600 text-white" : "text-slate-500 hover:bg-slate-100"}`}
+                >
+                  <Moon size={18} />
+                </button>
+                <button
+                  onClick={() => {
+                    setDark(false);
+                    localStorage.setItem("akiba_dark", "false");
+                  }}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center ${!dark ? "bg-blue-600 text-white" : "text-slate-500 hover:bg-slate-100"}`}
+                >
+                  <Sun size={18} className={!dark ? "text-amber-300" : ""} />
+                </button>
+              </div>
+              <div className="text-right hidden sm:block">
+                <span className={`block text-[11px] ${muted}`}>
+                  Total Balance
+                </span>
+                <span className="font-semibold">
+                  KSh {balance.toLocaleString()}
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
+                {displayName.charAt(0).toUpperCase()}
+              </div>
+            </div>
+          </div>
+        </header>
+      </div>
     </div>
   );
 };
