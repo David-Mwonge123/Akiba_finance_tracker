@@ -591,6 +591,63 @@ const Settings = () => {
                   </div>
                 </div>
               </section>
+              <section
+                className={`${card} rounded-xl border p-6 shadow-sm space-y-4`}
+              >
+                <div className="flex items-center gap-2">
+                  <Calendar size={22} className="text-emerald-600" />
+                  <h2 className="text-xl font-semibold">
+                    Salary & Chama Cycles
+                  </h2>
+                </div>
+                <div className="space-y-3.5">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <label className="font-semibold text-sm">
+                        Monthly Payday Cycle
+                      </label>
+                      <span className="text-xs text-blue-600 font-semibold">
+                        Corporate Schedule
+                      </span>
+                    </div>
+                    <select
+                      value={settings.payday}
+                      onChange={(e) => update("payday", e.target.value)}
+                      className={`w-full px-3 py-2 rounded-lg border ${input}`}
+                    >
+                      <option value="20">20th of the Month (Mid-month)</option>
+                      <option value="25">25th (Kenyan Corporate Payday)</option>
+                      <option value="28">28th - 31st (Month-end Salary)</option>
+                      <option value="1">1st of Every Month</option>
+                    </select>
+                    <p className={`text-xs ${muted}`}>
+                      Budgets in this app reset on the 1st. Your payday (
+                      {settings.payday}th) is saved here for the next version's
+                      payday-based reset.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-sm">
+                        Chama Merry-Go-Round Alert
+                      </p>
+                      <p className={`text-xs ${muted}`}>
+                        Reminders 48h before group contribution dates
+                      </p>
+                    </div>
+                    <Toggle
+                      checked={settings.chamaAlert}
+                      onChange={(v) => update("chamaAlert", v)}
+                    />
+                  </div>
+                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between text-xs">
+                    <span>East Africa Time (EAT - UTC+3)</span>
+                    <span className="text-emerald-600 font-semibold">
+                      Standard Format (DD/MM/YYYY)
+                    </span>
+                  </div>
+                </div>
+              </section>
             </div>
           </div>
         </main>
