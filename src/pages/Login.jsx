@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { signInWithEmailAndPassword, signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "../firebase.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import { Link, useNavigate } from "react-router-dom";
 
 const Login = () => {
+  const { login, loginWithGoogle } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -13,7 +13,7 @@ const Login = () => {
     e.preventDefault();
     setError("");
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await login(email, password);
       navigate("/dashboard");
     } catch (err) {
       setError("Wrong email or password. Try again or sign up.");
@@ -22,7 +22,7 @@ const Login = () => {
 
   const handleGoogle = async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
+      await loginWithGoogle();
       navigate("/dashboard");
     } catch (err) {
       setError("Google login failed. Try again.");
