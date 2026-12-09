@@ -140,21 +140,21 @@ const Dashboard = () => {
               to="/dashboard"
               icon={LayoutDashboard}
               label="Dashboard"
-              dark={dark}
+              
             />
             <NavLink
               to="/transactions"
               icon={Receipt}
               label="Transactions"
-              dark={dark}
+              
             />
-            <NavLink to="/budgets" icon={Wallet} label="Budgets" dark={dark} />
-            <NavLink to="/goals" icon={Flag} label="Goals" dark={dark} />
+            <NavLink to="/budgets" icon={Wallet} label="Budgets" />
+            <NavLink to="/goals" icon={Flag} label="Goals"  />
             <NavLink
               to="/reports"
               icon={BarChart3}
               label="Reports"
-              dark={dark}
+              
             />
             <NavLink
               to="/settings"
