@@ -424,8 +424,8 @@ const Settings = () => {
                     </span>
                   </div>
                   <p className={`text-sm ${muted}`}>
-                    Incoming & outgoing M-Pesa receipts are parsed to
-                    matching budgets:
+                    Incoming & outgoing M-Pesa receipts are parsed to matching
+                    budgets:
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {[
@@ -441,6 +441,48 @@ const Settings = () => {
                         {r}
                       </span>
                     ))}
+                  </div>
+                </div>
+                <div className="pt-2 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-bold">
+                      Linked Accounts & SACCOs
+                    </h3>
+                    <span className={`text-xs ${muted}`}>
+                      Pesalink Instant Clearing
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
+                          NCBA
+                        </div>
+                        <div>
+                          <p className="font-bold text-sm">NCBA Bank Kenya</p>
+                          <p className={`text-xs ${muted}`}>
+                            Salary A/C | Ending 8492
+                          </p>
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                        Connected
+                      </span>
+                    </div>
+                    <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-700 border flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-xs">
+                          SS
+                        </div>
+                        <div>
+                          <p className="font-bold text-sm">Stima SACCO</p>
+                          <p className={`text-xs ${muted}`}>Member #ST-44910</p>
+                        </div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                        Auto-Sweep
+                      </span>
+                    </div>
                   </div>
                 </div>
               </section>
