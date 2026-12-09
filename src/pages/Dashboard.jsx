@@ -7,6 +7,7 @@ import {
   Wallet,
   Flag,
   BarChart3,
+  Settings as SettingsIcon,
   Lightbulb,
   Sun,
   TrendingUp,
@@ -125,9 +126,7 @@ const Dashboard = () => {
     <div className="min-h-screen bg-gray-50 text-gray-900">
       {/* SIDEBAR */}
 
-      <aside
-        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-slate-200"}`}
-      >
+      <aside className="hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r bg-white border-slate-200">
         <div>
           <div className="px-6 mb-8 flex items-center gap-3">
             <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
@@ -140,28 +139,13 @@ const Dashboard = () => {
               to="/dashboard"
               icon={LayoutDashboard}
               label="Dashboard"
-              
-            />
-            <NavLink
-              to="/transactions"
-              icon={Receipt}
-              label="Transactions"
-              
-            />
-            <NavLink to="/budgets" icon={Wallet} label="Budgets" />
-            <NavLink to="/goals" icon={Flag} label="Goals"  />
-            <NavLink
-              to="/reports"
-              icon={BarChart3}
-              label="Reports"
-              
-            />
-            <NavLink
-              to="/settings"
-              icon={SettingsIcon}
-              label="Settings"
               active
             />
+            <NavLink to="/transactions" icon={Receipt} label="Transactions" />
+            <NavLink to="/budgets" icon={Wallet} label="Budgets" />
+            <NavLink to="/goals" icon={Flag} label="Goals" />
+            <NavLink to="/reports" icon={BarChart3} label="Reports" />
+            <NavLink to="/settings" icon={SettingsIcon} label="Settings" />
           </nav>
         </div>
         <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
