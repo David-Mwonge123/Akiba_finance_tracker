@@ -1,5 +1,5 @@
 # Akiba — Personal Finance Tracker for Kenya
-**Live Demo:** ```finance-tracker-khaki-two.vercel.app```
+**Live Demo:**  https://finance-tracker-khaki-two.vercel.app
 
 ## Description
 
