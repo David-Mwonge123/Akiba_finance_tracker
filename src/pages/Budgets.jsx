@@ -362,7 +362,7 @@ const Budgets = () => {
                 <Wallet size={20} />
               </div>
               <span className="font-semibold">
-                Budgets — Welcome back, {displayName}
+                Welcome back, {displayName}
               </span>
             </div>
             <div className="flex items-center gap-4">
