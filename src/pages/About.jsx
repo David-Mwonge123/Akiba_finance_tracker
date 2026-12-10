@@ -1,9 +1,6 @@
 import { Link } from "react-router-dom";
 import {
   Wallet,
-  User,
-  Menu,
-  ArrowRight,
   ShieldCheck,
   BookOpen,
   Check,
@@ -97,8 +94,8 @@ const About = () => {
                 Experience KSh Native Tracking
               </Link>
               <span className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-white shadow-sm font-semibold text-sm">
-                <ShieldCheck size={20} className="text-blue-600" /> 100%
-                Privacy-First & Read-Only
+                <ShieldCheck size={20} className="text-blue-600" /> Private to
+                You — We Never Ask for Your PIN
               </span>
             </div>
           </div>
@@ -107,10 +104,10 @@ const About = () => {
             <div className="bg-white p-5 rounded-2xl shadow-xl">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-gray-500 font-medium">
-                  Daily Inflow & Outflow
+                  Example — Monthly Inflow & Outflow
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-600 text-xs font-semibold">
-                  Live M-Pesa
+                  CSV Import
                 </span>
               </div>
               <div className="flex items-baseline gap-2 mt-3">
@@ -123,7 +120,7 @@ const About = () => {
                   <span className="text-red-600 font-semibold">-KSh 3,450</span>
                 </div>
                 <div className="flex justify-between bg-gray-50 px-3 py-2 rounded-lg">
-                  <span>Chama Monthly Share</span>
+                  <span>Chama Monthly Share (Example)</span>
                   <span className="text-red-600 font-semibold">
                     -KSh 10,000
                   </span>
@@ -135,6 +132,9 @@ const About = () => {
                   </span>
                 </div>
               </div>
+              <p className="text-xs text-gray-400 mt-3 text-center">
+                Example data for illustration — not a live account.
+              </p>
             </div>
           </div>
         </section>
@@ -157,7 +157,7 @@ const About = () => {
               <p className="text-gray-600 mt-3 leading-relaxed">
                 Foreign apps want Chase or Bank of America. Kenyan bank apps
                 ignore the fact that
-                <strong>90% of daily life happens via M-Pesa</strong>.Kenya
+                <strong> most daily life happens via M-Pesa</strong>. Kenya
                 deserves the best personal finance intelligence tool.
               </p>
             </div>
@@ -178,8 +178,9 @@ const About = () => {
                 </span>
                 <p className="font-semibold mt-3">Akiba Kenya</p>
                 <p className="text-sm text-gray-600 mt-1">
-                  Auto-detects Paybills, Fuliza costs, Chama contributions, and
-                  categorizes statements in seconds.
+                  Keyword-based categorization for Paybills, Tills, and common
+                  Kenyan merchants — Naivas, KPLC, Bolt, Safaricom — from your
+                  CSV statement.
                 </p>
               </div>
             </div>
@@ -189,28 +190,30 @@ const About = () => {
             <div className="bg-gray-50 p-5 rounded-xl flex gap-4">
               <Smartphone size={28} className="text-blue-600 shrink-0" />
               <div>
-                <span className="text-2xl font-bold block">94%</span>
+                <span className="text-2xl font-bold block">M-Pesa First</span>
                 <span className="text-sm text-gray-600">
-                  of Kenyan adult transactions are via mobile money.
+                  Built around M-Pesa CSV statements, Paybills and Till numbers
+                  — not foreign bank accounts.
                 </span>
               </div>
             </div>
             <div className="bg-gray-50 p-5 rounded-xl flex gap-4">
               <EyeOff size={28} className="text-red-600 shrink-0" />
               <div>
-                <span className="text-2xl font-bold block">KSh 12,500+</span>
+                <span className="text-2xl font-bold block">No PIN Ever</span>
                 <span className="text-sm text-gray-600">
-                  average monthly untracked spending leaking into
-                  micro-transactions.
+                  Akiba never asks for your M-Pesa PIN, OTP, or bank password.
+                  If someone does, it's a scam.
                 </span>
               </div>
             </div>
             <div className="bg-gray-50 p-5 rounded-xl flex gap-4">
               <Users size={28} className="text-blue-600 shrink-0" />
               <div>
-                <span className="text-2xl font-bold block">25,000+</span>
+                <span className="text-2xl font-bold block">Built for You</span>
                 <span className="text-sm text-gray-600">
-                  Kenyans tracking their money with Akiba each month.
+                  Monthly budgets, savings goals, Reports, and an AI Assistant
+                  that answers from your real data.
                 </span>
               </div>
             </div>
@@ -269,7 +272,7 @@ const About = () => {
                 <h3 className="font-bold text-xl mt-1">Honest & Transparent</h3>
                 <p className="text-sm text-gray-600 mt-2">
                   No hidden subscriptions, no selling your data, no moving your
-                  money. Read-only. We never ask for your M-Pesa PIN.
+                  money. We never ask for your M-Pesa PIN.
                 </p>
               </div>
               <div className="bg-white p-6 rounded-2xl shadow-sm">
@@ -282,7 +285,7 @@ const About = () => {
                 </h3>
                 <p className="text-sm text-gray-600 mt-2">
                   Built in Nairobi for M-Pesa, SACCOs, Chamas, Paybills, and KRA
-                  season. Compliant with Kenya Data Protection Act (2019).
+                  season. Your data is private to your Firebase account.
                 </p>
               </div>
             </div>
@@ -300,24 +303,24 @@ const About = () => {
               <Receipt size={20} className="text-blue-600" />
               <p className="font-semibold mt-2">Till vs. Paybill</p>
               <p className="text-sm text-gray-600 mt-1">
-                Separates Buy Goods shopping from utility & rent Paybills
-                automatically.
+                Buy Goods (Till) vs Paybill transactions are parsed from your
+                CSV and categorised — Naivas, KPLC, Bolt, and more.
               </p>
             </div>
             <div className="bg-white p-5 rounded-xl shadow-sm">
               <UsersRound size={20} className="text-green-600" />
-              <p className="font-semibold mt-2">Chama Split Tracking</p>
+              <p className="font-semibold mt-2">Chama & Payday Settings</p>
               <p className="text-sm text-gray-600 mt-1">
-                Monthly contributions, merry-go-round payouts, and emergency
-                pool loans in one place.
+                Save your payday (20th / 25th / 28th / 1st) and Chama reminder
+                toggle in Settings. Full Chama split tracking is coming soon.
               </p>
             </div>
             <div className="bg-white p-5 rounded-xl shadow-sm">
               <TrendingDown size={20} className="text-red-600" />
-              <p className="font-semibold mt-2">Fuliza & Fee Alerts</p>
+              <p className="font-semibold mt-2">Fuliza Toggle & Budgets</p>
               <p className="text-sm text-gray-600 mt-1">
-                Real visibility into overdraft fees and transaction excise duty
-                charges.
+                Fuliza alert toggle in Settings, plus monthly budgets with Over
+                Budget warnings so fees don't sneak up on you.
               </p>
             </div>
           </div>
@@ -347,8 +350,12 @@ const About = () => {
           <div>
             <h4 className="font-bold">Company</h4>
             <ul className="text-sm text-gray-600 space-y-1 mt-2">
-              <li>About Us</li>
-              <li>Contact</li>
+              <li>
+                <Link to="/about">About Us</Link>
+              </li>
+              <li>
+                <Link to="/contact">Contact</Link>
+              </li>
             </ul>
           </div>
         </div>
