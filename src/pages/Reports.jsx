@@ -2,6 +2,7 @@ import { useState, useMemo, useRef } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import AiChat from "../components/AiChat.jsx";
 import { addTransactionToFirebase } from "../services/transactionsService.js";
 import {
   LayoutDashboard,
@@ -14,10 +15,8 @@ import {
   Sun,
   Moon,
   Home,
-  Bot,
   LogOut,
   X,
-  Send,
   Download,
   Upload,
   TrendingUp,
@@ -106,14 +105,6 @@ const Reports = () => {
     setDark(v);
     localStorage.setItem("akiba_dark", String(v));
   };
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInput, setChatInput] = useState("");
-  const [chatMessages, setChatMessages] = useState([
-    {
-      from: "bot",
-      text: "Hi! Ask me: total income, biggest expense category, savings rate, or best month.",
-    },
-  ]);
   const [range, setRange] = useState("6m");
   const [showRangeMenu, setShowRangeMenu] = useState(false);
   const [categorySearch, setCategorySearch] = useState("");
@@ -366,33 +357,6 @@ const Reports = () => {
     }
   };
 
-  const handleChatSend = (e) => {
-    e.preventDefault();
-    if (!chatInput.trim()) return;
-    const q = chatInput.toLowerCase();
-    let reply =
-      "Try: 'total income', 'biggest expense', 'savings rate', or 'best month'.";
-    if (q.includes("income"))
-      reply = `Total income in this period: KSh ${totalIncome.toLocaleString()} from ${filtered.filter((t) => t.type === "income").length} transactions.`;
-    else if (q.includes("expense") || q.includes("spend"))
-      reply = topExpenseCat
-        ? `Your biggest expense category is ${topExpenseCat.category} — KSh ${Math.abs(topExpenseCat.total).toLocaleString()} (${topExpenseCat.pct}% of total).`
-        : "No expenses in this period yet.";
-    else if (q.includes("saving") || q.includes("rate"))
-      reply = `Net savings: KSh ${netSavings.toLocaleString()}. Savings rate: ${savingsRate}%. ${Number(savingsRate) >= 20 ? "Excellent — above the 20% rule!" : "Try to push it toward 20% by cutting your top expense."}`;
-    else if (q.includes("best") || q.includes("month"))
-      reply = bestMonth
-        ? `Best month was ${fmtMonth(bestMonth.month)} — you saved KSh ${bestMonth.savings.toLocaleString()}.`
-        : "Add some transactions and I'll find your best month.";
-    else if (q.includes("balance"))
-      reply = `Total balance: KSh ${balance.toLocaleString()}. This period: Income KSh ${totalIncome.toLocaleString()}, Expenses KSh ${totalExpenses.toLocaleString()}.`;
-    setChatMessages([
-      ...chatMessages,
-      { from: "you", text: chatInput },
-      { from: "bot", text: reply },
-    ]);
-    setChatInput("");
-  };
   const bg = dark ? "bg-gray-900 text-white" : "bg-[#f7f9fb] text-gray-900";
   const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
   const input = dark
@@ -1004,49 +968,7 @@ const Reports = () => {
           <span className="text-sm">{toast}</span>
         </div>
       )}
-      {chatOpen && (
-        <div
-          className={`fixed bottom-24 right-6 z-50 w-[320px] max-w-[90vw] rounded-2xl shadow-2xl overflow-hidden ${dark ? "bg-gray-800" : "bg-white"}`}
-        >
-          <div className="bg-blue-600 text-white p-4 flex justify-between items-center">
-            <span className="font-bold flex items-center gap-2">
-              <Bot size={20} /> Akiba Assistant
-            </span>
-            <button onClick={() => setChatOpen(false)}>
-              <X size={20} />
-            </button>
-          </div>
-          <div className="h-64 overflow-y-auto p-3 space-y-2">
-            {chatMessages.map((m, i) => (
-              <div
-                key={i}
-                className={`p-2 rounded-lg text-sm max-w-[85%] ${m.from === "bot" ? "bg-gray-100 text-gray-800" : "bg-blue-600 text-white ml-auto"}`}
-              >
-                {m.text}
-              </div>
-            ))}
-          </div>
-          <form onSubmit={handleChatSend} className="flex p-2 gap-2 border-t">
-            <input
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask about reports..."
-              className={`flex-1 border rounded-lg px-3 py-2 text-sm ${input}`}
-            />
-            <button className="bg-blue-600 text-white p-2 rounded-lg">
-              <Send size={18} />
-            </button>
-          </form>
-        </div>
-      )}
-      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
-        <button
-          onClick={() => setChatOpen(!chatOpen)}
-          className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center"
-        >
-          <Bot size={24} />
-        </button>
-      </div>
+      <AiChat page="reports" dark={dark} />
     </div>
   );
 };
