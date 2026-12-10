@@ -444,8 +444,8 @@ const Dashboard = () => {
                     </Link>
                   </div>
                 ) : (
-                  <div className="flex flex-col sm:flex-row items-center gap-8 my-auto">
-                    <div className="relative w-48 h-48 shrink-0 flex items-center justify-center">
+                  <div className="flex flex-col gap-5 my-auto">
+                    <div className="relative w-44 h-44 mx-auto shrink-0 flex items-center justify-center">
                       <svg
                         className="w-full h-full -rotate-90"
                         viewBox="0 0 100 100"
@@ -483,15 +483,18 @@ const Dashboard = () => {
                     </div>
                     <div className="w-full grid gap-3">
                       {donut.map((s) => (
-                        <div key={s.cat} className="flex justify-between">
-                          <span className="flex items-center gap-2 text-sm truncate">
+                        <div
+                          key={s.cat}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <span className="flex items-center gap-2 text-sm min-w-0">
                             <span
                               className="w-3 h-3 rounded-full shrink-0"
                               style={{ background: s.color }}
                             />
-                            {s.cat}
+                            <span className="truncate">{s.cat}</span>
                           </span>
-                          <span className="text-sm font-semibold tabular-nums">
+                          <span className="text-sm font-semibold tabular-nums shrink-0 ml-3">
                             KSh {s.amt.toLocaleString()}
                           </span>
                         </div>
