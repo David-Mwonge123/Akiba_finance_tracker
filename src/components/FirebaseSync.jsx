@@ -3,8 +3,10 @@ import { useDispatch } from "react-redux";
 import { useAuth } from "../context/AuthContext.jsx";
 import { subscribeToTransactions } from "../services/transactionsService.js";
 import { subscribeToBudgets } from "../services/budgetsService.js";
+import { subscribeToGoals } from "../services/goalsService.js";
 import { setTransactions, setCustomCategories } from "../store/transactionsSlice.js";
 import { setBudgets } from "../store/budgetsSlice.js";
+import { setGoals } from "../store/goalsSlice.js";
 
 const BASE_CATEGORIES = ["Salary", "Rent", "Food", "Transport", "Business"];
 
@@ -17,6 +19,7 @@ const FirebaseSync = () => {
       dispatch(setTransactions([]));
       dispatch(setCustomCategories([]));
       dispatch(setBudgets([]));
+      dispatch(setGoals([]));
       return;
     }
 
@@ -36,9 +39,14 @@ const FirebaseSync = () => {
       dispatch(setBudgets(list));
     });
 
+    const unsubGoals = subscribeToGoals(user.uid, (list) => {
+      dispatch(setGoals(list));
+    });
+
     return () => {
       unsubTx();
       unsubBudgets();
+      unsubGoals();
     };
   }, [user?.uid, dispatch]);
 
