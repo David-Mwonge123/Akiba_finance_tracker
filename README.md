@@ -1,4 +1,5 @@
 # Akiba — Personal Finance Tracker for Kenya
+**Live Demo:** ```finance-tracker-khaki-two.vercel.app```
 
 ## Description
 
@@ -88,6 +89,12 @@ npm run dev
 - git add .
 - git commit -m "Describe what you changed"
 - git push
+
+## Desktop Responsive
+![Desktop View](images/Desktop.png)
+
+## Mobile Responsive
+![Mobile View](images/Mobile.png)
 
 ## Author
 - David Mwonge
