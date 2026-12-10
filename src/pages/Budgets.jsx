@@ -1,14 +1,13 @@
 import { useState, useMemo } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getBudgetStatus } from "../store/budgetsSlice.js";
 import {
-  addBudget,
-  deleteBudget,
-  editBudget,
-  getBudgetStatus,
-} from "../store/budgetsSlice.js";
-import { addCustomCategory } from "../store/transactionsSlice.js";
+  addBudgetToFirebase,
+  updateBudgetInFirebase,
+  deleteBudgetFromFirebase,
+} from "../services/budgetsService.js";
 import {
   LayoutDashboard,
   Receipt,
@@ -80,9 +79,9 @@ const shiftMonthKey = (key, delta) => {
 };
 
 const Budgets = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const uid = user?.uid;
   const budgets = useSelector((s) => s.budgets.list);
   const transactions = useSelector((s) => s.transactions.list);
   const customCategories = useSelector(
@@ -112,6 +111,7 @@ const Budgets = () => {
   const [color, setColor] = useState("#f97316");
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const currentMonthKey = toMonthKey(new Date());
   const [viewMonth, setViewMonth] = useState(currentMonthKey);
@@ -124,7 +124,7 @@ const Budgets = () => {
   const handleMonthPicker = (e) => {
     const v = e.target.value;
     if (!v) return;
-    if (v > currentMonthKey) return; // block future
+    if (v > currentMonthKey) return;
     setViewMonth(v);
   };
 
@@ -170,9 +170,10 @@ const Budgets = () => {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!uid) return setError("You must be logged in.");
     if (!limit || Number(limit) <= 0)
       return setError("Limit must be greater than 0.");
     if (!month) return setError("Please pick a month.");
@@ -185,7 +186,6 @@ const Budgets = () => {
           "You chose Other — please type your category (e.g. Church, School Fees).",
         );
       finalCategory = customCategory.trim();
-      dispatch(addCustomCategory(finalCategory));
     }
 
     const duplicate = budgets.find(
@@ -202,10 +202,18 @@ const Budgets = () => {
       month,
       color,
     };
-    if (editingId) dispatch(editBudget({ ...data, id: editingId }));
-    else dispatch(addBudget({ ...data, id: Date.now().toString() }));
-    setViewMonth(month);
-    resetForm();
+    setSaving(true);
+    try {
+      if (editingId) await updateBudgetInFirebase(uid, editingId, data);
+      else await addBudgetToFirebase(uid, data);
+      setViewMonth(month);
+      resetForm();
+    } catch (err) {
+      console.error(err);
+      setError("Could not save to Firebase. Check internet and try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleEdit = (b) => {
@@ -226,8 +234,16 @@ const Budgets = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm("Delete this budget?")) dispatch(deleteBudget(id));
+  const handleDelete = async (id) => {
+    if (!uid) return;
+    if (window.confirm("Delete this budget?")) {
+      try {
+        await deleteBudgetFromFirebase(uid, id);
+      } catch (err) {
+        console.error(err);
+        alert("Could not delete. Try again.");
+      }
+    }
   };
 
   const handleChatSend = (e) => {
@@ -383,7 +399,7 @@ const Budgets = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={goPrevMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center"
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center"
                   title="Previous month"
                 >
                   <ChevronLeft size={20} />
@@ -399,7 +415,7 @@ const Budgets = () => {
                 <button
                   onClick={goNextMonth}
                   disabled={isCurrentMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center disabled:opacity-40"
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center disabled:opacity-40"
                   title={
                     isCurrentMonth
                       ? "You are on the current month"
@@ -567,9 +583,14 @@ const Budgets = () => {
               </div>
               <button
                 type="submit"
-                className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold"
+                disabled={saving}
+                className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold disabled:opacity-50"
               >
-                {editingId ? "Save Changes" : "+ Add Budget"}
+                {saving
+                  ? "Saving..."
+                  : editingId
+                    ? "Save Changes"
+                    : "+ Add Budget"}
               </button>
               {editingId && (
                 <button
