@@ -1,8 +1,6 @@
 import { Link } from "react-router-dom";
 import {
   Wallet,
-  User,
-  Menu,
   BadgeCheck,
   CheckCircle2,
   Zap,
@@ -17,7 +15,6 @@ import {
   PieChart,
   ShoppingCart,
   CarTaxiFront,
-  Landmark,
 } from "lucide-react";
 
 const HowItWorks = () => {
@@ -70,7 +67,7 @@ const HowItWorks = () => {
         </div>
       </header>
 
-      <main>
+      <main className="pt-24 lg:pt-28">
         <section className="max-w-7xl mx-auto px-4 lg:px-8 pt-4 pb-12 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-blue-600 text-xs font-semibold tracking-wide shadow-sm">
             <BadgeCheck size={18} /> SIMPLE 3-STEP PROCESS
@@ -84,19 +81,21 @@ const HowItWorks = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-6">
             <span className="flex items-center gap-2 bg-white shadow-sm px-4 py-2 rounded-full text-sm">
-              <CheckCircle2 size={18} className="text-blue-600" /> Zero
-              Credential Access
+              <CheckCircle2 size={18} className="text-blue-600" /> No Bank Login
+              Needed
             </span>
             <span className="flex items-center gap-2 bg-white shadow-sm px-4 py-2 rounded-full text-sm">
-              <Zap size={18} className="text-blue-600" /> Instant Parsing
+              <Zap size={18} className="text-blue-600" /> Instant CSV Parsing
             </span>
             <span className="flex items-center gap-2 bg-white shadow-sm px-4 py-2 rounded-full text-sm">
-              <Lock size={18} className="text-blue-600" /> Strict Local Privacy
+              <Lock size={18} className="text-blue-600" /> Private Firebase Sync
+              — Only You See It
             </span>
           </div>
         </section>
 
         <section className="max-w-7xl mx-auto px-4 lg:px-8 py-12 flex flex-col gap-8">
+          {/* STEP 1 - CSV ONLY */}
           <div className="grid lg:grid-cols-12 gap-8 items-center bg-white p-8 rounded-2xl shadow-sm">
             <div className="lg:col-span-5 flex flex-col gap-4">
               <div className="flex items-center gap-3">
@@ -108,12 +107,12 @@ const HowItWorks = () => {
                 </span>
               </div>
               <h2 className="text-2xl font-bold">
-                Download M-Pesa Statement from Safaricom App
+                Download M-Pesa Statement as CSV
               </h2>
               <p className="text-gray-600">
-                Safaricom provides full ledger history right from your phone.
-                You can export months of detailed M-Pesa transactions directly
-                as an official password-protected PDF or raw CSV.
+                Safaricom lets you export your M-Pesa history right from your
+                phone. Choose <strong>CSV format</strong> — Akiba supports CSV
+                only. PDF statements are not supported yet.
               </p>
               <ul className="space-y-3">
                 <li className="flex gap-3">
@@ -122,8 +121,8 @@ const HowItWorks = () => {
                     className="text-blue-600 shrink-0 mt-0.5"
                   />
                   <span>
-                    Open your Safaricom App, dial <strong>*334#</strong>, or
-                    launch mySafaricom.
+                    Open your M-Pesa App, dial <strong>*334#</strong>, or launch
+                    mySafaricom.
                   </span>
                 </li>
                 <li className="flex gap-3">
@@ -142,8 +141,8 @@ const HowItWorks = () => {
                     className="text-blue-600 shrink-0 mt-0.5"
                   />
                   <span>
-                    Receive the file immediately in your email or phone
-                    downloads directory.
+                    Choose <strong>CSV</strong> format and save the file to your
+                    phone / Downloads. Akiba reads CSV files only.
                   </span>
                 </li>
               </ul>
@@ -173,7 +172,7 @@ const HowItWorks = () => {
                   <div className="flex justify-between items-center">
                     <span className="text-xs text-gray-500">Export Format</span>
                     <span className="font-semibold text-blue-600">
-                      CSV Spreadsheet (.csv)
+                      CSV Spreadsheet (.csv) Only
                     </span>
                   </div>
                   <div className="w-full bg-blue-600 text-white p-3 rounded-lg flex items-center justify-center gap-2 shadow-sm">
@@ -193,7 +192,7 @@ const HowItWorks = () => {
                         MPESA_Statement_2026.csv
                       </span>
                       <span className="text-xs text-gray-500">
-                        842 KB | Just now in Downloads
+                        Example file — CSV only
                       </span>
                     </div>
                   </div>
@@ -203,6 +202,7 @@ const HowItWorks = () => {
             </div>
           </div>
 
+          {/* STEP 2 - REAL FLOW: Reports -> Import CSV -> Preview -> Import */}
           <div className="grid lg:grid-cols-12 gap-8 items-center bg-white p-8 rounded-2xl shadow-sm">
             <div className="lg:col-span-7 order-2 lg:order-1 flex justify-center">
               <div className="w-full max-w-lg bg-gray-100 rounded-xl p-6 shadow-sm flex flex-col gap-4">
@@ -211,38 +211,38 @@ const HowItWorks = () => {
                     <CloudUpload size={32} />
                   </div>
                   <span className="font-semibold text-lg">
-                    Drop your statement file here
+                    Import CSV in Reports
                   </span>
                   <p className="text-sm text-gray-500 mt-1 max-w-xs">
-                    Supports M-Pesa CSV or encrypted PDF statements from
-                    Safaricom
+                    Go to Reports → Import CSV, pick your Safaricom CSV file,
+                    review the preview, then Import.
                   </p>
                   <div className="w-full bg-gray-50 mt-4 p-3 rounded-lg flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <FileText size={20} className="text-blue-600" />
                       <span className="text-sm truncate max-w-[180px]">
-                        MPESA_Export_Oct2025.csv
+                        MPESA_Statement_2026.csv
                       </span>
                     </div>
                     <span className="text-xs text-blue-600 bg-blue-100 px-2 py-0.5 rounded">
-                      Client Parsed
+                      Preview Ready
                     </span>
                   </div>
                   <div className="w-full bg-white mt-3 p-3 rounded-lg text-left shadow-sm">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs text-gray-500">
-                        National ID / Passport (If protected)
+                        Import Preview
                       </span>
                       <span className="text-xs text-blue-600 flex items-center gap-1">
-                        <Lock size={14} /> Stays in Browser
+                        <ShieldCheck size={14} /> Duplicates Skipped
                       </span>
                     </div>
                     <div className="flex items-center justify-between bg-gray-50 px-3 py-2 rounded">
-                      <span className="text-sm tracking-widest font-mono">
-                        *****
+                      <span className="text-sm">
+                        42 new • 3 duplicates skipped
                       </span>
                       <span className="text-xs text-blue-600 font-semibold">
-                        Unlocked Locally
+                        By Receipt Number
                       </span>
                     </div>
                   </div>
@@ -260,10 +260,10 @@ const HowItWorks = () => {
               </div>
               <h2 className="text-2xl font-bold">Upload CSV to Akiba</h2>
               <p className="text-gray-600">
-                Simply drag the CSV file into your browser. If your Safaricom
-                document is password-protected with your ID number, our engine
-                handles extraction in your browser without sending secrets
-                across the internet.
+                Go to <strong>Reports → Import CSV</strong> and pick your
+                Safaricom CSV file. Akiba reads it instantly, auto-categorises
+                it, and shows you a preview before anything is saved. Your data
+                syncs to your private Firebase account — only you can see it.
               </p>
               <ul className="space-y-3">
                 <li className="flex gap-3">
@@ -272,7 +272,7 @@ const HowItWorks = () => {
                     className="text-blue-600 shrink-0 mt-0.5"
                   />
                   <span>
-                    Instant drag-and-drop ingestion with zero upload wait time.
+                    Preview before import — you see exactly what will be added.
                   </span>
                 </li>
                 <li className="flex gap-3">
@@ -281,8 +281,8 @@ const HowItWorks = () => {
                     className="text-blue-600 shrink-0 mt-0.5"
                   />
                   <span>
-                    Client-side WebAssembly unlocks encrypted statements right
-                    on your machine.
+                    Duplicates are skipped by receipt number, so re-importing
+                    the same statement never double-counts.
                   </span>
                 </li>
                 <li className="flex gap-3">
@@ -291,14 +291,15 @@ const HowItWorks = () => {
                     className="text-blue-600 shrink-0 mt-0.5"
                   />
                   <span>
-                    Automated reduplication prevents repeated statement lines
-                    from counting continuously.
+                    Auto-categorised: Naivas → Food, KPLC → Rent/Utilities,
+                    Bolt/Uber → Transport, Salary → Salary.
                   </span>
                 </li>
               </ul>
             </div>
           </div>
 
+          {/* STEP 3 - MONTHLY BUDGETS */}
           <div className="grid lg:grid-cols-12 gap-8 items-center bg-white p-8 rounded-2xl shadow-sm">
             <div className="lg:col-span-5 flex flex-col gap-4">
               <div className="flex items-center gap-3">
@@ -345,8 +346,19 @@ const HowItWorks = () => {
                     className="text-blue-600 shrink-0 mt-0.5"
                   />
                   <span>
-                    <strong>Proactive Budgets:</strong> Daily spending
-                    allowances designed for everyday lifestyle.
+                    <strong>Monthly Budgets:</strong> Set a monthly budget per
+                    category and get Over Budget / Warning alerts.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <CheckCircle2
+                    size={20}
+                    className="text-blue-600 shrink-0 mt-0.5"
+                  />
+                  <span>
+                    <strong>AI Assistant:</strong> Ask “Which budget is over?”
+                    or “How much left for Food?” — it answers from your real
+                    data.
                   </span>
                 </li>
               </ul>
@@ -443,7 +455,7 @@ const HowItWorks = () => {
                 <div className="bg-blue-50 p-3 rounded-lg flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-blue-600 font-medium">
-                      November Savings Goal: <strong>81% Achieved</strong>
+                      Example Savings Goal: <strong>81% Achieved</strong>
                     </span>
                   </div>
                 </div>
@@ -469,15 +481,19 @@ const HowItWorks = () => {
                 <Link to="/features">Features</Link>
               </li>
               <li>
-                <a href="#how">How It Works</a>
+                <Link to="/how-it-works">How It Works</Link>
               </li>
             </ul>
           </div>
           <div>
             <h4 className="font-bold">Company</h4>
             <ul className="text-sm text-gray-600 space-y-1 mt-2">
-              <li>About Us</li>
-              <li>Contact</li>
+              <li>
+                <Link to="/about">About Us</Link>
+              </li>
+              <li>
+                <Link to="/contact">Contact</Link>
+              </li>
             </ul>
           </div>
         </div>
