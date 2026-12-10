@@ -11,6 +11,7 @@ import {
   Settings as SettingsIcon,
   Lightbulb,
   Sun,
+  Moon,
   TrendingUp,
   ArrowDown,
   ArrowUp,
@@ -71,6 +72,18 @@ const Dashboard = () => {
   const budgets = useSelector((s) => s.budgets.list);
   const goals = useSelector((s) => s.goals.list);
 
+
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("akiba_dark") === "true",
+  );
+  const toggleDark = () => {
+    const v = !dark;
+    setDark(v);
+    localStorage.setItem("akiba_dark", String(v));
+  };
+  
+  const _syncDark = dark;
+
   const currentMonthKey = toMonthKey(new Date());
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey);
   const isCurrentMonth = selectedMonth === currentMonthKey;
@@ -82,7 +95,7 @@ const Dashboard = () => {
   const handleMonthPicker = (e) => {
     const v = e.target.value;
     if (!v) return;
-    if (v > currentMonthKey) return; // block future
+    if (v > currentMonthKey) return;
     setSelectedMonth(v);
   };
   const monthLabel = monthLabelFor(selectedMonth);
@@ -153,20 +166,35 @@ const Dashboard = () => {
     .slice(0, 5);
   const topCat = catEntries[0]?.[0] || "N/A";
 
+  
+  const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
+  const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
+  const muted = dark ? "text-gray-400" : "text-gray-500";
+  const input = dark
+    ? "bg-gray-700 border-gray-600 text-white"
+    : "bg-white border-gray-200 text-gray-900";
+  const chip = dark ? "bg-gray-700 text-gray-300" : "bg-gray-100 text-gray-600";
+  const hoverRow = dark ? "hover:bg-gray-700" : "hover:bg-gray-50";
+  const divider = dark ? "bg-gray-700" : "bg-gray-100";
+  const inner = dark ? "bg-gray-700" : "bg-gray-50";
+  const innerTrack = dark ? "bg-gray-700" : "bg-gray-100";
+  const blueBox = dark ? "bg-blue-900/30" : "bg-blue-50";
+
   const NavLink = ({ to, icon: Icon, label, active }) => (
     <Link
       to={to}
-      className={`flex items-center px-4 py-3 rounded-lg transition-all ${active ? "bg-blue-600 text-white font-bold" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 text-sm font-medium"}`}
+      className={`flex items-center px-4 py-3 rounded-lg transition-all ${active ? "bg-blue-600 text-white font-bold" : dark ? "text-gray-300 hover:bg-gray-800 text-sm font-medium" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 text-sm font-medium"}`}
     >
       <Icon size={20} className="mr-3" /> {label}
     </Link>
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900">
+    <div className={`min-h-screen ${bg}`}>
       {/* SIDEBAR */}
-
-      <aside className="hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r bg-white border-slate-200">
+      <aside
+        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-slate-200"}`}
+      >
         <div>
           <div className="px-6 mb-8 flex items-center gap-3">
             <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">
@@ -195,7 +223,7 @@ const Dashboard = () => {
               Smart Tip
             </span>
           </div>
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-blue-900">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
@@ -211,7 +239,9 @@ const Dashboard = () => {
       </aside>
       <div className="lg:pl-64">
         {/* HEADER */}
-        <header className="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-white/80 backdrop-blur-xl shadow-sm z-40">
+        <header
+          className={`fixed top-0 left-0 lg:left-64 right-0 h-16 backdrop-blur-xl shadow-sm z-40 ${dark ? "bg-gray-900/80" : "bg-white/80"}`}
+        >
           <div className="h-16 w-full px-4 lg:px-8 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white lg:hidden">
@@ -220,11 +250,20 @@ const Dashboard = () => {
               <span className="font-semibold">Welcome back, {displayName}</span>
             </div>
             <div className="flex items-center gap-4">
-              <button className="w-9 h-9 rounded-full bg-gray-100 border flex items-center justify-center">
-                <Sun size={18} className="text-blue-600" />
+              
+              <button
+                onClick={toggleDark}
+                className="w-9 h-9 rounded-full bg-gray-100 border flex items-center justify-center"
+                title="Toggle dark mode"
+              >
+                {dark ? (
+                  <Moon size={18} className="text-blue-600" />
+                ) : (
+                  <Sun size={18} className="text-blue-600" />
+                )}
               </button>
               <div className="text-right hidden sm:block">
-                <span className="block text-[11px] text-gray-500">
+                <span className={`block text-[11px] ${muted}`}>
                   {monthLabel} Balance
                 </span>
                 <span className="font-semibold tabular-nums">
@@ -238,13 +277,15 @@ const Dashboard = () => {
           </div>
         </header>
 
-        <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8 bg-gray-50">
+        <main className={`pt-16 pb-20 lg:pb-8 px-4 lg:px-8 ${bg}`}>
           <div className="flex flex-col gap-6 py-6">
-            <div className="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap">
+            <div
+              className={`${card} rounded-xl p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap`}
+            >
               <div className="flex items-center gap-2">
                 <button
                   onClick={goPrevMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center"
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center ${dark ? "bg-gray-700" : "bg-gray-100"}`}
                   title="Previous month"
                 >
                   <ChevronLeft size={20} />
@@ -253,14 +294,14 @@ const Dashboard = () => {
                   <p className="font-bold text-lg leading-tight">
                     {monthLabel}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className={`text-xs ${muted}`}>
                     {monthTransactions.length} transactions in this month
                   </p>
                 </div>
                 <button
                   onClick={goNextMonth}
                   disabled={isCurrentMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center disabled:opacity-40"
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 ${dark ? "bg-gray-700" : "bg-gray-100"}`}
                   title={
                     isCurrentMonth
                       ? "You are on the current month"
@@ -277,7 +318,7 @@ const Dashboard = () => {
                   value={selectedMonth}
                   max={currentMonthKey}
                   onChange={handleMonthPicker}
-                  className="border border-gray-200 rounded-lg px-3 py-2"
+                  className={`border rounded-lg px-3 py-2 ${input}`}
                 />
                 {!isCurrentMonth && (
                   <button
@@ -291,9 +332,9 @@ const Dashboard = () => {
             </div>
 
             <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-              <div className="bg-white rounded-xl p-6 shadow-sm">
+              <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
-                  <span className="text-xs text-gray-500 uppercase tracking-wider">
+                  <span className={`text-xs ${muted} uppercase tracking-wider`}>
                     {monthLabel} Balance
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
@@ -312,9 +353,9 @@ const Dashboard = () => {
                   </span>
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 shadow-sm">
+              <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
-                  <span className="text-xs text-gray-500 uppercase tracking-wider">
+                  <span className={`text-xs ${muted} uppercase tracking-wider`}>
                     {monthLabel} Income
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-green-100 text-green-700 flex items-center justify-center">
@@ -329,9 +370,9 @@ const Dashboard = () => {
                   <span>Salary & Business inflows</span>
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 shadow-sm">
+              <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
-                  <span className="text-xs text-gray-500 uppercase tracking-wider">
+                  <span className={`text-xs ${muted} uppercase tracking-wider`}>
                     {monthLabel} Expenses
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
@@ -348,9 +389,9 @@ const Dashboard = () => {
                   </span>
                 </div>
               </div>
-              <div className="bg-white rounded-xl p-6 shadow-sm">
+              <div className={`${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-4">
-                  <span className="text-xs text-gray-500 uppercase tracking-wider">
+                  <span className={`text-xs ${muted} uppercase tracking-wider`}>
                     Savings Rate — {monthLabel}
                   </span>
                   <div className="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
@@ -371,22 +412,24 @@ const Dashboard = () => {
             </section>
 
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-5 bg-white rounded-xl p-6 shadow-sm flex flex-col">
+              <div
+                className={`lg:col-span-5 ${card} rounded-xl p-6 shadow-sm flex flex-col`}
+              >
                 <div className="flex justify-between mb-6">
                   <div>
                     <h2 className="font-bold text-lg">Spending by Category</h2>
-                    <p className="text-xs text-gray-500">
-                      {monthLabel} breakdown
-                    </p>
+                    <p className={`text-xs ${muted}`}>{monthLabel} breakdown</p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs h-fit">
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs h-fit ${chip}`}
+                  >
                     {catEntries.length} Categories
                   </span>
                 </div>
                 {catEntries.length === 0 ? (
                   <div className="flex-1 flex flex-col items-center justify-center text-center py-10">
                     <PieChart size={40} className="text-gray-300" />
-                    <p className="text-sm text-gray-400 mt-3">
+                    <p className={`text-sm ${muted} mt-3`}>
                       No expenses in {monthLabel}.
                     </p>
                     <Link
@@ -408,7 +451,7 @@ const Dashboard = () => {
                           cy="50"
                           r="38"
                           fill="transparent"
-                          stroke="#e5e7eb"
+                          stroke={dark ? "#374151" : "#e5e7eb"}
                           strokeWidth="14"
                         />
                         {donut.map((s) => (
@@ -426,7 +469,7 @@ const Dashboard = () => {
                         ))}
                       </svg>
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <span className="text-xs text-gray-500 uppercase">
+                        <span className={`text-xs uppercase ${muted}`}>
                           Total
                         </span>
                         <span className="font-bold tabular-nums">
@@ -454,11 +497,11 @@ const Dashboard = () => {
                 )}
               </div>
 
-              <div className="lg:col-span-7 bg-white rounded-xl p-6 shadow-sm">
+              <div className={`lg:col-span-7 ${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-6">
                   <div>
                     <h2 className="font-bold text-lg">Income vs Expenses</h2>
-                    <p className="text-xs text-gray-500">
+                    <p className={`text-xs ${muted}`}>
                       Last 6 months cashflow (KSh)
                     </p>
                   </div>
@@ -476,7 +519,7 @@ const Dashboard = () => {
                 <div className="relative h-60 flex flex-col justify-end">
                   <div className="absolute inset-0 flex flex-col justify-between pb-8 pointer-events-none">
                     {[0, 1, 2, 3].map((i) => (
-                      <div key={i} className="w-full h-px bg-gray-100" />
+                      <div key={i} className={`w-full h-px ${divider}`} />
                     ))}
                   </div>
                   <div className="relative z-10 grid grid-cols-6 gap-3 sm:gap-6 items-end h-full pb-8">
@@ -506,7 +549,7 @@ const Dashboard = () => {
                     {last6.map((m, i) => (
                       <span
                         key={m.label}
-                        className={`text-xs ${i === 5 ? "text-blue-600 font-bold" : "text-gray-500"}`}
+                        className={`text-xs ${i === 5 ? "text-blue-600 font-bold" : muted}`}
                       >
                         {m.label}
                       </span>
@@ -517,24 +560,24 @@ const Dashboard = () => {
             </section>
 
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-7 bg-white rounded-xl p-6 shadow-sm">
+              <div className={`lg:col-span-7 ${card} rounded-xl p-6 shadow-sm`}>
                 <div className="flex justify-between mb-5">
                   <div>
                     <h2 className="font-bold text-lg">Recent Transactions</h2>
-                    <p className="text-xs text-gray-500">
+                    <p className={`text-xs ${muted}`}>
                       {monthLabel} — Latest M-Pesa & Bank activity
                     </p>
                   </div>
                   <Link
                     to="/transactions"
-                    className="px-3.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-blue-600 text-xs font-medium h-fit"
+                    className={`px-3.5 py-1.5 rounded-lg text-blue-600 text-xs font-medium h-fit ${dark ? "bg-gray-700 hover:bg-gray-600" : "bg-gray-100 hover:bg-gray-200"}`}
                   >
                     View All
                   </Link>
                 </div>
                 {recent.length === 0 ? (
                   <div className="text-center py-10">
-                    <p className="text-sm text-gray-400">
+                    <p className={`text-sm ${muted}`}>
                       No transactions in {monthLabel}.
                     </p>
                     <Link
@@ -552,7 +595,7 @@ const Dashboard = () => {
                       return (
                         <div
                           key={t.id}
-                          className="flex justify-between p-3.5 rounded-xl hover:bg-gray-50"
+                          className={`flex justify-between p-3.5 rounded-xl ${hoverRow}`}
                         >
                           <div className="flex gap-3.5 min-w-0">
                             <div
@@ -565,10 +608,12 @@ const Dashboard = () => {
                                 {t.title}
                               </p>
                               <div className="flex gap-2 mt-0.5">
-                                <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px]">
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[11px] ${chip}`}
+                                >
                                   {t.category}
                                 </span>
-                                <span className="text-xs text-gray-500">
+                                <span className={`text-xs ${muted}`}>
                                   {t.date}
                                 </span>
                               </div>
@@ -588,13 +633,13 @@ const Dashboard = () => {
               </div>
 
               <div className="lg:col-span-5 flex flex-col gap-6">
-                <div className="bg-white rounded-xl p-6 shadow-sm">
+                <div className={`${card} rounded-xl p-6 shadow-sm`}>
                   <div className="flex justify-between mb-5">
                     <h2 className="font-bold text-lg">Budget Progress</h2>
-                    <span className="text-xs text-gray-500">{monthLabel}</span>
+                    <span className={`text-xs ${muted}`}>{monthLabel}</span>
                   </div>
                   {monthBudgets.length === 0 ? (
-                    <p className="text-sm text-gray-400">
+                    <p className={`text-sm ${muted}`}>
                       No budgets in {monthLabel}.{" "}
                       <Link
                         to="/budgets"
@@ -628,7 +673,9 @@ const Dashboard = () => {
                                 {pct.toFixed(0)}%
                               </span>
                             </div>
-                            <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                            <div
+                              className={`w-full h-2.5 rounded-full overflow-hidden ${innerTrack}`}
+                            >
                               <div
                                 className={`h-full rounded-full ${pct >= 100 ? "bg-red-500" : pct >= 80 ? "bg-yellow-500" : "bg-blue-600"}`}
                                 style={{ width: `${pct}%` }}
@@ -641,13 +688,13 @@ const Dashboard = () => {
                   )}
                 </div>
 
-                <div className="bg-white rounded-xl p-6 shadow-sm flex-1">
+                <div className={`${card} rounded-xl p-6 shadow-sm flex-1`}>
                   <div className="flex justify-between mb-4">
                     <h2 className="font-bold text-lg">Savings Goals</h2>
                     <Flag size={20} className="text-blue-600" />
                   </div>
                   {goals.length === 0 ? (
-                    <p className="text-sm text-gray-400">
+                    <p className={`text-sm ${muted}`}>
                       No goals yet.{" "}
                       <Link to="/goals" className="text-blue-600 font-semibold">
                         Create one
@@ -661,14 +708,16 @@ const Dashboard = () => {
                           (Number(g.saved) / Number(g.target)) * 100,
                         );
                         return (
-                          <div key={g.id} className="p-4 rounded-xl bg-gray-50">
+                          <div key={g.id} className={`p-4 rounded-xl ${inner}`}>
                             <div className="flex justify-between mb-2">
                               <span className="font-semibold">{g.title}</span>
                               <span className="text-sm font-bold text-green-600">
                                 {pct.toFixed(0)}%
                               </span>
                             </div>
-                            <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div
+                              className={`w-full h-2 rounded-full overflow-hidden ${dark ? "bg-gray-600" : "bg-gray-200"}`}
+                            >
                               <div
                                 className="h-full bg-green-500 rounded-full"
                                 style={{ width: `${pct}%` }}
@@ -681,12 +730,14 @@ const Dashboard = () => {
                   )}
                 </div>
 
-                <div className="bg-blue-50 rounded-xl p-5">
+                <div className={`${blueBox} rounded-xl p-5`}>
                   <p className="text-sm font-bold flex items-center gap-2">
                     <Lightbulb size={16} className="text-amber-500" /> Smart
                     Insight
                   </p>
-                  <p className="text-sm text-gray-600 mt-1">
+                  <p
+                    className={`text-sm mt-1 ${dark ? "text-gray-300" : "text-gray-600"}`}
+                  >
                     {expenses === 0
                       ? `No expenses in ${monthLabel}. Import your M-Pesa statement to get your first insight.`
                       : `In ${monthLabel}, your top spending category is ${topCat}. Check Transactions to see where you can save.`}
@@ -698,7 +749,9 @@ const Dashboard = () => {
         </main>
       </div>
 
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-white shadow z-50">
+      <div
+        className={`lg:hidden fixed bottom-0 left-0 right-0 h-16 shadow z-50 ${dark ? "bg-gray-800" : "bg-white"}`}
+      >
         <nav className="h-full flex items-center justify-around px-2">
           <Link
             to="/dashboard"
@@ -709,28 +762,28 @@ const Dashboard = () => {
           </Link>
           <Link
             to="/transactions"
-            className="flex flex-col items-center text-gray-500"
+            className={`flex flex-col items-center ${dark ? "text-gray-400" : "text-gray-500"}`}
           >
             <Receipt size={22} />
             <span className="text-[11px]">Money</span>
           </Link>
           <Link
             to="/budgets"
-            className="flex flex-col items-center text-gray-500"
+            className={`flex flex-col items-center ${dark ? "text-gray-400" : "text-gray-500"}`}
           >
             <Wallet size={22} />
             <span className="text-[11px]">Budgets</span>
           </Link>
           <Link
             to="/goals"
-            className="flex flex-col items-center text-gray-500"
+            className={`flex flex-col items-center ${dark ? "text-gray-400" : "text-gray-500"}`}
           >
             <Flag size={22} />
             <span className="text-[11px]">Goals</span>
           </Link>
           <Link
             to="/reports"
-            className="flex flex-col items-center text-gray-500"
+            className={`flex flex-col items-center ${dark ? "text-gray-400" : "text-gray-500"}`}
           >
             <BarChart3 size={22} />
             <span className="text-[11px]">Reports</span>
