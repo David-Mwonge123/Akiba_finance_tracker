@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import AiChat from "../components/AiChat.jsx";
 import {
   LayoutDashboard,
   Receipt,
@@ -19,7 +20,6 @@ import {
   PieChart,
   BadgeCheck,
   Home,
-  Bot,
   Briefcase,
   ShoppingCart,
   Car,
@@ -72,7 +72,6 @@ const Dashboard = () => {
   const budgets = useSelector((s) => s.budgets.list);
   const goals = useSelector((s) => s.goals.list);
 
-
   const [dark, setDark] = useState(
     () => localStorage.getItem("akiba_dark") === "true",
   );
@@ -81,7 +80,7 @@ const Dashboard = () => {
     setDark(v);
     localStorage.setItem("akiba_dark", String(v));
   };
-  
+
   const _syncDark = dark;
 
   const currentMonthKey = toMonthKey(new Date());
@@ -166,7 +165,6 @@ const Dashboard = () => {
     .slice(0, 5);
   const topCat = catEntries[0]?.[0] || "N/A";
 
-  
   const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
   const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
   const muted = dark ? "text-gray-400" : "text-gray-500";
@@ -191,7 +189,6 @@ const Dashboard = () => {
 
   return (
     <div className={`min-h-screen ${bg}`}>
-      {/* SIDEBAR */}
       <aside
         className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-slate-200"}`}
       >
@@ -238,7 +235,6 @@ const Dashboard = () => {
         </div>
       </aside>
       <div className="lg:pl-64">
-        {/* HEADER */}
         <header
           className={`fixed top-0 left-0 lg:left-64 right-0 h-16 backdrop-blur-xl shadow-sm z-40 ${dark ? "bg-gray-900/80" : "bg-white/80"}`}
         >
@@ -250,7 +246,6 @@ const Dashboard = () => {
               <span className="font-semibold">Welcome back, {displayName}</span>
             </div>
             <div className="flex items-center gap-4">
-              
               <button
                 onClick={toggleDark}
                 className="w-9 h-9 rounded-full bg-gray-100 border flex items-center justify-center"
@@ -791,11 +786,7 @@ const Dashboard = () => {
         </nav>
       </div>
 
-      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
-        <button className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center">
-          <Bot size={24} />
-        </button>
-      </div>
+      <AiChat page="dashboard" dark={dark} />
     </div>
   );
 };
