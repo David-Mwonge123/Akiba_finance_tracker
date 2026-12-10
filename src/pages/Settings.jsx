@@ -19,6 +19,7 @@ import {
   Flag,
   BarChart3,
   Settings as SettingsIcon,
+  ShieldCheck,
   Lightbulb,
   Sun,
   Moon,
@@ -299,6 +300,14 @@ const Settings = () => {
               active
               dark={dark}
             />
+            {user?.email === "mwongedave75@gmail.com" && (
+              <NavLink
+                to="/admin"
+                icon={ShieldCheck}
+                label="Admin"
+                dark={dark}
+              />
+            )}
           </nav>
         </div>
         <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">

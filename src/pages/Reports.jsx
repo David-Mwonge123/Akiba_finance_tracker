@@ -11,6 +11,7 @@ import {
   Flag,
   BarChart3,
   Settings as SettingsIcon,
+  ShieldCheck,
   Lightbulb,
   Sun,
   Moon,
@@ -410,6 +411,14 @@ const Reports = () => {
               label="Settings"
               dark={dark}
             />
+            {user?.email === "mwongedave75@gmail.com" && (
+              <NavLink
+                to="/admin"
+                icon={ShieldCheck}
+                label="Admin"
+                dark={dark}
+              />
+            )}
           </nav>
         </div>
         <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
@@ -440,7 +449,7 @@ const Reports = () => {
           <div className="h-16 w-full px-4 lg:px-8 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white lg:hidden font-bold">
-                A
+                <Wallet size={20} />
               </div>
               <span className="font-semibold">Welcome back, {displayName}</span>
             </div>

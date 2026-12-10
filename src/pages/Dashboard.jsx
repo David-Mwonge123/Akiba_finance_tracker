@@ -10,6 +10,7 @@ import {
   Flag,
   BarChart3,
   Settings as SettingsIcon,
+  ShieldCheck,
   Lightbulb,
   Sun,
   Moon,
@@ -211,6 +212,14 @@ const Dashboard = () => {
             <NavLink to="/goals" icon={Flag} label="Goals" />
             <NavLink to="/reports" icon={BarChart3} label="Reports" />
             <NavLink to="/settings" icon={SettingsIcon} label="Settings" />
+            {user?.email === "mwongedave75@gmail.com" && (
+              <NavLink
+                to="/admin"
+                icon={ShieldCheck}
+                label="Admin"
+                dark={dark}
+              />
+            )}
           </nav>
         </div>
         <div className="mx-4 p-4 rounded-xl bg-blue-100 text-blue-900">
