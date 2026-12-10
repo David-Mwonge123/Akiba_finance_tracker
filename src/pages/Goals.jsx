@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import AiChat from "../components/AiChat.jsx";
 import { getGoalProgress, getGoalStatus } from "../store/goalsSlice.js";
 import {
   addGoalToFirebase,
@@ -19,10 +20,8 @@ import {
   Sun,
   Moon,
   Home,
-  Bot,
   LogOut,
   X,
-  Send,
   Pencil,
   Trash2,
   Plus,
@@ -88,14 +87,6 @@ const Goals = () => {
     setDark(v);
     localStorage.setItem("akiba_dark", String(v));
   };
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInput, setChatInput] = useState("");
-  const [chatMessages, setChatMessages] = useState([
-    {
-      from: "bot",
-      text: "Hi! Ask me: which goal is closest, how much left for Emergency Fund, or how to save faster.",
-    },
-  ]);
   const [showCreate, setShowCreate] = useState(false);
   const [showAddMoney, setShowAddMoney] = useState(null);
   const [showWithdraw, setShowWithdraw] = useState(null);
@@ -272,34 +263,6 @@ const Goals = () => {
       }
     }
   };
-  const handleChatSend = (e) => {
-    e.preventDefault();
-    if (!chatInput.trim()) return;
-    const q = chatInput.toLowerCase();
-    let reply =
-      "Try: 'which goal is closest?', 'how much left for Emergency Fund?', or 'how to save faster'.";
-    if (q.includes("closest") || q.includes("next"))
-      reply = nextMilestone
-        ? `${nextMilestone.title} is closest — only KSh ${nextMilestone.remaining.toLocaleString()} left!`
-        : "All goals reached! Create a new one.";
-    else if (q.includes("left") || q.includes("remaining")) {
-      const g = enriched.find((x) =>
-        q.includes((x.title || "").toLowerCase().split(" ")[0]),
-      );
-      reply = g
-        ? `For ${g.title}: KSh ${g.remaining.toLocaleString()} left of KSh ${Number(g.target).toLocaleString()} (${g.pct}% done).`
-        : `Total remaining across all goals: KSh ${(totalTarget - totalSaved).toLocaleString()}.`;
-    } else if (q.includes("save") || q.includes("tip"))
-      reply = `You're at ${overallPct}% overall. Try auto-saving 10% of every M-Pesa income — you'd hit ${nextMilestone?.title || "your next goal"} faster.`;
-    else if (q.includes("balance"))
-      reply = `Your balance is KSh ${balance.toLocaleString()}. You have KSh ${totalSaved.toLocaleString()} saved across ${goals.length} goals.`;
-    setChatMessages([
-      ...chatMessages,
-      { from: "you", text: chatInput },
-      { from: "bot", text: reply },
-    ]);
-    setChatInput("");
-  };
   const bg = dark ? "bg-gray-900 text-white" : "bg-[#f7f9fb] text-gray-900";
   const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
   const input = dark
@@ -356,7 +319,7 @@ const Goals = () => {
               Smart Tip
             </span>
           </div>
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-blue-900">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
@@ -922,49 +885,7 @@ const Goals = () => {
           </div>
         </div>
       )}
-      {chatOpen && (
-        <div
-          className={`fixed bottom-24 right-6 z-50 w-[320px] max-w-[90vw] rounded-2xl shadow-2xl overflow-hidden ${dark ? "bg-gray-800" : "bg-white"}`}
-        >
-          <div className="bg-blue-600 text-white p-4 flex justify-between items-center">
-            <span className="font-bold flex items-center gap-2">
-              <Bot size={20} /> Akiba Assistant
-            </span>
-            <button onClick={() => setChatOpen(false)}>
-              <X size={20} />
-            </button>
-          </div>
-          <div className="h-64 overflow-y-auto p-3 space-y-2">
-            {chatMessages.map((m, i) => (
-              <div
-                key={i}
-                className={`p-2 rounded-lg text-sm max-w-[85%] ${m.from === "bot" ? "bg-gray-100 text-gray-800" : "bg-blue-600 text-white ml-auto"}`}
-              >
-                {m.text}
-              </div>
-            ))}
-          </div>
-          <form onSubmit={handleChatSend} className="flex p-2 gap-2 border-t">
-            <input
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask about goals..."
-              className={`flex-1 border rounded-lg px-3 py-2 text-sm ${input}`}
-            />
-            <button className="bg-blue-600 text-white p-2 rounded-lg">
-              <Send size={18} />
-            </button>
-          </form>
-        </div>
-      )}
-      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
-        <button
-          onClick={() => setChatOpen(!chatOpen)}
-          className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center"
-        >
-          <Bot size={24} />
-        </button>
-      </div>
+      <AiChat page="goals" dark={dark} />
     </div>
   );
 };
