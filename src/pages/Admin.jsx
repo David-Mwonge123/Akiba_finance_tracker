@@ -34,3 +34,5 @@ import {
   Inbox,
   ShieldCheck,
 } from "lucide-react";
+
+const ADMIN_EMAIL = "mwongedave75@gmail.com";
