@@ -2,9 +2,6 @@ import { Link } from "react-router-dom";
 import {
   Wallet,
   Menu,
-  User,
-  SlidersHorizontal,
-  RefreshCcw,
   Check,
   Upload,
   CheckCircle2,
@@ -14,16 +11,12 @@ import {
   Zap,
   CarTaxiFront,
   UtensilsCrossed,
-  Network,
-  Gauge,
   AlertTriangle,
   PiggyBank,
-  Flag,
   Calculator,
   Store,
-  Users,
-  Map,
-  Landmark,
+  Bot,
+  BarChart3,
 } from "lucide-react";
 
 const Features = () => {
@@ -72,7 +65,7 @@ const Features = () => {
               Login
             </Link>
             <Link
-              to="/register"
+              to="/signup"
               className="hidden sm:inline-flex bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-700"
             >
               Get Started
@@ -100,19 +93,19 @@ const Features = () => {
           <section className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6">
               <h2 className="text-3xl font-bold mt-2">
-                1. Click M-Pesa CSV & PDF Statement Import
+                1. M-Pesa CSV Statement Import
               </h2>
               <p className="text-gray-600 text-lg mt-4 leading-relaxed">
-                Download your standard monthly statement from Safaricom M-Pesa
-                app and drag-and-drop. Our local engine decrypts
-                password-protected statements locally in your browser — your
-                data never leaves your device unencrypted.
+                Download your statement from the Safaricom M-Pesa app as a CSV
+                file, then import it in Reports. Akiba shows you a preview
+                before anything is saved, and skips duplicates by receipt
+                number. Your data syncs to your private Firebase account.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
-                  "Instant statement parsing in under 3 seconds",
-                  "Full password decryption on device without sending your password to servers",
-                  "Deduplicates recurring entries and M-Pesa reversal transactions automatically",
+                  "CSV only — PDF statements are not supported yet",
+                  "Preview before import — you see exactly what will be added",
+                  "Duplicates skipped by M-Pesa receipt number",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -135,13 +128,13 @@ const Features = () => {
                         M-Pesa File Parser
                       </span>
                       <span className="text-xs text-gray-500">
-                        Safaricom e-Green Statement Format
+                        Safaricom CSV Statement Format
                       </span>
                     </div>
                   </div>
                   <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-semibold flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-blue-600" /> AKIBA
-                    Local
+                    + Firebase
                   </span>
                 </div>
                 <div className="p-6 bg-gray-50 rounded-xl flex flex-col items-center text-center gap-3">
@@ -153,12 +146,12 @@ const Features = () => {
                       statement_march_2026.csv
                     </div>
                     <div className="text-sm text-blue-600 font-medium">
-                      Uploaded | 142 transactions parsed
+                      Example | 142 transactions parsed
                     </div>
                   </div>
                   <div className="w-full max-w-sm">
                     <div className="flex justify-between text-xs text-gray-500 mb-1">
-                      <span>Decryption & Mapping</span>
+                      <span>Parsing & Categorization</span>
                       <span className="font-semibold text-blue-600">100%</span>
                     </div>
                     <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
@@ -176,8 +169,8 @@ const Features = () => {
                     <div className="font-bold text-red-600">KSh 84,210</div>
                   </div>
                   <div className="p-3 rounded-lg bg-gray-50">
-                    <div className="text-xs text-gray-500">Charges</div>
-                    <div className="font-bold">KSh 945</div>
+                    <div className="text-xs text-gray-500">Net Saved</div>
+                    <div className="font-bold">KSh 44,190</div>
                   </div>
                 </div>
               </div>
@@ -197,7 +190,7 @@ const Features = () => {
                     </span>
                   </div>
                   <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold flex items-center gap-1">
-                    <BadgeCheck size={16} /> 99.4% Accuracy
+                    <BadgeCheck size={16} /> Keyword-Based
                   </span>
                 </div>
                 <div className="space-y-2">
@@ -233,7 +226,7 @@ const Features = () => {
                       icon: UtensilsCrossed,
                       bg: "bg-red-100 text-red-600",
                       title: "Mama Oliech Restaurant",
-                      sub: "User Custom Paybill Rule #12",
+                      sub: "Example | You can edit category in Transactions",
                       amt: "-KSh 1,600",
                       tag: "Dining Out",
                       tagClass: "bg-blue-50 text-blue-600",
@@ -274,16 +267,17 @@ const Features = () => {
                 2. Kenyan Smart Auto-Categorization
               </h2>
               <p className="text-gray-600 text-lg mt-4 leading-relaxed">
-                Tired of finance apps marking everything as “Miscellaneous”? Our
-                app rules know over 10,000 Kenyan businesses, government
-                Paybills, and supermarkets.
+                Tired of finance apps marking everything as “Miscellaneous”?
+                Akiba uses keyword rules for Kenyan businesses, Paybills, and
+                supermarkets. If it guesses wrong, you can fix the category in
+                Transactions after import.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
                   "Recognizes Naivas, Quickmart, Carrefour, Chandarana as Food & Groceries",
-                  "Categorizes KPLC Prepaid/Postpaid, Nairobi Water, Zuku, and Safaricom Home Fibre as Utilities",
-                  "Tags Bolt, Uber, Little Cab, and Rubis/Total fueling as Transport",
-                  "Create your own custom Paybill & Till mapping rules anytime",
+                  "Categorizes KPLC Prepaid/Postpaid, Nairobi Water, Zuku, and Safaricom Airtime as Utilities / Transport",
+                  "Tags Bolt, Uber, Little Cab, and Shell / Total fueling as Transport",
+                  "Salary, Business Till / Paybill, and M-Pesa inflows auto-tagged as Income",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -299,18 +293,18 @@ const Features = () => {
           <section className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6">
               <h2 className="text-3xl font-bold mt-2">
-                3. Budget Progress with Safe Daily Allowance
+                3. Monthly Budgets with Progress & Alerts
               </h2>
               <p className="text-gray-600 text-lg mt-4 leading-relaxed">
-                Budgets shouldn't feel like punishment. Set your monthly targets
-                and let Akiba calculate how much you can comfortably spend per
-                day to make your salary last until the 25th.
+                Budgets shouldn't feel like punishment. Set a monthly target per
+                category, and Akiba shows spent / remaining, % used, and Over
+                Budget warnings. Budgets reset on the 1st of each month.
               </p>
               <ul className="mt-6 space-y-3">
                 {[
-                  "Dynamic Daily Safe Spend calculation (e.g. “You can spend KSh 1,450 today”)",
-                  "Weekend vs Weekday burn rate warnings to keep enjoyment under control",
-                  "Salary cycle alignment: set payday to 25th or end of month",
+                  "One budget per category per month — no duplicates",
+                  "Over Budget (100%+) and Warning (80%+) alerts",
+                  "Payday setting saved in Settings (20th / 25th / 28th / 1st) for future payday-based cycles",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -326,10 +320,10 @@ const Features = () => {
                 <div className="flex items-center justify-between pb-4">
                   <div>
                     <span className="font-semibold block">
-                      Cycle: 25 Feb - 24 Mar
+                      Example: March 2026
                     </span>
                     <span className="text-xs text-gray-500">
-                      9 days left until Payday
+                      Monthly budgets — reset on the 1st
                     </span>
                   </div>
                   <span className="px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-xs font-semibold">
@@ -339,13 +333,13 @@ const Features = () => {
                 <div className="p-6 bg-gray-50 rounded-xl flex items-center justify-between">
                   <div>
                     <div className="text-xs text-gray-500 font-medium">
-                      Daily Safe Spend
+                      Food Budget Remaining
                     </div>
                     <div className="text-3xl text-blue-600 font-bold mt-1">
-                      KSh 1,850
+                      KSh 8,000
                     </div>
                     <div className="text-xs text-gray-500 mt-1">
-                      Remaining budget: KSh 16,650
+                      Spent: KSh 17,000 of KSh 25,000
                     </div>
                   </div>
                   <div className="relative w-24 h-24 flex items-center justify-center">
@@ -362,13 +356,13 @@ const Features = () => {
                         d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                         fill="none"
                         stroke="currentColor"
-                        strokeDasharray="64, 100"
+                        strokeDasharray="68, 100"
                         strokeLinecap="round"
                         strokeWidth="3.5"
                       />
                     </svg>
                     <div className="absolute flex flex-col items-center">
-                      <span className="text-sm font-bold">64%</span>
+                      <span className="text-sm font-bold">68%</span>
                       <span className="text-[10px] text-gray-500 uppercase">
                         Used
                       </span>
@@ -427,7 +421,7 @@ const Features = () => {
                         Kitengela Land & Emergency Fund
                       </span>
                       <span className="text-xs text-gray-500">
-                        Target: KSh 150,000 | Due Dec 2026
+                        Example: Target KSh 150,000 | Due Dec 2026
                       </span>
                     </div>
                   </div>
@@ -452,8 +446,8 @@ const Features = () => {
                 <div className="p-3 rounded-lg bg-blue-50 flex items-center gap-3 mt-4">
                   <Calculator size={20} className="text-blue-600 shrink-0" />
                   <span className="text-sm">
-                    Save just <strong>KSh 150/day</strong> through auto-sweep
-                    and collect <strong>KSh 54,000</strong> over 12 months.
+                    Top up or withdraw manually in Goals. Progress, % done, and
+                    remaining amount update instantly.
                   </span>
                 </div>
               </div>
@@ -467,9 +461,9 @@ const Features = () => {
               </p>
               <ul className="mt-6 space-y-3">
                 {[
-                  "Goal milestone targets with estimated completion dates",
-                  "M-Pesa Auto-Save calculator: shows how saving KSh 150/day adds up to KSh 54,000/year",
-                  "Celebratory visual checkpoints when you hit 50%, 75%, and 100%",
+                  "Create a goal with target, already saved, deadline, and colour",
+                  "Top up (add money) or withdraw manually — no auto-sweep yet",
+                  "Progress %, remaining amount, and status shown on Dashboard + Goals",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <span className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -494,7 +488,7 @@ const Features = () => {
               </h3>
               <p className="text-gray-600 mt-2">
                 From quick kibanda lunches, matatu fares, and KPLC tokens to
-                Chama contributions and weekend getaways in Naivasha.
+                weekend getaways in Naivasha.
               </p>
             </div>
             <div className="grid md:grid-cols-3 gap-6">
@@ -506,30 +500,30 @@ const Features = () => {
                   Groceries & Small Vendors
                 </div>
                 <p className="text-sm text-gray-500">
-                  Instant recognition for small Till numbers and neighborhood
-                  green grocers without manual entry friction.
+                  Naivas, Quickmart, Carrefour and Till numbers auto-tagged as
+                  Food. Fix the category in Transactions if needed.
                 </p>
               </div>
               <div>
                 <div className="h-32 rounded-lg bg-blue-50 flex items-center justify-center">
-                  <Users size={48} className="text-blue-600" />
+                  <Bot size={48} className="text-blue-600" />
                 </div>
-                <div className="font-semibold mt-3">Chama & Sacco Tracking</div>
+                <div className="font-semibold mt-3">AI Assistant (Gemini)</div>
                 <p className="text-sm text-gray-500">
-                  Keep joint group payouts, monthly contributions, and welfare
-                  shares distinct from daily pocket money.
+                  Ask “Which budget is over?” or “How much left for Food?” — it
+                  answers from your real data, on every page. “Add lunch 500”
+                  asks for Confirm before saving.
                 </p>
               </div>
               <div>
                 <div className="h-32 rounded-lg bg-amber-50 flex items-center justify-center">
-                  <Map size={48} className="text-amber-600" />
+                  <BarChart3 size={48} className="text-amber-600" />
                 </div>
-                <div className="font-semibold mt-3">
-                  Weekend Getaways & Road Trips
-                </div>
+                <div className="font-semibold mt-3">Reports & KRA Export</div>
                 <p className="text-sm text-gray-500">
-                  Track toll stations, fueling stops at Rubis or Total, and
-                  dining during trips without breaking your monthly baseline.
+                  Last 3 / 6 / 12 months, This Month, All Time. Monthly
+                  cash-flow chart, category breakdown, and Export CSV for KRA /
+                  audit in Reports + Settings.
                 </p>
               </div>
             </div>
@@ -543,13 +537,13 @@ const Features = () => {
                 Experience smarter Kenyan budgeting today. Free to start.
               </h3>
               <p className="text-blue-100 mt-2">
-                Join over 15,000 Kenyans taking full charge of their M-Pesa
-                statements and daily cashflow in Kenyan Shillings.
+                Take full charge of your M-Pesa statements and daily cashflow in
+                Kenyan Shillings. Create an account and try it free.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
               <Link
-                to="/register"
+                to="/signup"
                 className="px-6 py-3 rounded-lg bg-white text-blue-600 font-semibold hover:bg-gray-100 flex items-center gap-2"
               >
                 Get Started
@@ -578,18 +572,22 @@ const Features = () => {
             <h4 className="font-bold">Product</h4>
             <ul className="text-sm text-gray-600 space-y-1 mt-2">
               <li>
-                <a href="#features">Features</a>
+                <Link to="/features">Features</Link>
               </li>
               <li>
-                <a href="#how">How It Works</a>
+                <Link to="/how-it-works">How It Works</Link>
               </li>
             </ul>
           </div>
           <div>
             <h4 className="font-bold">Company</h4>
             <ul className="text-sm text-gray-600 space-y-1 mt-2">
-              <li>About Us</li>
-              <li>Contact</li>
+              <li>
+                <Link to="/about">About Us</Link>
+              </li>
+              <li>
+                <Link to="/contact">Contact</Link>
+              </li>
             </ul>
           </div>
         </div>
