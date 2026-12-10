@@ -3,6 +3,15 @@ import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
+  doc,
+  getDoc,
+  setDoc,
+  collection,
+  getDocs,
+  deleteDoc,
+} from "firebase/firestore";
+import { db } from "../firebase.js";
+import {
   LayoutDashboard,
   Receipt,
   Wallet,
@@ -42,7 +51,7 @@ const Toggle = ({ checked, onChange }) => (
   <button
     type="button"
     onClick={() => onChange(!checked)}
-    className={`w-11 h-6 rounded-full relative shrink-0 transition-colors ${checked ? "bg-blue-600" : "bg-slate-300"}`}
+    className={`w-11 h-6 rounded-full relative shrink-0 transition-colors ${checked ? "bg-blue-600" : "bg-gray-300"}`}
   >
     <span
       className={`absolute top-[2px] h-5 w-5 rounded-full bg-white transition-all ${checked ? "left-[22px]" : "left-[2px]"}`}
@@ -66,7 +75,8 @@ const DEFAULT_SETTINGS = {
 
 const Settings = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, updateDisplayName } = useAuth();
+  const uid = user?.uid;
   const transactions = useSelector((s) => s.transactions?.list || []);
 
   const [dark, setDark] = useState(
@@ -94,23 +104,36 @@ const Settings = () => {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [editName, setEditName] = useState("");
   const [editPhone, setEditPhone] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("akiba_settings");
-      const parsed = raw
-        ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }
-        : DEFAULT_SETTINGS;
+    if (!uid) return;
+    const load = async () => {
+      try {
+        const ref = doc(db, "users", uid, "settings", "main");
+        const snap = await getDoc(ref);
+        let parsed = { ...DEFAULT_SETTINGS };
+        if (snap.exists()) {
+          parsed = { ...DEFAULT_SETTINGS, ...snap.data() };
+        }
+        if (!parsed.displayName) parsed.displayName = user?.displayName || "";
+        if (!parsed.phone) parsed.phone = user?.phoneNumber || "";
+        if (
+          !parsed.mpesaNumber ||
+          parsed.mpesaNumber === DEFAULT_SETTINGS.mpesaNumber
+        ) {
+          parsed.mpesaNumber = user?.phoneNumber || parsed.mpesaNumber;
+        }
+        setSettings(parsed);
+        setSavedSettings(parsed);
+      } catch (e) {
+        console.error("load settings", e);
+      }
+    };
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid]);
 
-      if (!parsed.displayName) parsed.displayName = user?.displayName || "";
-      if (!parsed.phone) parsed.phone = user?.phoneNumber || "";
-      setSettings(parsed);
-      setSavedSettings(parsed);
-    } catch {
-      setSettings(DEFAULT_SETTINGS);
-      setSavedSettings(DEFAULT_SETTINGS);
-    }
-  }, []);
   const incomeAll = transactions
     .filter((t) => t.type === "income")
     .reduce((s, t) => s + Number(t.amount), 0);
@@ -133,12 +156,27 @@ const Settings = () => {
   };
   const update = (key, val) => setSettings((s) => ({ ...s, [key]: val }));
   const isDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
-  const saveChanges = () => {
-    localStorage.setItem("akiba_settings", JSON.stringify(settings));
-    setSavedSettings(settings);
-    showToast(
-      "Settings Saved — Kenyan financial integrations and preferences synchronized.",
-    );
+
+  // Save settings to Firebase
+  const saveChanges = async () => {
+    if (!uid) return;
+    setSaving(true);
+    try {
+      await setDoc(doc(db, "users", uid, "settings", "main"), settings, {
+        merge: true,
+      });
+      // If name changed here, also update real profile
+      if (settings.displayName && settings.displayName !== user?.displayName) {
+        await updateDisplayName(settings.displayName);
+      }
+      setSavedSettings(settings);
+      showToast("Settings Saved — preferences synchronized to Firebase.");
+    } catch (e) {
+      console.error(e);
+      showToast("Could not save. Check internet and try again.");
+    } finally {
+      setSaving(false);
+    }
   };
   const discardChanges = () => {
     setSettings(savedSettings);
@@ -146,23 +184,42 @@ const Settings = () => {
   };
 
   const openEditProfile = () => {
-    setEditName(settings.displayName || "");
-    setEditPhone(settings.mpesaNumber || "");
+    setEditName(settings.displayName || user?.displayName || "");
+    setEditPhone(settings.mpesaNumber || user?.phoneNumber || "");
     setShowEditProfile(true);
   };
-  const saveProfile = (e) => {
+
+
+  const saveProfile = async (e) => {
     e.preventDefault();
+    if (!uid) return;
     const next = {
       ...settings,
       displayName: editName.trim(),
       mpesaNumber: editPhone.trim(),
       phone: editPhone.trim(),
     };
-    setSettings(next);
-    localStorage.setItem("akiba_settings", JSON.stringify(next));
-    setSavedSettings(next);
-    setShowEditProfile(false);
-    showToast("Profile updated.");
+    try {
+      if (next.displayName && next.displayName !== user?.displayName) {
+        await updateDisplayName(next.displayName);
+      }
+      await setDoc(doc(db, "users", uid, "settings", "main"), next, {
+        merge: true,
+      });
+      
+      await setDoc(
+        doc(db, "users", uid),
+        { phoneNumber: next.phone },
+        { merge: true },
+      );
+      setSettings(next);
+      setSavedSettings(next);
+      setShowEditProfile(false);
+      showToast("Profile updated — name changed everywhere.");
+    } catch (err) {
+      console.error(err);
+      showToast("Could not update profile. Try again.");
+    }
   };
   const exportCSV = () => {
     const header = "Date,Title,Category,Method,Type,Amount,Note\n";
@@ -180,16 +237,25 @@ const Settings = () => {
     a.click();
     showToast(`Exported ${transactions.length} transactions for KRA / audit.`);
   };
-  const clearAllData = () => {
-    [
-      "finance_tracker_transactions",
-      "finance_tracker_budgets",
-      "finance_tracker_goals",
-      "akiba_settings",
-    ].forEach((k) => localStorage.removeItem(k));
-    setShowClearConfirm(false);
-    showToast("All local data cleared. Refresh to start fresh.");
-    setTimeout(() => window.location.reload(), 1200);
+
+  
+  const clearAllData = async () => {
+    if (!uid) return;
+    try {
+      for (const col of ["transactions", "budgets", "goals"]) {
+        const snap = await getDocs(collection(db, "users", uid, col));
+        for (const d of snap.docs) {
+          await deleteDoc(d.ref);
+        }
+      }
+      await setDoc(doc(db, "users", uid, "settings", "main"), DEFAULT_SETTINGS);
+      setShowClearConfirm(false);
+      showToast("All Firebase data cleared. Refresh to start fresh.");
+      setTimeout(() => window.location.reload(), 1200);
+    } catch (e) {
+      console.error(e);
+      showToast("Could not clear. Try again.");
+    }
   };
   const handleChatSend = (e) => {
     e.preventDefault();
@@ -212,17 +278,25 @@ const Settings = () => {
     ]);
     setChatInput("");
   };
-  const bg = dark ? "bg-gray-900 text-white" : "bg-[#f7f9fb] text-gray-900";
+
+  
+  const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
   const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
   const input = dark
     ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400"
     : "bg-white border-gray-200 text-gray-900";
   const muted = dark ? "text-gray-400" : "text-gray-500";
+  
+  const inner = dark ? "bg-gray-700 text-white" : "bg-white text-gray-900";
+  const innerBorder = dark ? "border-gray-600" : "border-gray-200";
+  const innerBlue = dark
+    ? "bg-blue-900/30 border-blue-800"
+    : "bg-blue-50 border-blue-100";
 
   return (
     <div className={`min-h-screen ${bg}`}>
       <aside
-        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-slate-200"}`}
+        className={`hidden lg:flex fixed left-0 top-0 h-full w-64 z-50 flex-col justify-between py-6 shadow-sm border-r ${dark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"}`}
       >
         <div>
           <div className="px-6 mb-8 flex items-center gap-3">
@@ -268,7 +342,7 @@ const Settings = () => {
               Smart Tip
             </span>
           </div>
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-blue-900">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
@@ -284,7 +358,7 @@ const Settings = () => {
       </aside>
       <div className="lg:pl-64">
         <header
-          className={`fixed top-0 left-0 lg:left-64 right-0 h-16 backdrop-blur-xl shadow-sm z-40 border-b ${dark ? "bg-gray-900/80 border-gray-700" : "bg-white/90 border-slate-200"}`}
+          className={`fixed top-0 left-0 lg:left-64 right-0 h-16 backdrop-blur-xl shadow-sm z-40 ${dark ? "bg-gray-900/80" : "bg-white/80"}`}
         >
           <div className="h-16 w-full px-4 lg:px-8 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -294,26 +368,18 @@ const Settings = () => {
               <span className="font-semibold">Welcome back, {displayName}</span>
             </div>
             <div className="flex items-center gap-4">
-              <div className="flex items-center p-1 rounded-full border bg-white shadow-sm text-xs font-semibold">
-                <button
-                  onClick={() => {
-                    setDark(true);
-                    localStorage.setItem("akiba_dark", "true");
-                  }}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${dark ? "bg-blue-600 text-white" : "text-slate-500 hover:bg-slate-100"}`}
-                >
-                  <Moon size={18} />
-                </button>
-                <button
-                  onClick={() => {
-                    setDark(false);
-                    localStorage.setItem("akiba_dark", "false");
-                  }}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center ${!dark ? "bg-blue-600 text-white" : "text-slate-500 hover:bg-slate-100"}`}
-                >
-                  <Sun size={18} className={!dark ? "text-amber-300" : ""} />
-                </button>
-              </div>
+              
+              <button
+                onClick={toggleDark}
+                className="w-9 h-9 rounded-full bg-gray-100 border flex items-center justify-center"
+                title="Toggle dark mode"
+              >
+                {dark ? (
+                  <Moon size={18} className="text-blue-600" />
+                ) : (
+                  <Sun size={18} className="text-blue-600" />
+                )}
+              </button>
               <div className="text-right hidden sm:block">
                 <span className={`block text-[11px] ${muted}`}>
                   Total Balance
@@ -334,7 +400,7 @@ const Settings = () => {
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] uppercase tracking-wider text-emerald-600 font-bold">
+                  <span className="text-[11px] uppercase tracking-wider text-green-600 font-bold">
                     Fintech Vault Security
                   </span>
                 </div>
@@ -351,16 +417,17 @@ const Settings = () => {
                 <button
                   onClick={discardChanges}
                   disabled={!isDirty}
-                  className="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium shadow-sm disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium shadow-sm disabled:opacity-50"
                 >
                   Discard Changes
                 </button>
                 <button
                   onClick={saveChanges}
-                  className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-blue-600 text-white font-medium shadow-md hover:bg-blue-700"
+                  disabled={saving}
+                  className="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-blue-600 text-white font-medium shadow-md hover:bg-blue-700 disabled:opacity-50"
                 >
                   <CheckCircle2 size={18} />
-                  <span>Save Changes</span>
+                  <span>{saving ? "Saving..." : "Save Changes"}</span>
                 </button>
               </div>
             </div>
@@ -374,9 +441,9 @@ const Settings = () => {
                 <section
                   className={`${card} rounded-xl border p-6 shadow-sm space-y-5`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-100 dark:border-gray-700">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-gray-100 dark:border-gray-700">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center font-bold text-lg">
+                      <div className="w-12 h-12 rounded-xl bg-green-50 text-green-700 border border-green-200 flex items-center justify-center font-bold text-lg">
                         MP
                       </div>
                       <div>
@@ -384,14 +451,13 @@ const Settings = () => {
                           <h2 className="text-xl font-bold">
                             M-Pesa Express & Daraja
                           </h2>
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />{" "}
+                          <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-[11px] font-semibold flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />{" "}
                             Live Sync
                           </span>
                         </div>
                         <p className={`text-sm ${muted}`}>
-                          Linked [entity-Safaricom¦canonical_name=Safaricom]
-                          Line:{" "}
+                          Linked Safaricom Line:{" "}
                           <strong className="font-mono">
                             {settings.mpesaNumber}
                           </strong>
@@ -405,7 +471,7 @@ const Settings = () => {
                             "Syncing M-Pesa… Import a CSV in Reports to pull your latest statement.",
                           )
                         }
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-medium text-sm"
+                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-green-50 text-green-700 border border-green-200 hover:bg-green-100 font-medium text-sm"
                       >
                         <Smartphone size={16} />
                         <span>Sync Now</span>
@@ -445,7 +511,7 @@ const Settings = () => {
                       ].map((t) => (
                         <div
                           key={t.key}
-                          className="p-3.5 rounded-xl bg-slate-50 dark:bg-gray-200 border border-slate-200 dark:border-gray-600 flex items-start justify-between gap-3"
+                          className={`p-3.5 rounded-xl ${inner} border ${innerBorder} flex items-start justify-between gap-3`}
                         >
                           <div>
                             <p className="font-semibold text-sm">{t.title}</p>
@@ -459,17 +525,19 @@ const Settings = () => {
                       ))}
                     </div>
                   </div>
-                  <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900 space-y-3">
+                  <div
+                    className={`p-4 rounded-xl ${innerBlue} border space-y-3`}
+                  >
                     <div className="flex items-center justify-between">
                       <h4 className="font-bold">
-                        Auto-Categorized Paybills &amp; Tills
+                        Auto-Categorized Paybills & Tills
                       </h4>
                       <span className="text-xs text-blue-600 font-semibold">
                         Used by Reports Import
                       </span>
                     </div>
                     <p className={`text-sm ${muted}`}>
-                      Incoming &amp; outgoing M-Pesa receipts are parsed to
+                      Incoming & outgoing M-Pesa receipts are parsed to
                       matching budgets:
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -481,7 +549,7 @@ const Settings = () => {
                       ].map((r) => (
                         <span
                           key={r}
-                          className="inline-flex items-center px-3 py-1 rounded-full bg-white dark:bg-gray-200 border border-slate-200 dark:border-gray-600 text-xs font-semibold shadow-sm"
+                          className={`inline-flex items-center px-3 py-1 rounded-full ${inner} border ${innerBorder} text-xs font-semibold shadow-sm`}
                         >
                           {r}
                         </span>
@@ -496,7 +564,9 @@ const Settings = () => {
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-200 border flex items-center justify-between">
+                      <div
+                        className={`p-3.5 rounded-lg ${inner} border ${innerBorder} flex items-center justify-between`}
+                      >
                         <div className="flex items-center gap-2.5">
                           <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
                             NCBA
@@ -508,13 +578,15 @@ const Settings = () => {
                             </p>
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-[11px] font-semibold">
                           Connected
                         </span>
                       </div>
-                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-200 border flex items-center justify-between">
+                      <div
+                        className={`p-3.5 rounded-lg ${inner} border ${innerBorder} flex items-center justify-between`}
+                      >
                         <div className="flex items-center gap-2.5">
-                          <div className="w-9 h-9 rounded-lg bg-slate-200 text-slate-800 flex items-center justify-center font-bold text-xs">
+                          <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs">
                             SS
                           </div>
                           <div>
@@ -524,7 +596,7 @@ const Settings = () => {
                             </p>
                           </div>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-green-50 text-green-700 border border-green-200 text-[11px] font-semibold">
                           Auto-Sweep
                         </span>
                       </div>
@@ -541,12 +613,14 @@ const Settings = () => {
                     </div>
                     <button
                       onClick={openEditProfile}
-                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 shadow-sm flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-sm font-semibold hover:bg-gray-50 shadow-sm flex items-center gap-1"
                     >
                       <Pencil size={14} /> Edit Profile
                     </button>
                   </div>
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50 dark:bg-gray-200 border">
+                  <div
+                    className={`flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-3.5 rounded-xl ${inner} border ${innerBorder}`}
+                  >
                     <div className="flex items-center gap-3.5">
                       <div className="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-sm ring-2 ring-blue-300">
                         {displayName.charAt(0).toUpperCase()}
@@ -560,12 +634,12 @@ const Settings = () => {
                         <p className={`text-sm ${muted}`}>
                           {user?.email || "mwonge@gmail.com"}
                         </p>
-                        <p className="text-xs text-emerald-600 font-semibold">
+                        <p className="text-xs text-green-600 font-semibold">
                           {settings.mpesaNumber} | Nairobi, Kenya
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 sm:border-l sm:border-slate-200 sm:pl-4">
+                    <div className="flex items-center gap-2 sm:border-l sm:border-gray-200 sm:pl-4">
                       <div className="w-7 h-7 rounded bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs">
                         KES
                       </div>
@@ -589,7 +663,7 @@ const Settings = () => {
                       <h2 className="text-xl font-semibold">Quick Security</h2>
                     </div>
                   </div>
-                  <div className="space-y-3 divide-y divide-slate-100 dark:divide-gray-700">
+                  <div className="space-y-3 divide-y divide-gray-100 dark:divide-gray-700">
                     <div className="flex items-center justify-between pt-1">
                       <div className="pr-3">
                         <p className="font-semibold">
@@ -619,7 +693,7 @@ const Settings = () => {
                             "PIN change is a demo in this version — your PIN is stored locally and never sent to a server.",
                           )
                         }
-                        className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-xs border shrink-0"
+                        className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 font-semibold text-xs border shrink-0"
                       >
                         Change PIN
                       </button>
@@ -644,7 +718,7 @@ const Settings = () => {
                   className={`${card} rounded-xl border p-6 shadow-sm space-y-4`}
                 >
                   <div className="flex items-center gap-2">
-                    <Calendar size={22} className="text-emerald-600" />
+                    <Calendar size={22} className="text-green-600" />
                     <h2 className="text-xl font-semibold">
                       Salary & Chama Cycles
                     </h2>
@@ -681,7 +755,9 @@ const Settings = () => {
                         version's payday-based reset.
                       </p>
                     </div>
-                    <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-gray-100 border flex items-center justify-between gap-3">
+                    <div
+                      className={`p-3.5 rounded-lg ${inner} border ${innerBorder} flex items-center justify-between gap-3`}
+                    >
                       <div>
                         <p className="font-semibold text-sm">
                           Chama Merry-Go-Round Alert
@@ -695,9 +771,11 @@ const Settings = () => {
                         onChange={(v) => update("chamaAlert", v)}
                       />
                     </div>
-                    <div className="p-3 rounded-lg bg-slate-50 dark:bg-gray-100 border flex items-center justify-between text-xs">
+                    <div
+                      className={`p-3 rounded-lg ${inner} border ${innerBorder} flex items-center justify-between text-xs`}
+                    >
                       <span>East Africa Time (EAT - UTC+3)</span>
-                      <span className="text-emerald-600 font-semibold">
+                      <span className="text-green-600 font-semibold">
                         Standard Format (DD/MM/YYYY)
                       </span>
                     </div>
@@ -708,7 +786,7 @@ const Settings = () => {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5">
-                      <Download size={18} className="text-rose-700" />
+                      <Download size={18} className="text-red-700" />
                       <h3 className="font-bold">KRA Tax & M-Pesa CSV Export</h3>
                     </div>
                     <p className={`text-sm ${muted}`}>
@@ -718,7 +796,7 @@ const Settings = () => {
                   </div>
                   <button
                     onClick={exportCSV}
-                    className="px-4 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold text-sm hover:bg-rose-100 shrink-0 flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200 font-semibold text-sm hover:bg-red-100 shrink-0 flex items-center gap-1.5"
                   >
                     <Download size={16} />
                     <span>Export CSV</span>
@@ -735,7 +813,7 @@ const Settings = () => {
                   </div>
                   <p className={`text-sm ${muted}`}>
                     Clears all Transactions, Budgets, Goals and Settings stored
-                    in this browser.
+                    in Firebase for this account.
                   </p>
                   <button
                     onClick={() => setShowClearConfirm(true)}
@@ -868,12 +946,10 @@ const Settings = () => {
       {showClearConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
           <div className={`${card} rounded-2xl shadow-xl w-full max-w-md p-6`}>
-            <h3 className="text-xl font-semibold mb-2">
-              Clear all local data?
-            </h3>
+            <h3 className="text-xl font-semibold mb-2">Clear all data?</h3>
             <p className={`text-sm ${muted} mb-4`}>
-              This deletes every transaction, budget, goal and setting in this
-              browser. This cannot be undone.
+              This deletes every transaction, budget, goal and setting in
+              Firebase for this account. This cannot be undone.
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -894,10 +970,10 @@ const Settings = () => {
       )}
       {toast && (
         <div className="fixed bottom-24 lg:bottom-6 right-6 bg-gray-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-3 z-50">
-          <CheckCircle2 size={24} className="text-emerald-400" />
+          <CheckCircle2 size={24} className="text-green-400" />
           <div>
             <p className="font-bold text-sm">Settings Saved</p>
-            <p className="text-xs text-slate-300">{toast}</p>
+            <p className="text-xs text-gray-300">{toast}</p>
           </div>
         </div>
       )}
