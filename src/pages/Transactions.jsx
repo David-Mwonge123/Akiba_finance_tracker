@@ -1,13 +1,12 @@
 import { useState, useMemo } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import {
-  addTransaction,
-  deleteTransaction,
-  editTransaction,
-  addCustomCategory,
-} from "../store/transactionsSlice.js";
+  addTransactionToFirebase,
+  updateTransactionInFirebase,
+  deleteTransactionFromFirebase,
+} from "../services/transactionsService.js";
 import {
   LayoutDashboard,
   Receipt,
@@ -46,7 +45,6 @@ const NavLink = ({ to, icon: Icon, label, active, dark }) => (
   </Link>
 );
 
-// Helpers for month
 const toMonthKey = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 const monthLabel = (key) => {
@@ -64,15 +62,15 @@ const shiftMonthKey = (key, delta) => {
 };
 
 const Transactions = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const uid = user?.uid;
   const transactions = useSelector((s) => s.transactions.list);
+  const loaded = useSelector((s) => s.transactions.loaded);
   const customCategories = useSelector(
     (s) => s.transactions.customCategories || [],
   );
 
-  // Dark mode
   const [dark, setDark] = useState(
     () => localStorage.getItem("akiba_dark") === "true",
   );
@@ -82,7 +80,6 @@ const Transactions = () => {
     localStorage.setItem("akiba_dark", String(v));
   };
 
-  // Chatbot
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState([
@@ -92,7 +89,6 @@ const Transactions = () => {
     },
   ]);
 
-  // Form
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [type, setType] = useState("expense");
@@ -103,8 +99,8 @@ const Transactions = () => {
   const [note, setNote] = useState("");
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  // Filters
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterCategory, setFilterCategory] = useState("all");
@@ -130,13 +126,11 @@ const Transactions = () => {
 
   const ALL_CATEGORIES = [...BASE_CATEGORIES, ...customCategories, "Other"];
 
-
   const monthTransactions = useMemo(
     () => transactions.filter((t) => (t.date || "").startsWith(selectedMonth)),
     [transactions, selectedMonth],
   );
 
-  
   const income = monthTransactions
     .filter((t) => t.type === "income")
     .reduce((s, t) => s + Number(t.amount), 0);
@@ -200,10 +194,10 @@ const Transactions = () => {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-
+    if (!uid) return setError("You must be logged in.");
     if (!title.trim()) return setError("Please enter a title.");
     if (!amount || Number(amount) <= 0)
       return setError("Amount must be greater than 0.");
@@ -218,7 +212,6 @@ const Transactions = () => {
           "You chose Other — please type your category (e.g. Church, School Fees).",
         );
       finalCategory = customCategory.trim();
-      dispatch(addCustomCategory(finalCategory));
     }
     const data = {
       title: title.trim(),
@@ -229,10 +222,20 @@ const Transactions = () => {
       date,
       note: note.trim(),
     };
-    if (editingId) dispatch(editTransaction({ ...data, id: editingId }));
-    else dispatch(addTransaction({ ...data, id: Date.now().toString() }));
-    resetForm();
-    setSelectedMonth((date || "").slice(0, 7));
+    setSaving(true);
+    try {
+      if (editingId) await updateTransactionInFirebase(uid, editingId, data);
+      else await addTransactionToFirebase(uid, data);
+      resetForm();
+      setSelectedMonth((date || "").slice(0, 7));
+    } catch (err) {
+      console.error(err);
+      setError(
+        "Could not save to Firebase. Check your internet and try again.",
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleEdit = (t) => {
@@ -240,7 +243,6 @@ const Transactions = () => {
     setTitle(t.title);
     setAmount(t.amount);
     setType(t.type);
-
     if (
       BASE_CATEGORIES.includes(t.category) ||
       customCategories.includes(t.category)
@@ -257,9 +259,16 @@ const Transactions = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm("Delete this transaction? This cannot be undone."))
-      dispatch(deleteTransaction(id));
+  const handleDelete = async (id) => {
+    if (!uid) return;
+    if (window.confirm("Delete this transaction? This cannot be undone.")) {
+      try {
+        await deleteTransactionFromFirebase(uid, id);
+      } catch (err) {
+        console.error(err);
+        alert("Could not delete. Try again.");
+      }
+    }
   };
 
   const exportCSV = () => {
@@ -443,14 +452,20 @@ const Transactions = () => {
 
         <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8">
           <div className="flex flex-col gap-6 py-6">
-            {/* MONTH BAR */}
+            {!loaded && (
+              <p
+                className={`${card} p-4 rounded-xl text-center text-sm ${muted}`}
+              >
+                Loading your transactions from Firebase...
+              </p>
+            )}
             <div
               className={`${card} rounded-xl p-4 shadow-sm flex items-center justify-between gap-3 flex-wrap`}
             >
               <div className="flex items-center gap-2">
                 <button
                   onClick={goPrevMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center"
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center"
                   title="Previous month"
                 >
                   <ChevronLeft size={20} />
@@ -466,7 +481,7 @@ const Transactions = () => {
                 <button
                   onClick={goNextMonth}
                   disabled={isCurrentMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center disabled:opacity-40"
+                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center disabled:opacity-40"
                   title={
                     isCurrentMonth
                       ? "You are on the current month"
@@ -550,7 +565,6 @@ const Transactions = () => {
               </div>
             </section>
 
-            {/* FORM */}
             <form
               onSubmit={handleSubmit}
               className={`${card} p-4 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3`}
@@ -597,7 +611,6 @@ const Transactions = () => {
                   </option>
                 ))}
               </select>
-
               {category === "Other" && (
                 <input
                   value={customCategory}
@@ -633,9 +646,14 @@ const Transactions = () => {
               />
               <button
                 type="submit"
-                className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold"
+                disabled={saving}
+                className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold disabled:opacity-50"
               >
-                {editingId ? "Save Changes" : "+ Add Transaction"}
+                {saving
+                  ? "Saving..."
+                  : editingId
+                    ? "Save Changes"
+                    : "+ Add Transaction"}
               </button>
               {editingId && (
                 <button
@@ -648,7 +666,6 @@ const Transactions = () => {
               )}
             </form>
 
-            {/* FILTERS */}
             <div
               className={`${card} p-4 rounded-xl shadow-sm grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3`}
             >
@@ -742,12 +759,12 @@ const Transactions = () => {
               </div>
             </div>
 
-            {/* LIST */}
             <div className={`${card} rounded-xl shadow-sm`}>
               {filtered.length === 0 ? (
                 <p className={`p-8 text-center ${muted}`}>
-                  No transactions in {monthLabel(selectedMonth)}. Try another
-                  month or clear filters.
+                  {loaded
+                    ? `No transactions in ${monthLabel(selectedMonth)}. Try another month or clear filters.`
+                    : "Loading..."}
                 </p>
               ) : (
                 filtered.map((t) => (
