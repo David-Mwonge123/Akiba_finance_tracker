@@ -18,6 +18,286 @@ const PAGE_HINTS = {
 const toMonthKey = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
+const norm = (s = "") =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const STOP = new Set([
+  "how",
+  "much",
+  "left",
+  "for",
+  "remaining",
+  "is",
+  "the",
+  "my",
+  "a",
+  "an",
+  "what",
+  "whats",
+  "what's",
+  "please",
+  "tell",
+  "me",
+  "show",
+  "give",
+  "do",
+  "i",
+  "have",
+  "in",
+  "on",
+  "of",
+  "to",
+  "buy",
+  "new",
+]);
+const keywords = (s) =>
+  norm(s)
+    .split(" ")
+    .filter((w) => w && !STOP.has(w));
+
+const fuzzyFind = (q, items, getName) => {
+  const qWords = keywords(q);
+  if (!qWords.length) return null;
+  let best = null;
+  let bestScore = 0;
+  for (const item of items) {
+    const nameWords = norm(getName(item)).split(" ").filter(Boolean);
+    let score = 0;
+    for (const w of qWords) {
+      if (
+        nameWords.some((nw) => nw === w || nw.startsWith(w) || w.startsWith(nw))
+      )
+        score++;
+    }
+    if (score === qWords.length) score += 2;
+    if (score > bestScore) {
+      bestScore = score;
+      best = item;
+    }
+  }
+  return bestScore > 0 ? best : null;
+};
+
+const fmt = (n) => `KSh ${Number(n || 0).toLocaleString()}`;
+
+const answerLocally = (qRaw, { transactions, budgets, goals, page }) => {
+  const q = norm(qRaw);
+  const nowKey = toMonthKey(new Date());
+
+  const income = transactions
+    .filter((t) => t.type === "income")
+    .reduce((s, t) => s + Number(t.amount || 0), 0);
+  const expenses = transactions
+    .filter((t) => t.type === "expense")
+    .reduce((s, t) => s + Number(t.amount || 0), 0);
+  const balance = income - expenses;
+
+  // GOALS
+  if (
+    q.includes("closest") ||
+    q.includes("nearest") ||
+    q.includes("next goal") ||
+    q.includes("next milestone")
+  ) {
+    const incomplete = goals
+      .map((g) => ({
+        ...g,
+        remaining: Math.max(0, Number(g.target || 0) - Number(g.saved || 0)),
+      }))
+      .filter((g) => g.remaining > 0);
+    if (!incomplete.length)
+      return goals.length
+        ? "All goals reached! Create a new one."
+        : "You have no goals yet. Create one — Emergency Fund is a great start.";
+    incomplete.sort((a, b) => a.remaining - b.remaining);
+    const g = incomplete[0];
+    return `${g.title} is closest — only ${fmt(g.remaining)} left of ${fmt(g.target)} (${Math.round((Number(g.saved || 0) / Number(g.target || 1)) * 100)}% done).`;
+  }
+
+  if (q.includes("left") || q.includes("remaining")) {
+    if (page === "goals" || page === "dashboard") {
+      const g = fuzzyFind(qRaw, goals, (x) => x.title);
+      if (g) {
+        const remaining = Math.max(
+          0,
+          Number(g.target || 0) - Number(g.saved || 0),
+        );
+        const pct = Math.round(
+          (Number(g.saved || 0) / Number(g.target || 1)) * 100,
+        );
+        return `For ${g.title}: ${fmt(remaining)} left of ${fmt(g.target)} (${pct}% done, ${fmt(g.saved)} saved).`;
+      }
+    }
+    const currentBudgets = budgets.filter((b) => b.month === nowKey);
+    const b = fuzzyFind(
+      qRaw,
+      currentBudgets.length ? currentBudgets : budgets,
+      (x) => x.category,
+    );
+    if (b) {
+      const spent = transactions
+        .filter(
+          (t) =>
+            t.type === "expense" &&
+            t.category === b.category &&
+            (t.date || "").startsWith(b.month),
+        )
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+      const remaining = Number(b.limit || 0) - spent;
+      const pct = Math.round((spent / Number(b.limit || 1)) * 100);
+      if (remaining < 0)
+        return `For ${b.category}: OVER by ${fmt(Math.abs(remaining))} — spent ${fmt(spent)} of ${fmt(b.limit)} (${pct}% used).`;
+      return `For ${b.category}: ${fmt(remaining)} left of ${fmt(b.limit)} (${pct}% used, spent ${fmt(spent)}).`;
+    }
+    if (page !== "goals") {
+      const g = fuzzyFind(qRaw, goals, (x) => x.title);
+      if (g) {
+        const remaining = Math.max(
+          0,
+          Number(g.target || 0) - Number(g.saved || 0),
+        );
+        return `For ${g.title}: ${fmt(remaining)} left of ${fmt(g.target)} (${Math.round((Number(g.saved || 0) / Number(g.target || 1)) * 100)}% done).`;
+      }
+    }
+    if (page === "goals") {
+      const totalTarget = goals.reduce((s, g) => s + Number(g.target || 0), 0);
+      const totalSaved = goals.reduce((s, g) => s + Number(g.saved || 0), 0);
+      return `Total remaining across all goals: ${fmt(totalTarget - totalSaved)} (saved ${fmt(totalSaved)} of ${fmt(totalTarget)}).`;
+    }
+    if (page === "budgets") {
+      const totalLimit = currentBudgets.reduce(
+        (s, b) => s + Number(b.limit || 0),
+        0,
+      );
+      const totalSpent = currentBudgets.reduce(
+        (s, b) =>
+          s +
+          transactions
+            .filter(
+              (t) =>
+                t.type === "expense" &&
+                t.category === b.category &&
+                (t.date || "").startsWith(b.month),
+            )
+            .reduce((x, t) => x + Number(t.amount || 0), 0),
+        0,
+      );
+      return `Total remaining across all budgets this month: ${fmt(totalLimit - totalSpent)} (spent ${fmt(totalSpent)} of ${fmt(totalLimit)}).`;
+    }
+  }
+
+  // BUDGETS
+  if (q.includes("over") || q.includes("exceed") || q.includes("over budget")) {
+    const currentBudgets = budgets.filter((b) => b.month === nowKey);
+    const over = currentBudgets
+      .map((b) => {
+        const spent = transactions
+          .filter(
+            (t) =>
+              t.type === "expense" &&
+              t.category === b.category &&
+              (t.date || "").startsWith(b.month),
+          )
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+        return { ...b, spent, remaining: Number(b.limit || 0) - spent };
+      })
+      .filter((b) => b.remaining < 0);
+    if (!over.length) return `Good news — no budget is over this month!`;
+    return `Over budget this month: ${over.map((b) => `${b.category} (spent ${fmt(b.spent)} / ${fmt(b.limit)}, over by ${fmt(Math.abs(b.remaining))})`).join(", ")}.`;
+  }
+
+  // BALANCE / INCOME / EXPENSES
+  if (q.includes("balance"))
+    return `Your total balance is ${fmt(balance)} (income ${fmt(income)}, expenses ${fmt(expenses)}). You have ${fmt(goals.reduce((s, g) => s + Number(g.saved || 0), 0))} saved across ${goals.length} goals.`;
+  if (q.includes("income") && !q.includes("spend"))
+    return `Total income: ${fmt(income)} from ${transactions.filter((t) => t.type === "income").length} transactions.`;
+  if (q.includes("spend") || q.includes("expense")) {
+    const byCat = {};
+    transactions
+      .filter((t) => t.type === "expense")
+      .forEach((t) => {
+        byCat[t.category || "Other"] =
+          (byCat[t.category || "Other"] || 0) + Number(t.amount || 0);
+      });
+    const top = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
+    if (!top) return "No expenses yet.";
+    if (q.includes("biggest") || q.includes("top") || q.includes("most"))
+      return `Your biggest expense category is ${top[0]} — ${fmt(top[1])}. Total expenses: ${fmt(expenses)}.`;
+    return `Total expenses: ${fmt(expenses)}. Biggest category: ${top[0]} (${fmt(top[1])}).`;
+  }
+
+  // REPORTS
+  if (q.includes("saving") && (q.includes("rate") || q.includes("percent"))) {
+    const rate = income > 0 ? ((balance / income) * 100).toFixed(1) : "0.0";
+    return `Net savings: ${fmt(balance)}. Savings rate: ${rate}%. ${Number(rate) >= 20 ? "Excellent — above the 20% rule!" : "Try to push it toward 20% by cutting your top expense."}`;
+  }
+  if (q.includes("best month") || q.includes("best")) {
+    const byMonth = {};
+    transactions.forEach((t) => {
+      const k = (t.date || "").slice(0, 7);
+      if (!k) return;
+      if (!byMonth[k]) byMonth[k] = 0;
+      byMonth[k] +=
+        t.type === "income" ? Number(t.amount || 0) : -Number(t.amount || 0);
+    });
+    const best = Object.entries(byMonth).sort((a, b) => b[1] - a[1])[0];
+    if (!best) return "Add some transactions and I'll find your best month.";
+    const [y, m] = best[0].split("-");
+    const label = new Date(Number(y), Number(m) - 1, 1).toLocaleDateString(
+      "en-GB",
+      { month: "long", year: "numeric" },
+    );
+    return `Best month was ${label} — you saved ${fmt(best[1])}.`;
+  }
+
+  // SETTINGS
+  if (page === "settings") {
+    if (q.includes("payday") || q.includes("salary cycle"))
+      return "Your payday is set in Settings → Salary & Chama Cycles. Pick 20th, 25th, 28th or 1st, then click Save Changes at the top.";
+    if (q.includes("kra") || q.includes("export") || q.includes("tax"))
+      return `Tap Export CSV in Settings → KRA Tax & M-Pesa CSV Export — it exports all ${transactions.length} of your real transactions for iTax. Or use Reports → Export CSV.`;
+    if (
+      q.includes("2fa") ||
+      q.includes("security") ||
+      q.includes("pin") ||
+      q.includes("biometric")
+    )
+      return "Go to Settings → Quick Security. Toggle Biometric / Face ID and 2FA on Outward KSh 10,000+, then Save Changes.";
+    if (q.includes("mpesa") || q.includes("phone"))
+      return "Your linked M-Pesa line is in Settings → Profile Details → Edit Profile. STK Push, SMS Parse and Fuliza toggles are in M-Pesa Express & Daraja.";
+  }
+
+  // TIPS
+  if (
+    q.includes("tip") ||
+    q.includes("save faster") ||
+    q.includes("how to save")
+  ) {
+    const currentBudgets = budgets.filter((b) => b.month === nowKey);
+    const over = currentBudgets
+      .map((b) => {
+        const spent = transactions
+          .filter(
+            (t) =>
+              t.type === "expense" &&
+              t.category === b.category &&
+              (t.date || "").startsWith(b.month),
+          )
+          .reduce((s, t) => s + Number(t.amount || 0), 0);
+        return { ...b, remaining: Number(b.limit || 0) - spent };
+      })
+      .filter((b) => b.remaining < 0);
+    if (over.length)
+      return `Cut ${over[0].category} first — it's over by ${fmt(Math.abs(over[0].remaining))}. Try auto-saving 10% of every M-Pesa income.`;
+    return "You're on track! Keep logging every M-Pesa expense so budgets stay accurate. Try auto-saving 10% of every income into your closest goal.";
+  }
+
+  return null;
+};
+
 const AiChat = ({ page = "dashboard", dark = false }) => {
   const { user } = useAuth();
   const uid = user?.uid;
@@ -47,7 +327,26 @@ const AiChat = ({ page = "dashboard", dark = false }) => {
     setChatInput("");
     setLoading(true);
     try {
-      const result = await askAkibaAI(q, summary, page);
+      const local = answerLocally(q, { transactions, budgets, goals, page });
+      if (local) {
+        setChatMessages((prev) => [...prev, { from: "bot", text: local }]);
+        return;
+      }
+
+      // 2. Add-transaction intents still need Gemini parsing - try it with 1 retry
+      let result = null;
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          result = await askAkibaAI(q, summary, page);
+          break;
+        } catch (err) {
+          lastErr = err;
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
+        }
+      }
+      if (!result) throw lastErr || new Error("AI failed");
+
       if (result.kind === "add_transaction") {
         setPendingTx(result.data);
         setChatMessages((prev) => [
@@ -62,9 +361,13 @@ const AiChat = ({ page = "dashboard", dark = false }) => {
       }
     } catch (err) {
       console.error(err);
+
       setChatMessages((prev) => [
         ...prev,
-        { from: "bot", text: "Could not reach AI. Try again." },
+        {
+          from: "bot",
+          text: "AI is slow right now, but I can still help from your data. Try: 'which goal is closest?', 'how much left for Food?', 'which budget is over?', or 'what is my balance?'",
+        },
       ]);
     } finally {
       setLoading(false);
