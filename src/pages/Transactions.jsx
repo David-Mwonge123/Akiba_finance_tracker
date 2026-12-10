@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import AiChat from "../components/AiChat.jsx";
 import {
   addTransactionToFirebase,
   updateTransactionInFirebase,
@@ -21,10 +22,7 @@ import {
   ArrowUp,
   PiggyBank,
   Home,
-  Bot,
   LogOut,
-  X,
-  Send,
   Download,
   Pencil,
   Trash2,
@@ -79,15 +77,6 @@ const Transactions = () => {
     setDark(v);
     localStorage.setItem("akiba_dark", String(v));
   };
-
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInput, setChatInput] = useState("");
-  const [chatMessages, setChatMessages] = useState([
-    {
-      from: "bot",
-      text: "Hi! Ask me: balance, income, spending on Food, or tips to save. I use your real data.",
-    },
-  ]);
 
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
@@ -287,59 +276,6 @@ const Transactions = () => {
     a.click();
   };
 
-  const handleChatSend = (e) => {
-    e.preventDefault();
-    if (!chatInput.trim()) return;
-    const q = chatInput.toLowerCase();
-    let reply =
-      "Try: 'balance', 'income', 'spending on Food', 'top expense', or 'how to save'.";
-    if (q.includes("balance"))
-      reply = `Your balance for ${monthLabel(selectedMonth)} is KSh ${balance.toLocaleString()}. Income KSh ${income.toLocaleString()}, Expenses KSh ${expenses.toLocaleString()}.`;
-    else if (q.includes("income"))
-      reply = `Total income in ${monthLabel(selectedMonth)}: KSh ${income.toLocaleString()} from ${monthTransactions.filter((t) => t.type === "income").length} transactions.`;
-    else if (q.includes("top") || q.includes("biggest")) {
-      const top = [...monthTransactions].sort(
-        (a, b) => Number(b.amount) - Number(a.amount),
-      )[0];
-      reply = top
-        ? `Your biggest transaction in ${monthLabel(selectedMonth)} is ${top.title} — KSh ${Number(top.amount).toLocaleString()} (${top.category}).`
-        : `No transactions in ${monthLabel(selectedMonth)} yet.`;
-    } else if (q.includes("spend") || q.includes("expense")) {
-      const cat = ALL_CATEGORIES.find((c) => q.includes(c.toLowerCase()));
-      if (cat) {
-        const tot = monthTransactions
-          .filter((t) => t.type === "expense" && t.category === cat)
-          .reduce((s, t) => s + Number(t.amount), 0);
-        reply = `You spent KSh ${tot.toLocaleString()} on ${cat} in ${monthLabel(selectedMonth)}.`;
-      } else
-        reply = `Total expenses in ${monthLabel(selectedMonth)}: KSh ${expenses.toLocaleString()}.`;
-    } else if (q.includes("save") || q.includes("tip")) {
-      const topCat = [
-        ...new Set(
-          monthTransactions
-            .filter((t) => t.type === "expense")
-            .map((t) => t.category),
-        ),
-      ]
-        .map((c) => ({
-          c,
-          tot: monthTransactions
-            .filter((t) => t.type === "expense" && t.category === c)
-            .reduce((s, t) => s + Number(t.amount), 0),
-        }))
-        .sort((a, b) => b.tot - a.tot)[0];
-      reply = topCat
-        ? `Your biggest expense in ${monthLabel(selectedMonth)} is ${topCat.c} (KSh ${topCat.tot.toLocaleString()}). Try cutting it by 10% — you'd save KSh ${Math.round(topCat.tot * 0.1).toLocaleString()} this month.`
-        : "Add some expenses and I'll find where you can save.";
-    }
-    setChatMessages([
-      ...chatMessages,
-      { from: "you", text: chatInput },
-      { from: "bot", text: reply },
-    ]);
-    setChatInput("");
-  };
-
   const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
   const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
   const input = dark
@@ -396,7 +332,7 @@ const Transactions = () => {
               Smart Tip
             </span>
           </div>
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-blue-900">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
@@ -419,9 +355,7 @@ const Transactions = () => {
               <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white lg:hidden">
                 <Wallet size={20} />
               </div>
-              <span className="font-semibold">
-                Welcome back, {displayName}
-              </span>
+              <span className="font-semibold">Welcome back, {displayName}</span>
             </div>
             <div className="flex items-center gap-4">
               <button
@@ -465,7 +399,7 @@ const Transactions = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={goPrevMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center"
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center ${dark ? "bg-gray-700" : "bg-gray-100"}`}
                   title="Previous month"
                 >
                   <ChevronLeft size={20} />
@@ -481,7 +415,7 @@ const Transactions = () => {
                 <button
                   onClick={goNextMonth}
                   disabled={isCurrentMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center disabled:opacity-40"
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 ${dark ? "bg-gray-700" : "bg-gray-100"}`}
                   title={
                     isCurrentMonth
                       ? "You are on the current month"
@@ -851,49 +785,7 @@ const Transactions = () => {
         </nav>
       </div>
 
-      {chatOpen && (
-        <div
-          className={`fixed bottom-24 right-6 z-50 w-[320px] max-w-[90vw] rounded-2xl shadow-2xl overflow-hidden ${dark ? "bg-gray-800" : "bg-white"}`}
-        >
-          <div className="bg-blue-600 text-white p-4 flex justify-between items-center">
-            <span className="font-bold flex items-center gap-2">
-              <Bot size={20} /> Akiba Assistant
-            </span>
-            <button onClick={() => setChatOpen(false)}>
-              <X size={20} />
-            </button>
-          </div>
-          <div className="h-64 overflow-y-auto p-3 space-y-2">
-            {chatMessages.map((m, i) => (
-              <div
-                key={i}
-                className={`p-2 rounded-lg text-sm max-w-[85%] ${m.from === "bot" ? "bg-gray-100 text-gray-800" : "bg-blue-600 text-white ml-auto"}`}
-              >
-                {m.text}
-              </div>
-            ))}
-          </div>
-          <form onSubmit={handleChatSend} className="flex p-2 gap-2 border-t">
-            <input
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask about your money..."
-              className={`flex-1 border rounded-lg px-3 py-2 text-sm ${input}`}
-            />
-            <button className="bg-blue-600 text-white p-2 rounded-lg">
-              <Send size={18} />
-            </button>
-          </form>
-        </div>
-      )}
-      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
-        <button
-          onClick={() => setChatOpen(!chatOpen)}
-          className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center"
-        >
-          <Bot size={24} />
-        </button>
-      </div>
+      <AiChat page="transactions" dark={dark} />
     </div>
   );
 };
