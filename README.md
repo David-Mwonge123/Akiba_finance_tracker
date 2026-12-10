@@ -78,18 +78,18 @@ code .
 npm run dev
 
 ### Push to GitHub
-git add .
-git commit -m "Add Akiba app"
-git branch -M main
-git remote add origin ```https://github.com/David-Mwonge123/Akiba_finance_tracker``
-git push -u origin main
+- git add .
+- git commit -m "Add Akiba app"
+- git branch -M main
+- git remote add origin ```https://github.com/David-Mwonge123/Akiba_finance_tracker``
+- git push -u origin main
 
 ### For later updates
-git add .
-git commit -m "Describe what you changed"
-git push
+- git add .
+- git commit -m "Describe what you changed"
+- git push
 
 ## Author
-David Mwonge
-GitHub: ``` https://github.com/David-Mwonge123/Akiba_finance_tracker ```
-Project: Akiba — Personal Finance Tracker for Kenya
+- David Mwonge
+- GitHub: ``` https://github.com/David-Mwonge123/Akiba_finance_tracker ```
+- Project: Akiba — Personal Finance Tracker for Kenya
