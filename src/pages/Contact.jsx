@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../firebase.js";
 import {
   Wallet,
-  User,
-  Menu,
   Clock,
   Mail,
   Phone,
   CheckCircle2,
   Send,
-  Zap,
-  ArrowRight,
-  ChevronRight,
   Download,
   PiggyBank,
   ShieldCheck,
@@ -28,17 +25,26 @@ const Contact = () => {
   });
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setForm({ ...form, [name]: type === "checkbox" ? checked : value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSending(true);
-    setTimeout(() => {
-      setSending(false);
+    setSendError("");
+    try {
+      await addDoc(collection(db, "contactMessages"), {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        subject: form.subject,
+        message: form.message.trim(),
+        sendCopy: form.sendCopy,
+        createdAt: serverTimestamp(),
+      });
       setSent(true);
       setForm({
         name: "",
@@ -48,7 +54,12 @@ const Contact = () => {
         sendCopy: true,
       });
       setTimeout(() => setSent(false), 5000);
-    }, 800);
+    } catch (err) {
+      console.error("Contact send failed:", err);
+      setSendError("Could not send. Check internet and try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -320,6 +331,12 @@ const Contact = () => {
                     <Send size={20} /> {sending ? "Sending..." : "Send Message"}
                   </button>
 
+                  {sendError && (
+                    <div className="p-4 rounded-lg bg-red-50 text-red-700 text-sm">
+                      {sendError}
+                    </div>
+                  )}
+
                   {sent && (
                     <div className="p-4 rounded-lg bg-green-50 text-green-800 flex gap-3">
                       <CheckCircle2
@@ -327,10 +344,10 @@ const Contact = () => {
                         className="text-green-600 shrink-0"
                       />
                       <div>
-                        <p className="font-semibold">Message Dispatched!</p>
+                        <p className="font-semibold">Message Sent!</p>
                         <p className="text-sm">
-                          Asante sana! We've received your note and a copy has
-                          been sent to your inbox.
+                          Asante sana! We've received your note. We'll reply
+                          within 24 hours to the email you provided.
                         </p>
                       </div>
                     </div>
