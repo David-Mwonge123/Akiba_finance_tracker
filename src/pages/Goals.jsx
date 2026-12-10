@@ -1,16 +1,13 @@
 import { useState, useMemo } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { getGoalProgress, getGoalStatus } from "../store/goalsSlice.js";
 import {
-  addGoal,
-  deleteGoal,
-  editGoal,
-  addMoneyToGoal,
-  withdrawFromGoal,
-  getGoalProgress,
-  getGoalStatus,
-} from "../store/goalsSlice.js";
+  addGoalToFirebase,
+  updateGoalInFirebase,
+  deleteGoalFromFirebase,
+} from "../services/goalsService.js";
 import {
   LayoutDashboard,
   Receipt,
@@ -77,9 +74,9 @@ const iconForTitle = (title = "") => {
   return "piggy";
 };
 const Goals = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const uid = user?.uid;
   const goals = useSelector((s) => s.goals?.list || []);
   const transactions = useSelector((s) => s.transactions?.list || []);
 
@@ -112,6 +109,7 @@ const Goals = () => {
   const [color, setColor] = useState("#2563eb");
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const income = transactions
     .filter((t) => t.type === "income")
     .reduce((s, t) => s + Number(t.amount), 0);
@@ -191,9 +189,10 @@ const Goals = () => {
     setError("");
     setShowCreate(true);
   };
-  const handleCreateSubmit = (e) => {
+  const handleCreateSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!uid) return setError("You must be logged in.");
     if (!title.trim()) return setError("Give your goal a name.");
     if (!target || Number(target) <= 0)
       return setError("Target must be greater than 0.");
@@ -205,32 +204,73 @@ const Goals = () => {
       deadline,
       color,
     };
-    if (editingId !== null) dispatch(editGoal({ ...data, id: editingId }));
-    else dispatch(addGoal(data));
-    setShowCreate(false);
+    setSaving(true);
+    try {
+      if (editingId !== null) await updateGoalInFirebase(uid, editingId, data);
+      else await addGoalToFirebase(uid, data);
+      setShowCreate(false);
+    } catch (err) {
+      console.error(err);
+      setError("Could not save to Firebase. Check internet and try again.");
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleAddMoney = (e) => {
+  const handleAddMoney = async (e) => {
     e.preventDefault();
     const amt = Number(topUpAmount);
     if (!amt || amt <= 0) return;
-
-    dispatch(addMoneyToGoal({ id: showAddMoney.id, amount: amt }));
-    setShowAddMoney(null);
-    setTopUpAmount("");
+    if (!uid) return;
+    try {
+      const newSaved = Number(showAddMoney.saved || 0) + amt;
+      await updateGoalInFirebase(uid, showAddMoney.id, {
+        title: showAddMoney.title,
+        target: showAddMoney.target,
+        saved: newSaved,
+        deadline: showAddMoney.deadline,
+        color: showAddMoney.color,
+      });
+      setShowAddMoney(null);
+      setTopUpAmount("");
+    } catch (err) {
+      console.error(err);
+      alert("Could not add money. Try again.");
+    }
   };
 
-  const handleWithdraw = (e) => {
+  const handleWithdraw = async (e) => {
     e.preventDefault();
     const amt = Number(withdrawAmount);
     if (!amt || amt <= 0) return;
-    dispatch(withdrawFromGoal({ id: showWithdraw.id, amount: amt }));
-    setShowWithdraw(null);
-    setWithdrawAmount("");
+    if (!uid) return;
+    try {
+      const newSaved = Math.max(0, Number(showWithdraw.saved || 0) - amt);
+      await updateGoalInFirebase(uid, showWithdraw.id, {
+        title: showWithdraw.title,
+        target: showWithdraw.target,
+        saved: newSaved,
+        deadline: showWithdraw.deadline,
+        color: showWithdraw.color,
+      });
+      setShowWithdraw(null);
+      setWithdrawAmount("");
+    } catch (err) {
+      console.error(err);
+      alert("Could not withdraw. Try again.");
+    }
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm("Delete this goal?")) dispatch(deleteGoal(id));
+  const handleDelete = async (id) => {
+    if (!uid) return;
+    if (window.confirm("Delete this goal?")) {
+      try {
+        await deleteGoalFromFirebase(uid, id);
+      } catch (err) {
+        console.error(err);
+        alert("Could not delete. Try again.");
+      }
+    }
   };
   const handleChatSend = (e) => {
     e.preventDefault();
@@ -371,7 +411,7 @@ const Goals = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 mt-6">
               <div>
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-600 block mb-1">
-                  04 / Wealth &amp; Targets
+                  04 / Wealth & Targets
                 </span>
                 <h1 className="text-3xl font-bold">Savings Goals</h1>
               </div>
@@ -467,7 +507,7 @@ const Goals = () => {
                   onClick={openCreate}
                   className="mt-4 bg-blue-600 text-white px-5 py-2 rounded-lg font-medium"
                 >
-                  + Create Goal
+                  Create Goal
                 </button>
               </div>
             ) : (
@@ -722,9 +762,14 @@ const Goals = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium"
+                  disabled={saving}
+                  className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium disabled:opacity-50"
                 >
-                  {editingId !== null ? "Save Changes" : "Create Goal"}
+                  {saving
+                    ? "Saving..."
+                    : editingId !== null
+                      ? "Save Changes"
+                      : "Create Goal"}
                 </button>
               </div>
             </form>
