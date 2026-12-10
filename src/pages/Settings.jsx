@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import AiChat from "../components/AiChat.jsx";
 import {
   doc,
   getDoc,
@@ -22,10 +23,8 @@ import {
   Sun,
   Moon,
   Home,
-  Bot,
   LogOut,
   X,
-  Send,
   CheckCircle2,
   Fingerprint,
   Calendar,
@@ -87,15 +86,6 @@ const Settings = () => {
     setDark(v);
     localStorage.setItem("akiba_dark", String(v));
   };
-
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInput, setChatInput] = useState("");
-  const [chatMessages, setChatMessages] = useState([
-    {
-      from: "bot",
-      text: "Hi! Ask me: how to change payday, how to export, or how to turn on 2FA.",
-    },
-  ]);
 
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
   const [savedSettings, setSavedSettings] = useState(DEFAULT_SETTINGS);
@@ -189,7 +179,6 @@ const Settings = () => {
     setShowEditProfile(true);
   };
 
-
   const saveProfile = async (e) => {
     e.preventDefault();
     if (!uid) return;
@@ -206,7 +195,7 @@ const Settings = () => {
       await setDoc(doc(db, "users", uid, "settings", "main"), next, {
         merge: true,
       });
-      
+
       await setDoc(
         doc(db, "users", uid),
         { phoneNumber: next.phone },
@@ -238,7 +227,6 @@ const Settings = () => {
     showToast(`Exported ${transactions.length} transactions for KRA / audit.`);
   };
 
-  
   const clearAllData = async () => {
     if (!uid) return;
     try {
@@ -257,36 +245,14 @@ const Settings = () => {
       showToast("Could not clear. Try again.");
     }
   };
-  const handleChatSend = (e) => {
-    e.preventDefault();
-    if (!chatInput.trim()) return;
-    const q = chatInput.toLowerCase();
-    let reply =
-      "Try: 'how to change payday', 'how to export for KRA', or 'how to turn on 2FA'.";
-    if (q.includes("payday") || q.includes("salary"))
-      reply = `Your payday cycle is set to the ${settings.payday}th of the month. Change it in Salary & Chama Cycles, then Save Changes.`;
-    else if (q.includes("kra") || q.includes("export") || q.includes("tax"))
-      reply = `Tap Export CSV in KRA Tax & M-Pesa CSV Export — it exports all ${transactions.length} of your real transactions for iTax.`;
-    else if (q.includes("2fa") || q.includes("security") || q.includes("pin"))
-      reply = `2FA on KSh 10,000+ is ${settings.twoFA ? "ON" : "OFF"} and Biometric is ${settings.biometric ? "ON" : "OFF"}. Toggle them in Quick Security, then Save.`;
-    else if (q.includes("mpesa") || q.includes("phone"))
-      reply = `Linked M-Pesa line: ${settings.mpesaNumber}. Edit it in Profile Details. STK Push Tracker is ${settings.stkPush ? "ON" : "OFF"}.`;
-    setChatMessages([
-      ...chatMessages,
-      { from: "you", text: chatInput },
-      { from: "bot", text: reply },
-    ]);
-    setChatInput("");
-  };
 
-  
   const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
   const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
   const input = dark
     ? "bg-gray-700 border-gray-600 text-white placeholder-gray-400"
     : "bg-white border-gray-200 text-gray-900";
   const muted = dark ? "text-gray-400" : "text-gray-500";
-  
+
   const inner = dark ? "bg-gray-700 text-white" : "bg-white text-gray-900";
   const innerBorder = dark ? "border-gray-600" : "border-gray-200";
   const innerBlue = dark
@@ -368,7 +334,6 @@ const Settings = () => {
               <span className="font-semibold">Welcome back, {displayName}</span>
             </div>
             <div className="flex items-center gap-4">
-              
               <button
                 onClick={toggleDark}
                 className="w-9 h-9 rounded-full bg-gray-100 border flex items-center justify-center"
@@ -537,8 +502,8 @@ const Settings = () => {
                       </span>
                     </div>
                     <p className={`text-sm ${muted}`}>
-                      Incoming & outgoing M-Pesa receipts are parsed to
-                      matching budgets:
+                      Incoming & outgoing M-Pesa receipts are parsed to matching
+                      budgets:
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {[
@@ -977,49 +942,7 @@ const Settings = () => {
           </div>
         </div>
       )}
-      {chatOpen && (
-        <div
-          className={`fixed bottom-24 right-6 z-50 w-[320px] max-w-[90vw] rounded-2xl shadow-2xl overflow-hidden ${dark ? "bg-gray-800" : "bg-white"}`}
-        >
-          <div className="bg-blue-600 text-white p-4 flex justify-between items-center">
-            <span className="font-bold flex items-center gap-2">
-              <Bot size={20} /> Akiba Assistant
-            </span>
-            <button onClick={() => setChatOpen(false)}>
-              <X size={20} />
-            </button>
-          </div>
-          <div className="h-64 overflow-y-auto p-3 space-y-2">
-            {chatMessages.map((m, i) => (
-              <div
-                key={i}
-                className={`p-2 rounded-lg text-sm max-w-[85%] ${m.from === "bot" ? "bg-gray-100 text-gray-800" : "bg-blue-600 text-white ml-auto"}`}
-              >
-                {m.text}
-              </div>
-            ))}
-          </div>
-          <form onSubmit={handleChatSend} className="flex p-2 gap-2 border-t">
-            <input
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask about settings..."
-              className={`flex-1 border rounded-lg px-3 py-2 text-sm ${input}`}
-            />
-            <button className="bg-blue-600 text-white p-2 rounded-lg">
-              <Send size={18} />
-            </button>
-          </form>
-        </div>
-      )}
-      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
-        <button
-          onClick={() => setChatOpen(!chatOpen)}
-          className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center"
-        >
-          <Bot size={24} />
-        </button>
-      </div>
+      <AiChat page="settings" dark={dark} />
     </div>
   );
 };
