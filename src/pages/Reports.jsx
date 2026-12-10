@@ -495,7 +495,7 @@ const Reports = () => {
                             setRange(r.id);
                             setShowRangeMenu(false);
                           }}
-                          className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between ${range === r.id ? "bg-blue-50 text-blue-700 font-medium" : "hover:bg-gray-100 dark:hover:bg-gray-700"}`}
+                          className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between ${range === r.id ? "bg-blue-50 text-blue-700 font-medium" : "hover:bg-gray-100 dark:hover:bg-gray-200"}`}
                         >
                           <span>{r.label}</span>
                           {range === r.id && (
