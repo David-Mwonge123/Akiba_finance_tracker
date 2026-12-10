@@ -45,3 +45,10 @@ const NavLink = ({ to, icon: Icon, label, active, dark }) => (
     {label}
   </Link>
 );
+const SUBJECT_LABELS = {
+  statement: "M-Pesa Statement Help",
+  general: "General Inquiry",
+  feature: "Feature Request",
+  partnership: "Business / SACCO Partnership",
+  bug: "Bug Report",
+};
