@@ -83,6 +83,76 @@ const fuzzyFind = (q, items, getName) => {
 
 const fmt = (n) => `KSh ${Number(n || 0).toLocaleString()}`;
 
+const parseAddLocally = (qRaw) => {
+  const q = qRaw.trim();
+  const m = q.match(
+    /^add\s+(.+?)\s+(\d+(?:\.\d+)?)\s*(mpesa|cash|bank|card)?$/i,
+  );
+  if (!m) return null;
+  const titleRaw = m[1].trim();
+  const amount = Number(m[2]);
+  const methodRaw = (m[3] || "Mpesa").toLowerCase();
+  if (!amount || amount <= 0) return null;
+  const methodMap = {
+    mpesa: "Mpesa",
+    cash: "Cash",
+    bank: "Bank",
+    card: "Card",
+  };
+  const method = methodMap[methodRaw] || "Mpesa";
+  const t = titleRaw.toLowerCase();
+  let category = "Food";
+  let type = "expense";
+  if (
+    t.includes("salary") ||
+    t.includes("pay") ||
+    t.includes("income") ||
+    t.includes("business") ||
+    t.includes("consult")
+  ) {
+    category = "Salary";
+    type = "income";
+  } else if (
+    t.includes("fare") ||
+    t.includes("uber") ||
+    t.includes("bolt") ||
+    t.includes("matatu") ||
+    t.includes("transport") ||
+    t.includes("fuel")
+  ) {
+    category = "Transport";
+  } else if (t.includes("rent") || t.includes("house")) {
+    category = "Rent";
+  } else if (
+    t.includes("airtime") ||
+    t.includes("bundles") ||
+    t.includes("data") ||
+    t.includes("safaricom")
+  ) {
+    category = "Airtime";
+  } else if (
+    t.includes("shop") ||
+    t.includes("naivas") ||
+    t.includes("carrefour") ||
+    t.includes("grocer")
+  ) {
+    category = "Food";
+  } else if (
+    t.includes("movie") ||
+    t.includes("entertain") ||
+    t.includes("netflix")
+  ) {
+    category = "Entertainment";
+  }
+  const title = titleRaw.charAt(0).toUpperCase() + titleRaw.slice(1);
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    kind: "add_transaction",
+    text: `Got it — ${title} — KSh ${amount.toLocaleString()} (${category}, ${type}). Confirm to save?`,
+    data: { title, amount, category, type, method, date: today, note: "" },
+  };
+};
+
 const answerLocally = (qRaw, { transactions, budgets, goals, page }) => {
   const q = norm(qRaw);
   const nowKey = toMonthKey(new Date());
@@ -95,7 +165,6 @@ const answerLocally = (qRaw, { transactions, budgets, goals, page }) => {
     .reduce((s, t) => s + Number(t.amount || 0), 0);
   const balance = income - expenses;
 
-  // GOALS
   if (
     q.includes("closest") ||
     q.includes("nearest") ||
@@ -189,7 +258,6 @@ const answerLocally = (qRaw, { transactions, budgets, goals, page }) => {
     }
   }
 
-  // BUDGETS
   if (q.includes("over") || q.includes("exceed") || q.includes("over budget")) {
     const currentBudgets = budgets.filter((b) => b.month === nowKey);
     const over = currentBudgets
@@ -209,7 +277,6 @@ const answerLocally = (qRaw, { transactions, budgets, goals, page }) => {
     return `Over budget this month: ${over.map((b) => `${b.category} (spent ${fmt(b.spent)} / ${fmt(b.limit)}, over by ${fmt(Math.abs(b.remaining))})`).join(", ")}.`;
   }
 
-  // BALANCE / INCOME / EXPENSES
   if (q.includes("balance"))
     return `Your total balance is ${fmt(balance)} (income ${fmt(income)}, expenses ${fmt(expenses)}). You have ${fmt(goals.reduce((s, g) => s + Number(g.saved || 0), 0))} saved across ${goals.length} goals.`;
   if (q.includes("income") && !q.includes("spend"))
@@ -229,7 +296,6 @@ const answerLocally = (qRaw, { transactions, budgets, goals, page }) => {
     return `Total expenses: ${fmt(expenses)}. Biggest category: ${top[0]} (${fmt(top[1])}).`;
   }
 
-  // REPORTS
   if (q.includes("saving") && (q.includes("rate") || q.includes("percent"))) {
     const rate = income > 0 ? ((balance / income) * 100).toFixed(1) : "0.0";
     return `Net savings: ${fmt(balance)}. Savings rate: ${rate}%. ${Number(rate) >= 20 ? "Excellent — above the 20% rule!" : "Try to push it toward 20% by cutting your top expense."}`;
@@ -253,7 +319,6 @@ const answerLocally = (qRaw, { transactions, budgets, goals, page }) => {
     return `Best month was ${label} — you saved ${fmt(best[1])}.`;
   }
 
-  // SETTINGS
   if (page === "settings") {
     if (q.includes("payday") || q.includes("salary cycle"))
       return "Your payday is set in Settings → Salary & Chama Cycles. Pick 20th, 25th, 28th or 1st, then click Save Changes at the top.";
@@ -270,7 +335,6 @@ const answerLocally = (qRaw, { transactions, budgets, goals, page }) => {
       return "Your linked M-Pesa line is in Settings → Profile Details → Edit Profile. STK Push, SMS Parse and Fuliza toggles are in M-Pesa Express & Daraja.";
   }
 
-  // TIPS
   if (
     q.includes("tip") ||
     q.includes("save faster") ||
@@ -333,7 +397,18 @@ const AiChat = ({ page = "dashboard", dark = false }) => {
         return;
       }
 
-      // 2. Add-transaction intents still need Gemini parsing - try it with 1 retry
+      if (page === "dashboard" || page === "transactions") {
+        const localAdd = parseAddLocally(q);
+        if (localAdd) {
+          setPendingTx(localAdd.data);
+          setChatMessages((prev) => [
+            ...prev,
+            { from: "bot", text: localAdd.text },
+          ]);
+          return;
+        }
+      }
+
       let result = null;
       let lastErr = null;
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -361,7 +436,6 @@ const AiChat = ({ page = "dashboard", dark = false }) => {
       }
     } catch (err) {
       console.error(err);
-
       setChatMessages((prev) => [
         ...prev,
         {
