@@ -1,8 +1,8 @@
 import { useState, useMemo, useRef } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
-import { addTransaction } from "../store/transactionsSlice.js";
+import { addTransactionToFirebase } from "../services/transactionsService.js";
 import {
   LayoutDashboard,
   Receipt,
@@ -28,7 +28,6 @@ import {
   Calendar,
   Search,
   CheckCircle2,
-  Minus,
 } from "lucide-react";
 const NavLink = ({ to, icon: Icon, label, active, dark }) => (
   <Link
@@ -92,9 +91,9 @@ const fmtMonth = (yyyyMm) => {
 };
 
 const Reports = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const uid = user?.uid;
   const transactions = useSelector((s) => s.transactions?.list || []);
   const budgets = useSelector((s) => s.budgets?.list || []);
   const goals = useSelector((s) => s.goals?.list || []);
@@ -122,6 +121,7 @@ const Reports = () => {
   const [toast, setToast] = useState("");
   const [importPreview, setImportPreview] = useState(null);
   const [importError, setImportError] = useState("");
+  const [importing, setImporting] = useState(false);
   const fileRef = useRef(null);
 
   const incomeAll = transactions
@@ -277,7 +277,6 @@ const Reports = () => {
             .match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g)
             ?.map((c) => c.replace(/^"|"$/g, "").trim()) || [];
         if (isSafaricom) {
-          // Safaricom: Receipt, Completion Time, Details, Status, Paid In, Withdrawn, Balance
           const [receipt, completionTime, details, , paidIn, withdrawn] = cols;
           if (!completionTime || !details) continue;
           const date = completionTime.slice(0, 10);
@@ -296,7 +295,6 @@ const Reports = () => {
             receipt: receipt || "",
           });
         } else {
-          // Akiba: Date, Title, Category, Method, Type, Amount, Note
           const [date, title, category, method, type, amount, note] = cols;
           if (!date || !title || !amount) continue;
           parsed.push({
@@ -311,7 +309,6 @@ const Reports = () => {
           });
         }
       }
-      // Dedupe: skip if same receipt OR same date+title+amount already exists
       const existingReceipts = new Set(
         transactions.map((t) => (t.note || "").replace("M-Pesa ", "")),
       );
@@ -337,21 +334,38 @@ const Reports = () => {
     }
     e.target.value = "";
   };
-  const confirmImport = () => {
-    importPreview.toImport.forEach((t) => {
-      dispatch(
-        addTransaction({
-          ...t,
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+
+  const confirmImport = async () => {
+    if (!uid) return;
+    if (!importPreview?.toImport?.length) {
+      setImportPreview(null);
+      return;
+    }
+    setImporting(true);
+    try {
+      for (const t of importPreview.toImport) {
+        await addTransactionToFirebase(uid, {
+          title: t.title,
+          amount: Number(t.amount),
+          type: t.type,
+          category: t.category,
+          method: t.method,
+          date: t.date,
           note: t.note,
-        }),
+        });
+      }
+      showToast(
+        `Imported ${importPreview.toImport.length} transactions to Firebase. ${importPreview.skipped} duplicates skipped.`,
       );
-    });
-    showToast(
-      `Imported ${importPreview.toImport.length} transactions. ${importPreview.skipped} duplicates skipped.`,
-    );
-    setImportPreview(null);
+      setImportPreview(null);
+    } catch (err) {
+      console.error(err);
+      showToast("Could not import. Check internet and try again.");
+    } finally {
+      setImporting(false);
+    }
   };
+
   const handleChatSend = (e) => {
     e.preventDefault();
     if (!chatInput.trim()) return;
@@ -441,7 +455,7 @@ const Reports = () => {
               Smart Tip
             </span>
           </div>
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-blue-900">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
@@ -493,7 +507,6 @@ const Reports = () => {
         </header>
         <main className="pt-16 pb-20 lg:pb-8 px-4 lg:px-8">
           <div className="flex flex-col w-full gap-6">
-            {/* Top bar */}
             <div
               className={`${card} rounded-2xl p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 mt-6`}
             >
@@ -501,7 +514,7 @@ const Reports = () => {
                 <div className="relative">
                   <button
                     onClick={() => setShowRangeMenu(!showRangeMenu)}
-                    className="flex items-center gap-2 bg-gray-100 dark:bg-gray-200 px-4 py-2.5 rounded-lg font-medium"
+                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium ${dark ? "bg-gray-700" : "bg-gray-100"}`}
                   >
                     <Calendar size={20} className="text-blue-600" />
                     <span>{RANGES.find((r) => r.id === range)?.label}</span>
@@ -544,7 +557,7 @@ const Reports = () => {
                 />
                 <button
                   onClick={() => fileRef.current?.click()}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-gray-100 dark:bg-gray-200 hover:bg-gray-200 font-medium"
+                  className={`flex items-center gap-2 px-4 py-2.5 rounded-lg font-medium ${dark ? "bg-gray-700 hover:bg-gray-600" : "bg-gray-100 hover:bg-gray-200"}`}
                 >
                   <Upload size={18} />
                   <span>Import CSV</span>
@@ -586,7 +599,7 @@ const Reports = () => {
                     {incomeTrend}% vs prev
                   </span>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-green-100 text-green-700 flex items-center justify-center shrink-0">
                   <ArrowDown size={24} />
                 </div>
               </div>
@@ -647,8 +660,7 @@ const Reports = () => {
                 </div>
                 <div className="flex items-center gap-4 text-xs">
                   <span className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-sm bg-emerald-600" />{" "}
-                    Income
+                    <span className="w-3 h-3 rounded-sm bg-green-600" /> Income
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-sm bg-red-500" /> Expenses
@@ -776,7 +788,7 @@ const Reports = () => {
                       </div>
                       <div className="flex justify-between gap-4 text-sm mt-1 pt-1 border-t border-white/20">
                         <span>Net:</span>
-                        <span className="font-medium tabular-nums text-emerald-300">
+                        <span className="font-medium tabular-nums text-green-300">
                           KSh {hoverMonth.savings.toLocaleString()}
                         </span>
                       </div>
@@ -795,7 +807,9 @@ const Reports = () => {
                     Category Breakdown
                   </h2>
                 </div>
-                <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-200 px-3 py-2 rounded-lg">
+                <div
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg ${dark ? "bg-gray-700" : "bg-gray-100"}`}
+                >
                   <Search size={18} className={muted} />
                   <input
                     value={categorySearch}
@@ -839,7 +853,7 @@ const Reports = () => {
                           {r.count}
                         </td>
                         <td
-                          className={`py-3.5 px-4 text-right tabular-nums font-semibold ${r.isIncome ? "text-emerald-600" : "text-red-500"}`}
+                          className={`py-3.5 px-4 text-right tabular-nums font-semibold ${r.isIncome ? "text-green-600" : "text-red-500"}`}
                         >
                           {r.isIncome ? "+" : "-"}KSh{" "}
                           {Math.abs(r.total).toLocaleString()}
@@ -849,7 +863,7 @@ const Reports = () => {
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${r.isIncome ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"}`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${r.isIncome ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}
                           >
                             {r.isIncome ? (
                               <TrendingUp size={14} />
@@ -928,7 +942,7 @@ const Reports = () => {
             </div>
             <p className={`text-sm ${muted} mb-3`}>
               Found {importPreview.all.length} rows.{" "}
-              <span className="text-emerald-600 font-medium">
+              <span className="text-green-600 font-medium">
                 {importPreview.toImport.length} new
               </span>{" "}
               •{" "}
@@ -946,7 +960,7 @@ const Reports = () => {
                     {t.title} • {t.date}
                   </span>
                   <span
-                    className={`font-semibold shrink-0 ${t.type === "income" ? "text-emerald-600" : "text-red-500"}`}
+                    className={`font-semibold shrink-0 ${t.type === "income" ? "text-green-600" : "text-red-500"}`}
                   >
                     {t.type === "income" ? "+" : "-"}KSh{" "}
                     {Number(t.amount).toLocaleString()}{" "}
@@ -973,9 +987,12 @@ const Reports = () => {
               </button>
               <button
                 onClick={confirmImport}
-                className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium"
+                disabled={importing}
+                className="px-5 py-2 rounded-lg bg-blue-600 text-white font-medium disabled:opacity-50"
               >
-                Import {importPreview.toImport.length} Transactions
+                {importing
+                  ? "Importing..."
+                  : `Import ${importPreview.toImport.length} Transactions`}
               </button>
             </div>
           </div>
@@ -983,7 +1000,7 @@ const Reports = () => {
       )}
       {toast && (
         <div className="fixed bottom-20 lg:bottom-6 right-6 bg-gray-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 z-50">
-          <CheckCircle2 size={20} className="text-emerald-400" />
+          <CheckCircle2 size={20} className="text-green-400" />
           <span className="text-sm">{toast}</span>
         </div>
       )}
