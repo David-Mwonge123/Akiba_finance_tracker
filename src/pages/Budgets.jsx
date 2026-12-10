@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import AiChat from "../components/AiChat.jsx";
 import { getBudgetStatus } from "../store/budgetsSlice.js";
 import {
   addBudgetToFirebase,
@@ -19,10 +20,7 @@ import {
   Sun,
   Moon,
   Home,
-  Bot,
   LogOut,
-  X,
-  Send,
   Pencil,
   Trash2,
   AlertTriangle,
@@ -96,14 +94,6 @@ const Budgets = () => {
     setDark(v);
     localStorage.setItem("akiba_dark", String(v));
   };
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInput, setChatInput] = useState("");
-  const [chatMessages, setChatMessages] = useState([
-    {
-      from: "bot",
-      text: "Hi! Ask me: 'which budget is over?', 'how much left for Food?', or 'tips to stay on budget'.",
-    },
-  ]);
   const [category, setCategory] = useState("Food");
   const [customCategory, setCustomCategory] = useState("");
   const [limit, setLimit] = useState("");
@@ -246,37 +236,6 @@ const Budgets = () => {
     }
   };
 
-  const handleChatSend = (e) => {
-    e.preventDefault();
-    if (!chatInput.trim()) return;
-    const q = chatInput.toLowerCase();
-    let reply =
-      "Try: 'which budget is over?', 'how much left for Food?', or 'how to stay on budget'.";
-    if (q.includes("over"))
-      reply = overBudgets.length
-        ? `Over budget in ${monthLabel(viewMonth)}: ${overBudgets.map((b) => `${b.category} (KSh ${b.spent.toLocaleString()} / ${Number(b.limit).toLocaleString()})`).join(", ")}.`
-        : `Good news — no budget is over in ${monthLabel(viewMonth)}!`;
-    else if (q.includes("left") || q.includes("remaining")) {
-      const cat = ALL_CATEGORIES.find((c) => q.includes(c.toLowerCase()));
-      if (cat) {
-        const b = enriched.find((x) => x.category === cat);
-        reply = b
-          ? `For ${cat} in ${monthLabel(viewMonth)}: KSh ${b.remaining.toLocaleString()} left of KSh ${Number(b.limit).toLocaleString()} (${b.status.percent.toFixed(0)}% used).`
-          : `No ${cat} budget for ${monthLabel(viewMonth)}.`;
-      } else
-        reply = `Total remaining across all budgets in ${monthLabel(viewMonth)}: KSh ${totalRemaining.toLocaleString()}.`;
-    } else if (q.includes("tip") || q.includes("save"))
-      reply = overBudgets.length
-        ? `Cut ${overBudgets[0].category} first — it's over by KSh ${Math.abs(overBudgets[0].remaining).toLocaleString()}.`
-        : "You're on track! Keep logging every M-Pesa expense so budgets stay accurate.";
-    setChatMessages([
-      ...chatMessages,
-      { from: "you", text: chatInput },
-      { from: "bot", text: reply },
-    ]);
-    setChatInput("");
-  };
-
   const bg = dark ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-900";
   const card = dark ? "bg-gray-800 text-white" : "bg-white text-gray-900";
   const input = dark
@@ -338,7 +297,7 @@ const Budgets = () => {
               Smart Tip
             </span>
           </div>
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-blue-900">
             Save 20% of your M-Pesa inflows automatically
           </p>
         </div>
@@ -361,9 +320,7 @@ const Budgets = () => {
               <div className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center text-white lg:hidden">
                 <Wallet size={20} />
               </div>
-              <span className="font-semibold">
-                Welcome back, {displayName}
-              </span>
+              <span className="font-semibold">Welcome back, {displayName}</span>
             </div>
             <div className="flex items-center gap-4">
               <button
@@ -399,7 +356,7 @@ const Budgets = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={goPrevMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center"
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center ${dark ? "bg-gray-700" : "bg-gray-100"}`}
                   title="Previous month"
                 >
                   <ChevronLeft size={20} />
@@ -415,7 +372,7 @@ const Budgets = () => {
                 <button
                   onClick={goNextMonth}
                   disabled={isCurrentMonth}
-                  className="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-200 flex items-center justify-center disabled:opacity-40"
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 ${dark ? "bg-gray-700" : "bg-gray-100"}`}
                   title={
                     isCurrentMonth
                       ? "You are on the current month"
@@ -734,49 +691,7 @@ const Budgets = () => {
         </nav>
       </div>
 
-      {chatOpen && (
-        <div
-          className={`fixed bottom-24 right-6 z-50 w-[320px] max-w-[90vw] rounded-2xl shadow-2xl overflow-hidden ${dark ? "bg-gray-800" : "bg-white"}`}
-        >
-          <div className="bg-blue-600 text-white p-4 flex justify-between items-center">
-            <span className="font-bold flex items-center gap-2">
-              <Bot size={20} /> Akiba Assistant
-            </span>
-            <button onClick={() => setChatOpen(false)}>
-              <X size={20} />
-            </button>
-          </div>
-          <div className="h-64 overflow-y-auto p-3 space-y-2">
-            {chatMessages.map((m, i) => (
-              <div
-                key={i}
-                className={`p-2 rounded-lg text-sm max-w-[85%] ${m.from === "bot" ? "bg-gray-100 text-gray-800" : "bg-blue-600 text-white ml-auto"}`}
-              >
-                {m.text}
-              </div>
-            ))}
-          </div>
-          <form onSubmit={handleChatSend} className="flex p-2 gap-2 border-t">
-            <input
-              value={chatInput}
-              onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask about budgets..."
-              className={`flex-1 border rounded-lg px-3 py-2 text-sm ${input}`}
-            />
-            <button className="bg-blue-600 text-white p-2 rounded-lg">
-              <Send size={18} />
-            </button>
-          </form>
-        </div>
-      )}
-      <div className="fixed bottom-20 lg:bottom-8 right-6 z-50">
-        <button
-          onClick={() => setChatOpen(!chatOpen)}
-          className="w-14 h-14 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center"
-        >
-          <Bot size={24} />
-        </button>
-      </div>
+      <AiChat page="budgets" dark={dark} />
     </div>
   );
 };
