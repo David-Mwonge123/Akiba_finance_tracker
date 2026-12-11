@@ -66,7 +66,7 @@ const Login = () => {
         </form>
         <button
           onClick={handleGoogle}
-          className="w-full border py-3 rounded-xl mt-3 text-sm font-medium"
+          className="w-full border py-3 rounded-xl mt-3 text-sm font-medium hover:bg-blue-600 hover:text-white"
         >
           Continue with Google
         </button>
