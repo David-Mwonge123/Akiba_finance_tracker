@@ -29,6 +29,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
+  Upload,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -324,6 +325,13 @@ const Dashboard = () => {
                   onChange={handleMonthPicker}
                   className={`border rounded-lg px-3 py-2 ${input}`}
                 />
+                <Link
+                  to="/reports"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm"
+                >
+                  <Upload size={18} />
+                  Import CSV
+                </Link>
                 {!isCurrentMonth && (
                   <button
                     onClick={() => setSelectedMonth(currentMonthKey)}
